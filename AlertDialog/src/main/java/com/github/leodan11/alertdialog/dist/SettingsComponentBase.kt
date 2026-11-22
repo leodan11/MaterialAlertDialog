@@ -157,22 +157,20 @@ abstract class SettingsComponentBase(
     abstract class Builder<D : SettingsComponentBase>(protected val context: Context) :
         DialogBuilder<Builder<D>>() {
 
-        protected open var icon: IconAlert = IconAlert(R.drawable.ic_baseline_shield_key)
-        protected open var title: TitleAlert = TitleAlert(
-            context.getString(R.string.label_text_title_settings_dialog),
-            Alert.TextAlignment.CENTER
-        )
-        protected open var message: MessageAlert<*> = MessageAlert.text(
-            text = context.getString(R.string.label_text_rationale_ask_again),
-            alignment = Alert.TextAlignment.START
-        )
         protected open lateinit var launch: ActivityResultLauncher<Intent>
         protected open var openOnNewTask: Boolean = false
-        protected open var isCancelable: Boolean = true
-        protected open var gravity: Int? = null
-        protected open var positiveButton: ButtonAlertDialog? = null
-        protected open var neutralButton: ButtonAlertDialog? = null
-        protected open var negativeButton: ButtonAlertDialog? = null
+
+        init {
+            configuration.icon = IconAlert(R.drawable.ic_baseline_shield_key)
+            configuration.title = TitleAlert(
+                context.getString(R.string.label_text_title_settings_dialog),
+                Alert.TextAlignment.CENTER
+            )
+            configuration.message = MessageAlert.text(
+                text = context.getString(R.string.label_text_rationale_ask_again),
+                alignment = Alert.TextAlignment.START
+            )
+        }
 
 
         /**
@@ -184,7 +182,7 @@ abstract class SettingsComponentBase(
          *
          */
         fun setIcon(icon: Drawable): Builder<D> {
-            this.icon = IconAlert(icon)
+            configuration.icon = IconAlert(icon)
             return this
         }
 
@@ -198,7 +196,7 @@ abstract class SettingsComponentBase(
          *
          */
         fun setIcon(@DrawableRes icon: Int): Builder<D> {
-            this.icon = IconAlert(icon)
+            configuration.icon = IconAlert(icon)
             return this
         }
 
@@ -240,7 +238,7 @@ abstract class SettingsComponentBase(
          *
          */
         fun setTitle(title: String, alignment: Alert.TextAlignment): Builder<D> {
-            this.title = TitleAlert(title, alignment)
+            configuration.title = TitleAlert(title, alignment)
             return this
         }
 
@@ -257,7 +255,7 @@ abstract class SettingsComponentBase(
          *
          */
         fun setTitle(@StringRes title: Int, alignment: Alert.TextAlignment): Builder<D> {
-            this.title = TitleAlert(context.getString(title), alignment)
+            configuration.title = TitleAlert(context.getString(title), alignment)
             return this
         }
 
@@ -299,7 +297,7 @@ abstract class SettingsComponentBase(
          *
          */
         fun setMessage(message: String, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.text(message, alignment)
+            configuration.message = MessageAlert.text(message, alignment)
             return this
         }
 
@@ -316,7 +314,7 @@ abstract class SettingsComponentBase(
          *
          */
         fun setMessage(@StringRes message: Int, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.text(context.getString(message), alignment)
+            configuration.message = MessageAlert.text(context.getString(message), alignment)
             return this
         }
 
@@ -345,7 +343,7 @@ abstract class SettingsComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setMessage(message: Spanned, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.spanned(text = message, alignment = alignment)
+            configuration.message = MessageAlert.spanned(text = message, alignment = alignment)
             return this
         }
 
@@ -369,7 +367,7 @@ abstract class SettingsComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setCancelable(isCancelable: Boolean): Builder<D> {
-            this.isCancelable = isCancelable
+            configuration.cancelable = isCancelable
             return this
         }
 
@@ -382,7 +380,7 @@ abstract class SettingsComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setGravity(gravity: Int): Builder<D> {
-            this.gravity = gravity
+            configuration.gravity = gravity
             return this
         }
 
@@ -491,7 +489,7 @@ abstract class SettingsComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.negativeButton = initNegativeButton(text, icon, onClickListener)
+            configuration.negativeButton = initNegativeButton(text, icon, onClickListener)
             return this
         }
 
@@ -511,7 +509,7 @@ abstract class SettingsComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.negativeButton = initNegativeButton(context.getString(text), icon, onClickListener)
+            configuration.negativeButton = initNegativeButton(context.getString(text), icon, onClickListener)
             return this
         }
 
@@ -588,7 +586,7 @@ abstract class SettingsComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.neutralButton = initNeutralButton(text, icon, onClickListener)
+            configuration.neutralButton = initNeutralButton(text, icon, onClickListener)
             return this
         }
 
@@ -628,7 +626,7 @@ abstract class SettingsComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.neutralButton = initNeutralButton(context.getString(text), icon, onClickListener)
+            configuration.neutralButton = initNeutralButton(context.getString(text), icon, onClickListener)
             return this
         }
 
@@ -707,7 +705,7 @@ abstract class SettingsComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.positiveButton = initPositiveButton(text, icon, onClickListener)
+            configuration.positiveButton = initPositiveButton(text, icon, onClickListener)
             return this
         }
 
@@ -748,7 +746,7 @@ abstract class SettingsComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.positiveButton = initPositiveButton(context.getString(text), icon, onClickListener)
+            configuration.positiveButton = initPositiveButton(context.getString(text), icon, onClickListener)
             return this
         }
 

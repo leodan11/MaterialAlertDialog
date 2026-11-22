@@ -87,16 +87,16 @@ class SettingsAlertDialog private constructor(
         override fun createDialog(): SettingsAlertDialog {
             return SettingsAlertDialog(
                 mContext = context,
-                icon = icon,
-                title = title,
-                message = message,
+                icon = requireNotNull(configuration.icon),
+                title = requireNotNull(configuration.title),
+                message = requireNotNull(configuration.message),
                 launch = launch,
                 openOnNewTask = openOnNewTask,
-                mCancelable = isCancelable,
-                mGravity = gravity,
-                mPositiveButton = positiveButton,
-                mNeutralButton = neutralButton,
-                mNegativeButton = negativeButton
+                mCancelable = configuration.cancelable,
+                mGravity = configuration.gravity,
+                mPositiveButton = configuration.positiveButton,
+                mNeutralButton = configuration.neutralButton,
+                mNegativeButton = configuration.negativeButton
             )
         }
     }
