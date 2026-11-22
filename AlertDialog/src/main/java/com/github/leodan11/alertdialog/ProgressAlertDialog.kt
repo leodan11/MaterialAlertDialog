@@ -70,17 +70,17 @@ class ProgressAlertDialog private constructor(
         override fun createDialog(): ProgressAlertDialog {
             return ProgressAlertDialog(
                 mContext = context,
-                icon = icon,
+                icon = configuration.icon,
                 tintColor = iconTint,
                 progressType = progressType,
-                title = title,
-                message = message,
+                title = configuration.title,
+                message = configuration.message,
                 detailsLinearProgress = detailsLinearProgress,
-                mCancelable = isCancelable,
-                mGravity = gravity,
+                mCancelable = configuration.cancelable,
+                mGravity = configuration.gravity,
                 mIndeterminate = isIndeterminate,
                 mMax = max,
-                mNegativeButton = negativeButton
+                mNegativeButton = configuration.negativeButton
             )
         }
 
