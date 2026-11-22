@@ -24,7 +24,7 @@ import androidx.core.view.isVisible
 import com.github.leodan11.alertdialog.MaterialAlertDialogInput
 import com.github.leodan11.alertdialog.R
 import com.github.leodan11.alertdialog.databinding.MAlertDialogInputBinding
-import com.github.leodan11.alertdialog.dist.base.AlertBuilder
+import com.github.leodan11.alertdialog.dist.base.DialogBuilder
 import com.github.leodan11.alertdialog.io.content.Alert
 import com.github.leodan11.alertdialog.io.content.Config.MATERIAL_ALERT_DIALOG_UI_NOT_ICON
 import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
@@ -281,7 +281,7 @@ abstract class InputComponentBase(
      * @param context – the parent context
      */
     abstract class Builder<D : InputComponentBase>(protected val context: Context) :
-        AlertBuilder() {
+        DialogBuilder<Builder<D>>() {
 
         protected open var icon: IconAlert? = null
         protected open var iconTintColor: IconTintAlert? = null
@@ -1110,7 +1110,9 @@ abstract class InputComponentBase(
          *
          * @return [D] object to allow for chaining of calls to set methods
          */
-        abstract fun create(): D
+        protected abstract fun createDialog(): D
+
+        fun create(): D = applyCommonConfiguration(createDialog())
     }
 
 }

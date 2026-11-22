@@ -27,7 +27,7 @@ import androidx.core.view.isVisible
 import com.github.leodan11.alertdialog.ProgressAlertDialog
 import com.github.leodan11.alertdialog.R
 import com.github.leodan11.alertdialog.databinding.MDialogProgressBarBinding
-import com.github.leodan11.alertdialog.dist.base.AlertBuilder
+import com.github.leodan11.alertdialog.dist.base.DialogBuilder
 import com.github.leodan11.alertdialog.io.content.Alert
 import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
 import com.github.leodan11.alertdialog.io.content.Config.MATERIAL_ALERT_DIALOG_UI_NOT_ICON
@@ -336,7 +336,7 @@ abstract class ProgressComponentBase(
      * @param context – the parent context
      *
      */
-    abstract class Builder<D>(protected open val context: Context) : AlertBuilder() {
+    abstract class Builder<D : ProgressComponentBase>(protected open val context: Context) : DialogBuilder<Builder<D>>() {
 
         protected open var icon: IconAlert? = null
         protected open var iconTint: IconTintAlert? = null
@@ -817,7 +817,9 @@ abstract class ProgressComponentBase(
          * @return [D] object to allow for chaining of calls to set methods
          *
          */
-        abstract fun create(): D
+        protected abstract fun createDialog(): D
+
+        fun create(): D = applyCommonConfiguration(createDialog())
 
     }
 

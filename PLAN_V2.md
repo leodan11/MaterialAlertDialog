@@ -346,6 +346,11 @@ com.github.leodan11.alertdialog
    - Sustituir `AlertBuilder` por un `DialogBuilder` tipado como única fuente de configuración común previa a `create()`.
    - Centralizar fuente inicial/personalizada, cancelabilidad, gravedad, botones y configuración visual compartida; los builders concretos conservan únicamente propiedades específicas.
    - Eliminar builders, atributos XML y APIs legacy sin adaptadores de compatibilidad. Documentar la migración desde v1.x.
+0.3 **Enlaces y error de servidor seguro** — Pendiente
+   - Permitir enlaces HTTPS en legalese/detalles de About y acciones explícitas que los abran mediante `ACTION_VIEW`.
+   - Añadir `ServerErrorAlertDialog` para respuestas de servidor: convertir HTML a texto seguro, preservar únicamente enlaces HTTPS y ofrecer acciones de reintento/cierre.
+   - Exponer una integración genérica `ServerErrorPayload(statusCode, message, body)` que no dependa de Retrofit, OkHttp, Volley ni otro cliente HTTP.
+   - No usar `WebView`, JavaScript ni renderizar HTML remoto sin sanitizar.
 1. **Migración de componentes a la base compartida** — Completado
    - Los `dist/*ComponentBase` heredan de `ComponentBase`, conservando builders, callbacks y comportamiento particular.
    - El ciclo de vida, `mDialog`, `isShowing`, resolución de tema y tipografía quedan centralizados; los bindings y la composición visual siguen siendo locales.

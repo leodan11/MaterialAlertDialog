@@ -22,7 +22,7 @@ import androidx.core.view.isVisible
 import com.github.leodan11.alertdialog.AboutAlertDialog
 import com.github.leodan11.alertdialog.R
 import com.github.leodan11.alertdialog.databinding.MAboutDialogBinding
-import com.github.leodan11.alertdialog.dist.base.AlertBuilder
+import com.github.leodan11.alertdialog.dist.base.DialogBuilder
 import com.github.leodan11.alertdialog.io.content.Alert
 import com.github.leodan11.alertdialog.io.content.Config.DEFAULT_CHART_SEQUENCE_LENGTH
 import com.github.leodan11.alertdialog.io.content.Config.DEFAULT_CHART_SEQUENCE_LENGTH_DETAILS
@@ -265,7 +265,7 @@ abstract class AboutComponentBase protected constructor(
      * The default alert dialog theme is defined by [android.R.attr.alertDialogTheme] within the parent context's theme.
      * @param context – the parent context
      */
-    abstract class Builder<D : AboutComponentBase>(protected val context: Context) : AlertBuilder() {
+    abstract class Builder<D : AboutComponentBase>(protected val context: Context) : DialogBuilder<Builder<D>>() {
 
         protected open var icon: IconAlert = IconAlert(context.applicationInfo.icon)
         protected open var iconStore: IconAlert = IconAlert(R.drawable.ic_baseline_git_svg)
@@ -998,7 +998,9 @@ abstract class AboutComponentBase protected constructor(
          *
          * @return [D] object to allow for chaining of calls to set methods
          */
-        abstract fun create(): D
+        protected abstract fun createDialog(): D
+
+        fun create(): D = applyCommonConfiguration(createDialog())
 
     }
 

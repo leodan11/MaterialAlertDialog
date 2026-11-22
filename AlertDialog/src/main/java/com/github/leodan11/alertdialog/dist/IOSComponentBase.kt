@@ -17,7 +17,7 @@ import androidx.core.view.isVisible
 import com.github.leodan11.alertdialog.IOSAlertDialog
 import com.github.leodan11.alertdialog.R
 import com.github.leodan11.alertdialog.databinding.IosAlertDialogBinding
-import com.github.leodan11.alertdialog.dist.base.AlertBuilder
+import com.github.leodan11.alertdialog.dist.base.DialogBuilder
 import com.github.leodan11.alertdialog.io.content.Alert
 import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
 import com.github.leodan11.alertdialog.io.content.Config.MATERIAL_ALERT_DIALOG_UI_NOT_ICON
@@ -267,7 +267,7 @@ abstract class IOSComponentBase(
      * @param context – the parent context
      */
     abstract class Builder<D : IOSComponentBase>(protected open val context: Context) :
-        AlertBuilder() {
+        DialogBuilder<Builder<D>>() {
 
         protected open var orientationButton: Orientation = Orientation.HORIZONTAL
         protected open var title: TitleAlert? = null
@@ -911,7 +911,9 @@ abstract class IOSComponentBase(
          *
          * @return [D] object to allow for chaining of calls to set methods
          */
-        abstract fun create(): D
+        protected abstract fun createDialog(): D
+
+        fun create(): D = applyCommonConfiguration(createDialog())
 
     }
 

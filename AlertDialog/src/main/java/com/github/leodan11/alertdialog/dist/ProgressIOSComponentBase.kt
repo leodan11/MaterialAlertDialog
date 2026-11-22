@@ -13,7 +13,7 @@ import androidx.annotation.StringRes
 import com.github.leodan11.alertdialog.IOSProgressDialog
 import com.github.leodan11.alertdialog.R
 import com.github.leodan11.alertdialog.databinding.IosProgressAlertDialogBinding
-import com.github.leodan11.alertdialog.dist.base.AlertBuilder
+import com.github.leodan11.alertdialog.dist.base.DialogBuilder
 import com.github.leodan11.alertdialog.io.content.Alert
 import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
 import com.github.leodan11.alertdialog.io.helpers.toImageView
@@ -143,7 +143,7 @@ abstract class ProgressIOSComponentBase(
      * @param context – the parent context
      */
     abstract class Builder<D : ProgressIOSComponentBase>(protected open val context: Context) :
-        AlertBuilder() {
+        DialogBuilder<Builder<D>>() {
 
         protected open var message: MessageAlert<*>? = null
         protected open var isCancelable: Boolean = true
@@ -276,7 +276,9 @@ abstract class ProgressIOSComponentBase(
          *
          * @return [D] object to allow for chaining of calls to set methods
          */
-        abstract fun create(): D
+        protected abstract fun createDialog(): D
+
+        fun create(): D = applyCommonConfiguration(createDialog())
 
     }
 

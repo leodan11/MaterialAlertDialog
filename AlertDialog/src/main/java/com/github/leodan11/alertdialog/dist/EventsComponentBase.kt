@@ -38,7 +38,7 @@ import com.github.leodan11.alertdialog.MaterialAlertDialogEvents
 import com.github.leodan11.alertdialog.R
 import com.github.leodan11.alertdialog.core.dialogPrimaryColor
 import com.github.leodan11.alertdialog.databinding.MAlertDialogBinding
-import com.github.leodan11.alertdialog.dist.base.AlertBuilder
+import com.github.leodan11.alertdialog.dist.base.DialogBuilder
 import com.github.leodan11.alertdialog.io.content.Alert
 import com.github.leodan11.alertdialog.io.content.Config.DEFAULT_CHART_SEQUENCE_LENGTH
 import com.github.leodan11.alertdialog.io.content.Config.DEFAULT_CHART_SEQUENCE_LENGTH_DETAILS
@@ -443,7 +443,7 @@ abstract class EventsComponentBase(
      * @param context – the parent context
      */
     abstract class Builder<D : EventsComponentBase>(protected val context: Context) :
-        AlertBuilder() {
+        DialogBuilder<Builder<D>>() {
 
         protected open var icon: IconAlert = IconAlert(context.applicationInfo.icon)
         protected open var backgroundColorSpanInt: Int? = null
@@ -1229,7 +1229,9 @@ abstract class EventsComponentBase(
          *
          * @return [D] object to allow for chaining of calls to set methods
          */
-        abstract fun create(): D
+        protected abstract fun createDialog(): D
+
+        fun create(): D = applyCommonConfiguration(createDialog())
 
     }
 

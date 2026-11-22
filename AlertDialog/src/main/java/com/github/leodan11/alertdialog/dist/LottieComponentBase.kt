@@ -1,6 +1,7 @@
 package com.github.leodan11.alertdialog.dist
 
 import com.github.leodan11.alertdialog.core.ComponentBase
+import com.github.leodan11.alertdialog.dist.base.DialogBuilder
 
 import android.app.Dialog
 import android.content.Context
@@ -159,7 +160,8 @@ abstract class LottieComponentBase protected constructor(
      * The default alert dialog theme is defined by [android.R.attr.alertDialogTheme] within the parent context's theme.
      * @param context – the parent context
      */
-    abstract class Builder<D : LottieComponentBase>(protected val context: Context) {
+    abstract class Builder<D : LottieComponentBase>(protected val context: Context) :
+        DialogBuilder<Builder<D>>() {
 
         protected open var isCancelable: Boolean = true
         protected open var lottieAnimationAsset: String? = null
@@ -289,7 +291,9 @@ abstract class LottieComponentBase protected constructor(
          *
          * @return [D] object to allow for chaining of calls to set methods
          */
-        abstract fun create(): D
+        protected abstract fun createDialog(): D
+
+        fun create(): D = applyCommonConfiguration(createDialog())
 
     }
 

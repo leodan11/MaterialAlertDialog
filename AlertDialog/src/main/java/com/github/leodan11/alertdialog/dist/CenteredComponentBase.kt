@@ -23,7 +23,7 @@ import androidx.core.view.isVisible
 import com.github.leodan11.alertdialog.MaterialAlertDialogCentered
 import com.github.leodan11.alertdialog.R
 import com.github.leodan11.alertdialog.databinding.MAlertDialogCenteredBinding
-import com.github.leodan11.alertdialog.dist.base.AlertBuilder
+import com.github.leodan11.alertdialog.dist.base.DialogBuilder
 import com.github.leodan11.alertdialog.io.content.Alert
 import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
 import com.github.leodan11.alertdialog.io.content.Config.MATERIAL_ALERT_DIALOG_UI_NOT_ICON
@@ -240,7 +240,7 @@ abstract class CenteredComponentBase(
      * @param context – the parent context
      */
     abstract class Builder<D : CenteredComponentBase>(protected open val context: Context) :
-        AlertBuilder() {
+        DialogBuilder<Builder<D>>() {
 
         protected open var icon: IconAlert? = null
         protected open var iconTint: IconTintAlert? = null
@@ -968,7 +968,9 @@ abstract class CenteredComponentBase(
          *
          * @return [D] object to allow for chaining of calls to set methods
          */
-        abstract fun create(): D
+        protected abstract fun createDialog(): D
+
+        fun create(): D = applyCommonConfiguration(createDialog())
 
     }
 
