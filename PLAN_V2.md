@@ -346,6 +346,7 @@ com.github.leodan11.alertdialog
    - Sustituir `AlertBuilder` por un `DialogBuilder` tipado como única fuente de configuración común previa a `create()`.
    - Centralizar en `DialogConfiguration` icono, tint, título, mensaje, botones, cancelabilidad, gravedad y fuente inicial/personalizada; los builders concretos conservan únicamente propiedades específicas.
    - Migrar por familias los campos repetidos y eliminar sus copias locales una vez que consuman la configuración común.
+   - Avance: `DialogBuilder` y `DialogConfiguration` creados; Settings, About, Centered y Events ya migrados y confirmados.
    - Eliminar builders, atributos XML y APIs legacy sin adaptadores de compatibilidad. Documentar la migración desde v1.x.
 0.3 **Enlaces y error de servidor seguro** — Pendiente
    - Permitir enlaces HTTPS en legalese/detalles de About y acciones explícitas que los abran mediante `ACTION_VIEW`.
@@ -411,6 +412,7 @@ Cada lote debe: editar → compilar → lint → commit. Los lotes visuales incl
 - [ ] **Lote G — API base v2 y ruptura legacy:** crear `DialogBuilder` tipado, migrar builders concretos y retirar APIs/atributos de v1.x.
   - Configuración global única antes de `create()` y aplicación consistente al diálogo creado.
   - Sin adaptadores de compatibilidad; guía de migración obligatoria para consumidores v1.x.
+  - Avance: atributos legacy eliminados; infraestructura tipada creada; migrados Settings (`0503511`), About (`ecf20cc`), Centered (`9ded888`) y Events (`65411ee`).
 - [ ] **Lote H — Documentación y pruebas:** README, migración, tests y matriz de smoke test visual/responsive.
 - [ ] **Lote G — Documentación y pruebas:** README, migración, tests y matriz de smoke test visual/responsive.
 
