@@ -412,7 +412,7 @@ Cada lote debe: editar → compilar → lint → commit. Los lotes visuales incl
 - [ ] **Lote G — API base v2 y ruptura legacy:** crear `DialogBuilder` tipado, migrar builders concretos y retirar APIs/atributos de v1.x.
   - Configuración global única antes de `create()` y aplicación consistente al diálogo creado.
   - Sin adaptadores de compatibilidad; guía de migración obligatoria para consumidores v1.x.
-  - Avance: atributos legacy eliminados; infraestructura tipada creada; migrados Settings (`0503511`), About (`ecf20cc`), Centered (`9ded888`) y Events (`65411ee`).
+  - Avance: atributos legacy eliminados e infraestructura tipada creada. Migrados Settings (`0503511`), About (`ecf20cc`), Centered (`9ded888`), Events (`65411ee`), Input (`b5d10e8`), SignIn (`9383d95`), VerificationCode (`239321a`), ProgressVector (`89fd795`) y Vector (`ffb95b1`).
 - [ ] **Lote H — Documentación y pruebas:** README, migración, tests y matriz de smoke test visual/responsive.
 - [ ] **Lote G — Documentación y pruebas:** README, migración, tests y matriz de smoke test visual/responsive.
 
