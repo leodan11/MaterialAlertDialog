@@ -20,12 +20,24 @@ abstract class DialogBuilder<SELF : DialogBuilder<SELF>> {
     @Suppress("UNCHECKED_CAST")
     private fun self(): SELF = this as SELF
 
+    /**
+     * Sets the font used when the dialog is created.
+     *
+     * A custom font selected with [setCustomFont] takes precedence only until a
+     * subsequent call to this method.
+     */
     fun setFontStyle(fontStyle: FontStyle): SELF {
         configuration.fontStyle = fontStyle
         configuration.customFontRes = null
         return self()
     }
 
+    /**
+     * Sets a font resource used when the dialog is created.
+     *
+     * The resource must be declared in the consuming application's `font`
+     * resources. Use `ComponentBase.setCustomFont` to replace it after `create`.
+     */
     fun setCustomFont(@FontRes fontRes: Int): SELF {
         configuration.customFontRes = fontRes
         configuration.fontStyle = FontStyle.CUSTOM_RESOURCE

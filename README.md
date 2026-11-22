@@ -5,6 +5,9 @@
 
 A fluent and extensible dialog API for Kotlin and Android.
 
+> Version 2.0.0 is a breaking release. See the
+> [migration guide](MIGRATION_GUIDE.md) before upgrading from v1.x.
+
 
 ## Installation
 
@@ -73,6 +76,8 @@ dependencies {
 
 A beautiful, fluid, and extensible dialogs API for Kotlin & Android.
 See the [documentation](https://github.com/leodan11/MaterialAlertDialog/wiki) for examples and general usage of this library.
+The wiki is the canonical reference for dialog-specific examples; this README
+only covers installation and release-level guidance.
 
 ### Runtime font changes
 

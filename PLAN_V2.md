@@ -113,7 +113,7 @@ com.github.leodan11.alertdialog
 ### 2.3 Atributos y temas
 
 - Atributos oficiales v2 en `values/attrs.xml`.
-- Atributos legacy `material_dialog_*` conservados.
+- Atributos legacy `material_dialog_*` eliminados; v2 no ofrece rutas de compatibilidad.
 - Temas oficiales DayNight/Light/Dark y utilitarios `Alert`/`Progress`.
 - `Theme.MaterialDialog.Title.Header` para títulos alineados a inicio dentro de cabeceras con icono.
 
@@ -148,7 +148,7 @@ com.github.leodan11.alertdialog
 - [x] Sistema de fuentes triple (`SYSTEM`, `MONTSERRATT`, `HELVETICA`, `ROBOTO`, `SECULAR_ONE`, `CUSTOM_RESOURCE`).
 - [x] Atributos oficiales `materialDialogPrimaryColor`, `materialDialogBackgroundColor`, `materialDialogFontStyle`.
 - [x] Temas namespaced DayNight/Light/Dark/Alert/Progress.
-- [ ] Eliminar atributos legacy `material_dialog_*` y sus rutas de compatibilidad antes de publicar 2.0.0.
+- [x] Atributos legacy `material_dialog_*` y sus rutas de compatibilidad eliminados para 2.0.0.
 - [x] Reparación de APIs de los `ComponentBase` restauradas.
 - [x] Versión `2.0.0` y publicación release con sources/javadoc.
 
@@ -409,20 +409,19 @@ Cada lote debe: editar → compilar → lint → commit. Los lotes visuales incl
   - Completado: ancho responsive, tarjetas con superficie coherente, mensajes centrados, acciones con objetivo táctil de 48 dp y animación decorativa fuera de TalkBack.
 - [x] **Lote F — Chroma y tablet:** adaptar Chroma, extender `sw600dp`, límites de ancho y validación en landscape.
   - Completado: ancho disponible con márgenes en portrait/landscape y espaciados tokenizados en Chroma.
-- [ ] **Lote G — API base v2 y ruptura legacy:** crear `DialogBuilder` tipado, migrar builders concretos y retirar APIs/atributos de v1.x.
+- [x] **Lote G — API base v2 y ruptura legacy:** crear `DialogBuilder` tipado, migrar builders concretos y retirar APIs/atributos de v1.x.
   - Configuración global única antes de `create()` y aplicación consistente al diálogo creado.
-  - Sin adaptadores de compatibilidad; guía de migración obligatoria para consumidores v1.x.
+  - Sin adaptadores de compatibilidad; guía de migración para consumidores v1.x actualizada.
   - Avance: atributos legacy eliminados, `AlertBuilder` retirado e infraestructura tipada centralizada en `DialogBuilder`. Migrados Settings (`0503511`), About (`ecf20cc`), Centered (`9ded888`), Events (`65411ee`), Input (`b5d10e8`), SignIn (`9383d95`), VerificationCode (`239321a`), Progress (`3a22f0b`), ProgressVector (`89fd795`), Vector (`ffb95b1`), Lottie (`ef05139`), IOS (`857d7b0`) y ProgressIOS (`3406009`).
-- [ ] **Lote H — Documentación y pruebas:** README, migración, tests y matriz de smoke test visual/responsive.
-- [ ] **Lote G — Documentación y pruebas:** README, migración, tests y matriz de smoke test visual/responsive.
+- [ ] **Lote H — Documentación y pruebas:** README, guía de migración, changelog, tests y matriz de smoke test visual/responsive.
 
 > Antes de iniciar cada lote visual se presenta el alcance y se espera aprobación.
 
 ### Fase 5 — Validación y cierre
 
-- [ ] `:AlertDialog:lintDebug` sin errores nuevos.
-- [ ] `:AlertDialog:assembleRelease` correcto.
-- [ ] `:app:assembleDebug` correcto.
+- [x] `:AlertDialog:lintDebug` sin errores nuevos.
+- [x] `:AlertDialog:assembleRelease` correcto.
+- [x] `:app:assembleDebug` correcto.
 - [ ] Demo verificado en claro/oscuro, teléfono/tablet y portrait/landscape.
 - [ ] Matriz responsive validada con teclado abierto y fuente al 200 %.
 - [ ] Auditoría visual Material 3 completada sin perder la identidad de cada diálogo.

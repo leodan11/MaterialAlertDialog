@@ -2,11 +2,12 @@
 
 ## Overview
 
-Version 2.0.0 introduces new **optional** utilities for font management, animations,
-validation and theme-aware helpers. The public dialog API from v1.x.x is **unchanged**:
-existing builders, dialogs and `DialogFragment` classes keep working exactly as before.
+Version 2.0.0 is a breaking release. It consolidates the dialog creation flow,
+removes the legacy `material_dialog_*` style attributes and does not provide
+compatibility adapters for v1.x.x.
 
-This means the upgrade is low-risk: you can adopt the new utilities gradually.
+Update the dependency, migrate the removed theme attributes and rebuild the
+application before publishing an upgrade.
 
 ---
 
@@ -155,42 +156,49 @@ ValidatorUtils.isValidUrl("https://example.com")  // true
 
 ---
 
-## Backward compatibility
-
-### Unchanged public API
-
-- All dialog classes and their `Builder` classes
-- `DialogFragment` classes (`AlertDialogFragment`, `BottomSheetDialogFragment`, `FullScreenDialogFrame`)
-- Layouts, drawables, styles and legacy attributes
-
-### Legacy style attributes
-
-The v1.x.x attributes remain available for compatibility:
-
-```xml
-<attr name="material_dialog_background" />
-<attr name="material_dialog_title_text_color" />
-<attr name="material_dialog_message_text_color" />
-<attr name="material_dialog_details_text_color" />
-<attr name="material_dialog_positive_button_text_color" />
-<attr name="material_dialog_positive_button_color" />
-<attr name="material_dialog_negative_button_text_color" />
-<attr name="material_dialog_progress_circular" />
-<attr name="material_dialog_color_primary_dark" />
-```
-
-New code should prefer the official v2.0.0 attribute names
-(`materialDialogPrimaryColor`, `materialDialogBackgroundColor`, `materialDialogFontStyle`).
-
----
-
 ## Migration steps
 
-1. **No mandatory changes.** Update the dependency version and rebuild.
-2. **Optional:** adopt `FontUtils`, `AnimatorUtils` and `ValidatorUtils` where helpful.
-3. **Optional:** set the new style attributes or use the provided DayNight themes.
-4. **Optional:** extend `BaseDialog`/`ComponentBase` for new dialogs that benefit from
-   the shared lifecycle, theme and font helpers.
+1. Update the dependency to `2.0.0`.
+2. Remove every `material_dialog_*` item from application themes. Those attributes
+   no longer exist in the library.
+3. Configure supported theme attributes instead:
+
+   ```xml
+   <style name="Theme.MyApp" parent="Theme.Material3.DayNight">
+       <item name="materialDialogPrimaryColor">@color/my_primary</item>
+       <item name="materialDialogBackgroundColor">@color/my_surface</item>
+       <item name="materialDialogFontStyle">MONTSERRATT</item>
+   </style>
+   ```
+
+4. Rebuild and resolve compilation errors caused by removed v1.x APIs. There are
+   intentionally no adapters or deprecated aliases.
+5. Validate each dialog on the target device configurations. The builder API is
+   centralized internally in `DialogBuilder`; existing supported dialog builders
+   continue to use `create()`.
+
+## Fonts before and after `create()`
+
+Every built-in builder accepts a font before creating the dialog:
+
+```kotlin
+val dialog = MaterialAlertDialogInput.Builder(context)
+    .setFontStyle(FontStyle.ROBOTO)
+    .create()
+```
+
+The created dialog can also change font while visible:
+
+```kotlin
+dialog.setCustomFont(R.font.my_font)
+dialog.clearFontStyleOverride()
+```
+
+## Documentation and examples
+
+The repository README intentionally remains concise. Refer to the
+[project wiki](https://github.com/leodan11/MaterialAlertDialog/wiki) for
+per-dialog examples and integration recipes.
 
 ---
 
