@@ -1,150 +1,102 @@
-/**
- * Utility class for basic validation operations.
- * Uses only Android SDK and Java standard library - no third-party dependencies.
- * 
- * @author MaterialAlertDialog Library
- * @version 2.0.0
- */
 package com.github.leodan11.alertdialog.core
 
-import android.text.TextUtils
 import android.util.Patterns
 import java.util.regex.Pattern
 
 /**
- * Provides common validation methods for dialog inputs.
- * All methods use Android SDK native capabilities.
+ * Provides common validation helpers for dialog inputs.
+ *
+ * Uses only the Android SDK and Java standard library - no third-party dependencies.
+ *
+ * @author MaterialAlertDialog Library
+ * @version 2.0.0
  */
 object ValidatorUtils {
 
-    /** Regex pattern for password validation (at least 6 characters) */
-    private val PASSWORD_PATTERN = Pattern.compile("^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{6,}$")
+    /** Password: at least 6 characters with at least one letter and one digit. */
+    private val PASSWORD_PATTERN: Pattern = Pattern.compile("^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{6,}$")
 
-    /** Regex pattern for phone number (basic) */
-    private val PHONE_PATTERN = Pattern.compile("^\\+?[0-9]{6,15}$")
+    /** Phone: 6 to 15 digits with an optional leading plus sign. */
+    private val PHONE_PATTERN: Pattern = Pattern.compile("^\\+?[0-9]{6,15}$")
 
-    /** Regex pattern for simple alphanumeric validation */
-    private val ALPHANUMERIC_PATTERN = Pattern.compile("^[a-zA-Z0-9]+$")
+    /** Simple alphanumeric validation. */
+    private val ALPHANUMERIC_PATTERN: Pattern = Pattern.compile("^[a-zA-Z0-9]+$")
 
     /**
-     * Validates if a string is a valid email address.
-     * Uses Android's Patterns.EMAIL_ADDRESS for consistency.
-     * 
-     * @param email Email string to validate
-     * @return True if valid email format
+     * Validates an email address using Android's [Patterns.EMAIL_ADDRESS].
      */
     fun isValidEmail(email: String?): Boolean {
-        return email?.isNotEmpty() == true && Patterns.EMAIL_ADDRESS.matches(email)
+        return !email.isNullOrEmpty() && Patterns.EMAIL_ADDRESS.matcher(email).matches()
     }
 
     /**
-     * Validates if a string is a valid password (minimum 6 characters, at least 1 letter and 1 number).
-     * 
-     * @param password Password string to validate
-     * @return True if valid password format
+     * Validates a password (minimum 6 characters, at least one letter and one digit).
      */
     fun isValidPassword(password: String?): Boolean {
-        return password?.let {
-            it.isNotEmpty() && PASSWORD_PATTERN.matcher(it).matches()
-        } ?: false
+        return !password.isNullOrEmpty() && PASSWORD_PATTERN.matcher(password).matches()
     }
 
     /**
-     * Validates if a string is a valid phone number.
-     * Basic validation: 6-15 digits, optional leading +.
-     * 
-     * @param phone Phone string to validate
-     * @return True if valid phone format
+     * Validates a phone number (6-15 digits, optional leading plus sign).
      */
     fun isValidPhone(phone: String?): Boolean {
-        return phone?.let {
-            PHONE_PATTERN.matcher(phone).matches()
-        } ?: false
+        return !phone.isNullOrEmpty() && PHONE_PATTERN.matcher(phone).matches()
     }
 
     /**
-     * Validates if a string contains only alphanumeric characters (letters and numbers).
-     * 
-     * @param text Text string to validate
-     * @return True if alphanumeric only
+     * Checks whether the text contains only letters and digits.
      */
     fun isAlphanumeric(text: String?): Boolean {
-        return text?.let {
-            text.isNotEmpty() && ALPHANUMERIC_PATTERN.matcher(text).matches()
-        } ?: false
+        return !text.isNullOrEmpty() && ALPHANUMERIC_PATTERN.matcher(text).matches()
     }
 
     /**
-     * Validates if a string is a valid URL.
-     * 
-     * @param url URL string to validate
-     * @return True if valid URL format
+     * Validates a web URL using Android's [Patterns.WEB_URL].
      */
     fun isValidUrl(url: String?): Boolean {
-        return url?.isNotEmpty() == true && Patterns.WEB_URL.matches(url)
+        return !url.isNullOrEmpty() && Patterns.WEB_URL.matcher(url).matches()
     }
 
     /**
-     * Truncates a string to a maximum character length, adding ellipsis if truncated.
-     * 
-     * @param text      Text to truncate
-     * @param maxChars  Maximum character length
-     * @return Truncated text with ellipsis if needed
+     * Truncates the text to [maxChars], appending an ellipsis when truncation happens.
+     *
+     * @param text     Text to truncate. May be null.
+     * @param maxChars Maximum length of the returned string (ellipsis included).
+     * @return Truncated text, or null when [text] is null.
      */
     fun truncateText(text: String?, maxChars: Int): String? {
-        return text?.takeIf { it.length <= maxChars }
-            ?.takeIf { 
-                if (it.length > maxChars) {
-                    it.substring(0, maxChars - 3) + "..."
-                } else true
-            }
+        if (text == null) return null
+        if (maxChars < 0) return ""
+        if (text.length <= maxChars) return text
+        if (maxChars <= 3) return ".".repeat(maxChars)
+        return text.substring(0, maxChars - 3) + "..."
     }
 
     /**
-     * Validates that a text field is not empty (considers whitespace-only as empty).
-     * 
-     * @param text Text to validate
-     * @return True if not empty/whitespace-only
+     * Checks whether the text is neither null nor blank.
      */
     fun isNotEmpty(text: String?): Boolean {
-        return text?.isNotBlank() != false
+        return !text.isNullOrBlank()
     }
 
     /**
-     * Validates that a text field has a minimum length.
-     * 
-     * @param text      Text to validate
-     * @param minChars  Minimum required characters
-     * @return True if text length >= minChars
+     * Checks whether the text length is at least [minChars].
      */
     fun hasMinimumLength(text: String?, minChars: Int): Boolean {
-        return text?.length ?: 0 >= minChars
+        return (text?.length ?: 0) >= minChars
     }
 
     /**
-     * Validates that a text field has a maximum length.
-     * 
-     * @param text      Text to validate
-     * @param maxChars  Maximum allowed characters
-     * @return True if text length <= maxChars
+     * Checks whether the text length is at most [maxChars].
      */
     fun hasMaximumLength(text: String?, maxChars: Int): Boolean {
-        return text?.length ?: 0 <= maxChars
+        return (text?.length ?: 0) <= maxChars
     }
 
     /**
-     * Safe string concatenation - prevents null pointer issues.
-     * 
-     * @param parts     String parts to concatenate
-     * @param separator Separator between parts (default: " ")
-     * @return Concatenated string or empty string if all null
+     * Concatenates the non-empty parts using [separator].
      */
     fun safeConcat(vararg parts: String?, separator: String = " "): String {
-        return parts.filter { it?.isNotEmpty() == true }.joinToString(separator) { it ?: "" }
+        return parts.filter { !it.isNullOrEmpty() }.joinToString(separator) { it.orEmpty() }
     }
 }
-
-/**
- * Extension property for easy null/blank checking.
- */
-private fun String?.isNotBlank(): Boolean = this != null && this.trim().isNotEmpty()

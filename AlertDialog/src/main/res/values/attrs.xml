@@ -1,15 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <declare-styleable name="MaterialDialog">
-        <attr name="material_dialog_background" format="color|reference" />
+    <!--
+        Official v2.0.0 attributes.
 
+        The declare-styleable is kept so existing v1.x.x code that references
+        R.styleable.MaterialDialog keeps compiling.
+    -->
+    <declare-styleable name="MaterialDialog">
+        <!-- Triple Font System Styles -->
+        <attr name="materialDialogFontStyle">
+            <enum name="SYSTEM" value="0" />
+            <enum name="MONTSERRATT" value="1" />
+            <enum name="HELVETICA" value="2" />
+            <enum name="ROBOTO" value="3" />
+            <enum name="SECULAR_ONE" value="4" />
+            <enum name="CUSTOM_RESOURCE" value="5" />
+        </attr>
+
+        <!-- Material3 DayNight Auto Theming -->
+        <attr name="materialDialogPrimaryColor" format="color|reference" />
+        <attr name="materialDialogBackgroundColor" format="color|reference" />
+
+        <!-- Legacy support (v1.x.x - kept for compatibility) -->
+        <attr name="material_dialog_background" format="color|reference" />
         <attr name="material_dialog_title_text_color" format="color|reference" />
         <attr name="material_dialog_message_text_color" format="color|reference" />
         <attr name="material_dialog_details_text_color" format="color|reference" />
-
         <attr name="material_dialog_positive_button_text_color" format="color|reference" />
         <attr name="material_dialog_positive_button_color" format="color|reference" />
-
         <attr name="material_dialog_negative_button_text_color" format="color|reference" />
         <attr name="material_dialog_progress_circular" format="color|reference" />
         <attr name="material_dialog_color_primary_dark" format="color|reference" />

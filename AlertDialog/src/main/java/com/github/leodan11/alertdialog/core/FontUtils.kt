@@ -1,146 +1,136 @@
-/**
- * Utility class for Typeface management.
- * Uses only Android native resources - no third-party dependencies.
- * 
- * @author MaterialAlertDialog Library
- * @version 2.0.0
- */
 package com.github.leodan11.alertdialog.core
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Typeface
-import android.os.Build
+import android.util.TypedValue
+import android.widget.TextView
 import androidx.annotation.FontRes
-import androidx.annotation.RequiresApi
+import androidx.core.content.res.ResourcesCompat
+import com.github.leodan11.alertdialog.R
 
 /**
- * Enum defining available font styles for dialogs.
- * Triple system: SYSTEM, MONTSERRATT, HELVETICA/ROBOTO (Material)
+ * Available font styles for dialogs.
+ *
+ * Triple system:
+ * - SYSTEM: Android default font
+ * - MONTSERRATT: Library default (bundled)
+ * - HELVETICA: iOS style (bundled)
+ * - ROBOTO: Material Design 2 (system)
+ * - SECULAR_ONE: Material Design 3 alternative (falls back to system if not bundled)
+ * - CUSTOM_RESOURCE: A custom font resource supplied by the caller
  */
 enum class FontStyle {
-    SYSTEM,           // Fuente por defecto del sistema Android
-    MONTSERRATT,      // Montserrat (default de la librería)
-    ROBOTO,           // Material Design 2 - Sans Serif
-    SECULAR_ONE,      // Material Design 3 alternativa
-    HELVETICA,        // iOS style
-    CUSTOM_RESOURCE   // Recurso personalizado @string/font_xxx
+    SYSTEM,
+    MONTSERRATT,
+    HELVETICA,
+    ROBOTO,
+    SECULAR_ONE,
+    CUSTOM_RESOURCE
 }
 
 /**
- * Provides Typeface instances for different font styles.
- * All fonts are packaged within the library or use Android system fonts.
- * No third-party font libraries are required.
+ * Provides Typeface instances for the different [FontStyle] values.
+ *
+ * Uses only Android SDK / AndroidX resources - no third-party dependencies.
+ * All fonts are either bundled in the library or provided by the Android system.
+ *
+ * @author MaterialAlertDialog Library
+ * @version 2.0.0
  */
 object FontUtils {
 
-    // Font resource IDs - these should be added to res/fonts/ in the library module
-    // For now, we use system fonts as fallbacks
-    private val fontMontserratRegular: Int = R.font.montserrat_regular
-    private val fontMontserratBold: Int = R.font.montserrat_bold
-    private val fontMontserratMedium: Int = R.font.montserrat_medium
-    private val fontMontserratSemiBold: Int = R.font.montserrat_semi_bold
-    private val fontMontserratLight: Int = R.font.montserrat_light
-
     /**
-     * Gets a Typeface for the specified font style.
-     * 
-     * @param context    Application context
-     * @param fontStyle  The desired font style
-     * @return Typeface instance
+     * Resolves a [Typeface] for the given [fontStyle].
+     *
+     * @param context       Context used to resolve resources. May be null (falls back to default).
+     * @param fontStyle     Desired font style.
+     * @param customFontRes Optional font resource used when [FontStyle.CUSTOM_RESOURCE] is selected.
+     * @return A non-null [Typeface].
      */
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    fun getTypeface(context: Context, fontStyle: FontStyle): Typeface {
+    fun getTypeface(
+        context: Context?,
+        fontStyle: FontStyle,
+        @FontRes customFontRes: Int? = null
+    ): Typeface {
+        if (context == null) return Typeface.DEFAULT
+
         return when (fontStyle) {
             FontStyle.SYSTEM -> Typeface.DEFAULT
-            FontStyle.MONTSERRATT -> loadMontserrat(context, "regular")
+            FontStyle.MONTSERRATT -> loadFont(context, R.font.montserrat_regular)
             FontStyle.ROBOTO -> Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
-            FontStyle.SECULAR_ONE -> loadSecularOne(context)
-            FontStyle.HELVETICA -> Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
-            FontStyle.CUSTOM_RESOURCE -> Typeface.DEFAULT // Fallback - user should set their own
+            FontStyle.HELVETICA -> loadFont(context, R.font.helvetica)
+            FontStyle.SECULAR_ONE -> loadFontByName(context, "secular_one")
+            FontStyle.CUSTOM_RESOURCE -> customFontRes?.let { loadFont(context, it) }
+                ?: Typeface.DEFAULT
         }
     }
 
     /**
-     * Loads Montserrat font from library resources.
-     * 
-     * @param context    Application context
-     * @param weight     Font weight ("regular", "bold", "medium", "semi_bold", "light")
-     * @return Typeface instance
+     * Applies a font style to a [TextView].
+     *
+     * @param view          TextView to style.
+     * @param context       Context used to resolve resources.
+     * @param fontStyle     Desired font style.
+     * @param customFontRes Optional font resource for [FontStyle.CUSTOM_RESOURCE].
      */
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    private fun loadMontserrat(context: Context, weight: String): Typeface {
-        val fontName = when (weight) {
-            "regular" -> "montserrat_regular"
-            "bold" -> "montserrat_bold"
-            "medium" -> "montserrat_medium"
-            "semi_bold" -> "montserrat_semi_bold"
-            "light" -> "montserrat_light"
-            else -> "montserrat_regular"
-        }
-
-        try {
-            return Typeface.apply(context, context.resources.getIdentifier(fontName, "font", context.packageName))
-        } catch (e: Exception) {
-            // Fallback to system font if resource not found
-            return Typeface.DEFAULT
-        }
+    fun applyFontTo(
+        view: TextView,
+        context: Context?,
+        fontStyle: FontStyle = FontStyle.SYSTEM,
+        @FontRes customFontRes: Int? = null
+    ) {
+        view.typeface = getTypeface(context, fontStyle, customFontRes)
     }
 
     /**
-     * Loads Secular One font (Material Design 3 alternative).
-     * 
-     * @param context Application context
-     * @return Typeface instance
-     */
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    private fun loadSecularOne(context: Context): Typeface {
-        try {
-            return Typeface.apply(context, context.resources.getIdentifier("secular_one", "font", context.packageName))
-        } catch (e: Exception) {
-            // Fallback to system sans-serif
-            return Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
-        }
-    }
-
-    /**
-     * Checks if a font resource exists in the library.
-     * 
-     * @param context    Application context
-     * @param fontName   Name of the font resource (without .ttf/.otf extension)
-     * @return True if resource exists
+     * Checks whether a font resource with the given name exists in the app resources.
+     *
+     * @param context  Context used to resolve resources.
+     * @param fontName Font resource name (without extension, e.g. "montserrat_regular").
+     * @return True when the resource exists.
      */
     fun hasFontResource(context: Context, fontName: String): Boolean {
-        val id = context.resources.getIdentifier(fontName, "font", context.packageName)
-        return id != 0
+        return context.resources.getIdentifier(fontName, "font", context.packageName) != 0
     }
-}
 
-/**
- * Applies a font style to a TextView.
- * Convenience method for quick font application.
- * 
- * @param view       TextView to apply font to
- * @param fontStyle  Font style to apply
- * @param context    Application context
- */
-fun applyFontTo(view: android.widget.TextView, fontStyle: FontStyle, context: Context) {
-    val typeface = FontUtils.getTypeface(context, fontStyle)
-    view.typeface = typeface
-}
+    /**
+     * Checks whether the given context is currently in night (dark) mode.
+     *
+     * @param context Context to inspect. May be null.
+     * @return True when night mode is active.
+     */
+    fun isNightModeActive(context: Context?): Boolean {
+        if (context == null) return false
 
-/**
- * Gets the font size appropriate for the current theme mode (light/dark).
- * 
- * @param context    Application context
- * @param baseSize   Base font size for light mode
- * @param darkSize   Font size for dark mode (optional, defaults to baseSize * 0.9)
- * @return Adjusted font size
- */
-fun getAdjustedFontSize(context: Context, baseSize: Float, darkSize: Float? = null): Float {
-    val isDark = context.isNightModeActive
-    return if (isDark) {
-        darkSize ?: baseSize * 0.9f
-    } else {
-        baseSize
+        // Prefer the resolved theme so Light/Dark theme variants are respected
+        // even when the system configuration uses the opposite mode.
+        val value = TypedValue()
+        if (context.theme.resolveAttribute(android.R.attr.isLightTheme, value, true)) {
+            return value.data == 0
+        }
+
+        val uiMode = context.resources.configuration.uiMode
+        return (uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    }
+
+    /**
+     * Loads a font resource safely, falling back to the system default.
+     */
+    private fun loadFont(context: Context, @FontRes fontRes: Int): Typeface {
+        if (fontRes == 0) return Typeface.DEFAULT
+        return try {
+            ResourcesCompat.getFont(context, fontRes) ?: Typeface.DEFAULT
+        } catch (e: Exception) {
+            Typeface.DEFAULT
+        }
+    }
+
+    /**
+     * Loads a font resource by name, falling back to the system default when absent.
+     */
+    private fun loadFontByName(context: Context, fontName: String): Typeface {
+        val id = context.resources.getIdentifier(fontName, "font", context.packageName)
+        return loadFont(context, id)
     }
 }

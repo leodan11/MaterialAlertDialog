@@ -1,26 +1,20 @@
-/** 
- * Progress component base class using the new centralized architecture. 
- * Inherits from core.ComponentBase for centralized lifecycle, font, and theme management. 
- * 
- * @author MaterialAlertDialog Library 
- * @version 2.0.0 
- * 
- * @see core.ComponentBase 
- * @see core.BaseDialog 
- */
 package com.github.leodan11.alertdialog.dist
 
 import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
-import android.os.CountDownTimer
 import android.os.Handler
+import android.text.Spannable
+import android.text.SpannableString
 import android.text.Spanned
+import android.text.style.StyleSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
@@ -35,19 +29,24 @@ import com.github.leodan11.alertdialog.dist.base.AlertBuilder
 import com.github.leodan11.alertdialog.io.content.Alert
 import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
 import com.github.leodan11.alertdialog.io.content.Config.MATERIAL_ALERT_DIALOG_UI_NOT_ICON
+import com.github.leodan11.alertdialog.io.helpers.toButtonView
+import com.github.leodan11.alertdialog.io.helpers.toImageView
+import com.github.leodan11.alertdialog.io.helpers.toMessageView
+import com.github.leodan11.alertdialog.io.helpers.toTitleView
 import com.github.leodan11.alertdialog.io.models.ButtonAlertDialog
 import com.github.leodan11.alertdialog.io.models.ButtonIconAlert
 import com.github.leodan11.alertdialog.io.models.IconAlert
 import com.github.leodan11.alertdialog.io.models.IconTintAlert
 import com.github.leodan11.alertdialog.io.models.MessageAlert
 import com.github.leodan11.alertdialog.io.models.TitleAlert
-import com.github.leodan11.alertdialog.core.FontUtils
-import com.github.leodan11.alertdialog.core.FontStyle
+import com.github.leodan11.k_extensions.color.colorPrimary
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.progressindicator.LinearProgressIndicator
+import java.text.NumberFormat
+import java.util.Locale
 
-abstract class ProgressComponentBase protected constructor(
+abstract class ProgressComponentBase(
     protected open var mContext: Context,
     protected open var icon: IconAlert?,
     protected open var tintColor: IconTintAlert?,
@@ -59,103 +58,71 @@ abstract class ProgressComponentBase protected constructor(
     protected open var mIndeterminate: Boolean,
     protected open var mMax: Int,
     protected open var mNegativeButton: ButtonAlertDialog?,
-) : core.ComponentBase<ProgressComponentBase>(
-
-    // Initialize BaseDialog centralization
-    mContext = mContext,
-    icon = icon,
-    backgroundIconTintColor = tintColor,
-    countDownTimer = null,
-    title = title,
-    message = message,
-    span = null,
-    details = detailsLinearProgress,
-    maxLength = 0,
-    maxLengthDetails = 0,
-    mCancelable = mCancelable,
-    mIconStore = false,
-    mPositiveButton = null,
-    mNeutralButton = null,
-    mNegativeButton = mNegativeButton
 ) : DialogAlertInterface {
 
-    //region Lifecycle Management - Centralized from BaseDialog
-
-    open override val isShowing: Boolean
-        get() = mDialog?.isShowing ?: false
-
-    private var mCountDownTimer: CountDownTimer? = null
-    protected open override var mDialog: Dialog? = null
+    open val isShowing: Boolean get() = mDialog?.isShowing ?: false
+    private lateinit var binding: MDialogProgressBarBinding
+    private val mProgressPercentFormat: NumberFormat by lazy {
+        NumberFormat.getPercentInstance().apply {
+            maximumFractionDigits = 0
+        }
+    }
+    private var mViewUpdateHandler: Handler? = null
+    private val mProgressNumberFormat: String = "%1d/%2d"
+    protected open var mDialog: Dialog? = null
+    protected open lateinit var mProgressCircular: CircularProgressIndicator
+    protected open lateinit var mProgressLinear: LinearProgressIndicator
+    protected open lateinit var mTextViewLinear: TextView
     protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null
     protected open var mOnCancelListener: DialogAlertInterface.OnCancelListener? = null
     protected open var mOnShowListener: DialogAlertInterface.OnShowListener? = null
 
-    /** 
-     * Shows the dialog - centralized logic from BaseDialog. 
-     * Prevents multiple instances. 
-     */
-    open override fun show() {
-        super.show() // Llama a show() centralizado de BaseDialog
-        // Additional Progress-specific initialization if needed
-    }
-
-    /** 
-     * Dismisses the dialog - centralized logic from BaseDialog. 
-     */
-    open override fun dismiss() {
-        super.dismiss() // Llama a dismiss() centralizado de BaseDialog
-    }
-
-    /** 
-     * Cancels the dialog - respects cancelable flag. 
-     */
-    open override fun cancel() {
-        if (mDialog != null) {
-            mDialog?.cancel()
-        } else throwNullDialog()
-    }
-
-    // end region
-
-    //region View Creation
-
     @RestrictTo(RestrictTo.Scope.LIBRARY)
-    protected open fun createViewDialogContent(
+    protected open fun createView(
         layoutInflater: LayoutInflater,
-        container: ViewGroup? = null
+        container: ViewGroup? = null,
     ): View {
         // Inflate and set the layout for the dialog
         // Pass null as the parent view because it's going in the dialog layout
         binding = MDialogProgressBarBinding.inflate(layoutInflater, container, false)
+        // Initialize Views
+        mProgressCircular = binding.circularProgressIndicator
+        mProgressLinear = binding.linearProgressIndicator
+        mTextViewLinear = binding.textViewNumberDialogLinearIndicator
         try {
             with(binding) {
-                // Set Icon
-                icon?.toImageView(imageViewIconProgressIndicator, tintColor)
-                // Set Title
-                title?.toTitleView(textViewTitleDialogProgressIndicator)
                 // Set header layout
                 layoutContentHeaderProgressIndicator.isVisible = title != null || icon != null
-                // Set content visibility based on progress type
+                // Set icon
+                icon.toImageView(imageViewIconProgressIndicator, tintColor)
+                // Set Title
+                title.toTitleView(textViewTitleDialogProgressIndicator)
+                // Set header
+                layoutContentHeaderProgressIndicator.isVisible = icon != null || title != null
+                // Set content
                 layoutContentBodyCircularProgressIndicator.isVisible =
                     progressType == Alert.Progress.CIRCULAR
                 layoutContentBodyLinearProgressIndicator.isVisible =
                     progressType == Alert.Progress.LINEAR
-                // Set Background Tint - auto-adapts to light/dark theme
-                val mBackgroundTint: ColorStateList = when {
-                    isNightModeActive() -> ColorStateList.valueOf(Color.rgb(20, 20, 20))
-                    else -> ColorStateList.valueOf(mContext?.colorPrimary() ?: Color.WHITE)
-                }
-                // Set Message
-                message?.toMessageView(textViewMessagesDialogCircularProgressIndicator)
-                // Set Progress
+                // Set Background Tint
+                val mBackgroundTint: ColorStateList =
+                    ColorStateList.valueOf(mContext.colorPrimary())
+                // Set type
                 when (progressType) {
                     Alert.Progress.CIRCULAR -> {
+                        // Set Message
+                        message.toMessageView(textViewMessagesDialogCircularProgressIndicator)
+                        // Set Progress
                         mProgressCircular.apply {
                             setIndicatorColor(mContext.colorPrimary())
                             isIndeterminate = mIndeterminate
                         }
                     }
+
                     Alert.Progress.LINEAR -> {
+                        // Set Message
+                        message.toMessageView(textViewMessagesDialogLinearProgressIndicator)
+                        // Set Progress
                         mProgressLinear.apply {
                             if (mMax != 0) {
                                 this@ProgressComponentBase.setMax(mMax)
@@ -179,10 +146,10 @@ abstract class ProgressComponentBase protected constructor(
                                     val tmp =
                                         SpannableString(mProgressPercentFormat.format(percent))
                                     tmp.setSpan(
-                                        android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                                        StyleSpan(Typeface.BOLD),
                                         0,
                                         tmp.length,
-                                        android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                                        Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
                                     )
                                     textViewProgressDialogLinearIndicator.text = tmp
                                     true
@@ -194,10 +161,9 @@ abstract class ProgressComponentBase protected constructor(
                         }
                     }
                 }
-                // Set Negative Button - using FontUtils for font application
+                // Set Negative Button
                 buttonActionNegativeCircularProgressIndicator.apply {
-                    FontUtils.applyFontTo(this, mContext, FontStyle.MONTSERRATT)
-                    mNegativeButton?.toButtonView(mContext, this, mBackgroundTint)
+                    mNegativeButton.toButtonView(mContext, this, mBackgroundTint)
                     setOnClickListener {
                         mNegativeButton?.onClickListener?.onClick(
                             this@ProgressComponentBase,
@@ -205,6 +171,7 @@ abstract class ProgressComponentBase protected constructor(
                         )
                     }
                 }
+
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -212,49 +179,50 @@ abstract class ProgressComponentBase protected constructor(
         return binding.root
     }
 
-    /** 
+    /**
      * Cancel this dialog, removing it from the screen.
      * This method can be invoked safely from any thread.
      * Note that you should not override this method to do cleanup when the dialog is canceled.
-     *@Deprecated("Use show()/dismiss()/cancel() from BaseDialog instead")
+     *
      */
-    @Deprecated("Use show()/dismiss()/cancel() from BaseDialog instead")
     override fun cancel() {
-        if (mDialog != null) {
-            mDialog?.cancel()
-        } else throwNullDialog()
+        if (mDialog != null) mDialog?.cancel()
+        else throwNullDialog()
     }
 
-    /** 
+    /**
      * Dismiss this dialog, removing it from the screen.
      * This method can be invoked safely from any thread.
      * Note that you should not override this method to do cleanup when the dialog is dismissed.
-     *@Deprecated("Use show()/dismiss()/cancel() from BaseDialog instead")
+     *
      */
-    @Deprecated("Use show()/dismiss()/cancel() from BaseDialog instead")
     override fun dismiss() {
-        if (mDialog != null) {
-            mDialog?.dismiss()
-        } else throwNullDialog()
+        if (mDialog != null) mDialog?.dismiss()
+        else throwNullDialog()
     }
 
-    /** 
+    /**
      * Start the dialog and display it on screen.
      * The window is placed in the application layer and opaque.
      * Note that you should not override this method to do initialization when the dialog is shown.
-     *@Deprecated("Use show()/dismiss()/cancel() from BaseDialog instead")
+     *
      */
-    @Deprecated("Use show()/dismiss()/cancel() from BaseDialog instead")
     open fun show() {
-        if (mDialog != null) {
-            mDialog?.show()
-        } else throwNullDialog()
+        if (mDialog != null) mDialog?.show()
+        else throwNullDialog()
     }
 
-    // end region
 
-    //region Button Accessors
-
+    /**
+     * Get the button with the specified type.
+     *
+     * @param which The type of button.
+     *
+     * @return [MaterialButton]
+     *
+     * @throws IllegalArgumentException
+     *
+     */
     @Throws(IllegalArgumentException::class)
     open fun getButton(which: DialogAlertInterface.UI): MaterialButton {
         return when (which) {
@@ -263,35 +231,88 @@ abstract class ProgressComponentBase protected constructor(
         }
     }
 
-    /** @Deprecated Set the interface for callback events when the dialog is canceled. */
-    @Deprecated("Use setOnCancelListener from BaseDialog")
+    /**
+     * Gets the maximum allowed progress value. The default value is 100.
+     *
+     * @return the maximum value
+     */
+    open fun getMax(): Int {
+        return if (progressType === Alert.Progress.CIRCULAR) mProgressCircular.max
+        else mProgressLinear.max
+    }
+
+    /**
+     * Gets the current progress.
+     *
+     * @return the current progress, a value between 0 and max.
+     */
+    open fun getProgress(): Int {
+        return if (progressType === Alert.Progress.CIRCULAR) mProgressCircular.progress
+        else mProgressLinear.progress
+    }
+
+    /**
+     * Sets the maximum allowed progress value.
+     *
+     * @param max the maximum value
+     */
+    open fun setMax(max: Int) {
+        if (progressType === Alert.Progress.CIRCULAR) mProgressCircular.max = max
+        else mProgressLinear.max = max
+        onProgressChanged()
+    }
+
+    /**
+     * Sets the current progress.
+     *
+     * @param progress the current progress, a value between 0 and 100.
+     * @param animated the animated activated, a value [Boolean].
+     */
+    open fun setProgress(progress: Int, animated: Boolean = true) {
+        if (!mProgressCircular.isIndeterminate && progressType === Alert.Progress.CIRCULAR) {
+            mProgressCircular.setProgressCompat(progress, animated)
+        } else if (!mProgressLinear.isIndeterminate && progressType === Alert.Progress.LINEAR) {
+            mProgressLinear.setProgressCompat(progress, animated)
+        }
+        onProgressChanged()
+    }
+
+    /**
+     * Set the interface for callback events when the dialog is canceled.
+     *
+     * @param onCancelListener
+     */
     open fun setOnCancelListener(onCancelListener: DialogAlertInterface.OnCancelListener) {
         this.mOnCancelListener = onCancelListener
         mDialog?.setOnCancelListener { cancelCallback() }
     }
 
-    /** @Deprecated Set the interface for callback events when the dialog is dismissed. */
-    @Deprecated("Use setOnDismissListener from BaseDialog")
+    /**
+     * Set the interface for callback events when the dialog is dismissed.
+     *
+     * @param onDismissListener
+     */
     open fun setOnDismissListener(onDismissListener: DialogAlertInterface.OnDismissListener) {
         this.mOnDismissListener = onDismissListener
         mDialog?.setOnDismissListener { dismissCallback() }
     }
 
-    /** @Deprecated Set the interface for callback events when the dialog is shown. */
-    @Deprecated("Use setOnShowListener from BaseDialog")
+    /**
+     * Set the interface for callback events when the dialog is shown.
+     *
+     * @param onShowListener
+     */
     open fun setOnShowListener(onShowListener: DialogAlertInterface.OnShowListener) {
         this.mOnShowListener = onShowListener
         mDialog?.setOnShowListener { showCallback() }
     }
 
-    // end region
-
-    /** @Deprecated Sets a timeout for the dialog to automatically dismiss after a specified duration. */
-    @Deprecated("Use setTimeout from BaseDialog")
-    open fun setTimeout(milliseconds: Long) {
-        Handler(mContext?.mainLooper ?: android.os.Handler().loop).postDelayed({
-            if (mDialog?.isShowing == true) mDialog?.dismiss()
-        }, milliseconds)
+    private fun onProgressChanged() {
+        if (progressType === Alert.Progress.LINEAR) {
+            if (mViewUpdateHandler != null && !mViewUpdateHandler!!.hasMessages(0)) {
+                mViewUpdateHandler!!.sendEmptyMessage(0)
+            }
+        }
     }
 
     private fun cancelCallback() {
@@ -310,12 +331,14 @@ abstract class ProgressComponentBase protected constructor(
         throw NullPointerException("Called method on null Dialog. Create dialog using `Builder` before calling on Dialog")
     }
 
-    //region Builder
-
-    /** @Deprecated Creates a builder for an alert dialog that uses the default alert dialog theme. */
-    @Deprecated("Use ProgressAlertDialog.Builder directly")
-    abstract class Builder<D : ProgressComponentBase>(protected val context: Context) :
-        core.ComponentBase.Builder<ProgressComponentBase>() {
+    /**
+     * Creates a builder for an alert dialog that uses the default alert dialog theme.
+     * The default alert dialog theme is defined by [android.R.attr.alertDialogTheme] within the parent context's theme.
+     *
+     * @param context – the parent context
+     *
+     */
+    abstract class Builder<D>(protected open val context: Context) : AlertBuilder() {
 
         protected open var icon: IconAlert? = null
         protected open var iconTint: IconTintAlert? = null
@@ -329,7 +352,7 @@ abstract class ProgressComponentBase protected constructor(
         protected open var isIndeterminate: Boolean = false
         protected open var negativeButton: ButtonAlertDialog? = null
 
-        /** 
+        /**
          * Set the [Drawable] to be used in the title.
          *
          * @param icon Drawable to use as the icon.
@@ -342,7 +365,8 @@ abstract class ProgressComponentBase protected constructor(
             return this
         }
 
-        /** 
+
+        /**
          * Set the [DrawableRes] to be used in the title.
          *
          * @param icon Drawable to use as the icon.
@@ -355,10 +379,12 @@ abstract class ProgressComponentBase protected constructor(
             return this
         }
 
-        /** 
+
+        /**
          * Set icon tint.
          *
          * @see [ColorStateList]
+         *
          * @param tint the color state list.
          *
          * @return [Builder] object to allow for chaining of calls to set methods
@@ -369,10 +395,12 @@ abstract class ProgressComponentBase protected constructor(
             return this
         }
 
-        /** 
+
+        /**
          * Set icon tint.
          *
          * @see [ColorInt]
+         *
          * @param tint the color int. E.g. [Color.BLUE]
          *
          * @return [Builder] object to allow for chaining of calls to set methods
@@ -383,7 +411,8 @@ abstract class ProgressComponentBase protected constructor(
             return this
         }
 
-        /** 
+
+        /**
          * Set icon tint color, Return a color-int from red, green, blue components.
          *
          * These component values should be [0..255],
@@ -405,8 +434,11 @@ abstract class ProgressComponentBase protected constructor(
             return this
         }
 
-        /** 
-         * Set icon tint. Return a color resource.
+
+        /**
+         * Set icon tint.
+         *
+         * @see [ColorRes]
          *
          * @param tintColor the color resource.
          *
@@ -418,33 +450,26 @@ abstract class ProgressComponentBase protected constructor(
             return this
         }
 
-        /** 
+        /**
          * Set style progress [Alert.Progress.CIRCULAR], [Alert.Progress.LINEAR]
          *
          * @param style [Alert.Progress]
-         *
          * @return [Builder] object to allow for chaining of calls to set methods
-         *
          */
         fun setStyleProgress(style: Alert.Progress): Builder<D> {
             this.progressType = style
             return this
         }
 
-        /** 
+        /**
          * Sets the maximum allowed progress value.
-         *
-         * @param max the maximum value
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
          */
         fun setMax(max: Int): Builder<D> {
             this.max = max
             return this
         }
 
-        /** 
+        /**
          * Set the title displayed in the dialog.
          *
          * @param title The title to display in the dialog.
@@ -456,7 +481,8 @@ abstract class ProgressComponentBase protected constructor(
             return setTitle(title, Alert.TextAlignment.START)
         }
 
-        /** 
+
+        /**
          * Set the title displayed in the dialog.
          *
          * @param title The title to display in the dialog.
@@ -468,10 +494,12 @@ abstract class ProgressComponentBase protected constructor(
             return setTitle(title, Alert.TextAlignment.START)
         }
 
-        /** 
+
+        /**
          * Set the title displayed in the dialog. With text alignment.
          *
          * @see [Alert.TextAlignment]
+         *
          * @param title The title to display in the dialog.
          * @param alignment The message alignment.
          *
@@ -483,10 +511,12 @@ abstract class ProgressComponentBase protected constructor(
             return this
         }
 
-        /** 
+
+        /**
          * Set the title displayed in the dialog. With text alignment.
          *
          * @see [Alert.TextAlignment]
+         *
          * @param title The title to display in the dialog.
          * @param alignment The message alignment.
          *
@@ -498,7 +528,8 @@ abstract class ProgressComponentBase protected constructor(
             return this
         }
 
-        /** 
+
+        /**
          * Sets the message to display.
          *
          * @param message The message to display in the dialog.
@@ -510,7 +541,8 @@ abstract class ProgressComponentBase protected constructor(
             return setMessage(message, Alert.TextAlignment.START)
         }
 
-        /** 
+
+        /**
          * Sets the message to display.
          *
          * @param message The message to display in the dialog.
@@ -522,10 +554,12 @@ abstract class ProgressComponentBase protected constructor(
             return setMessage(message, Alert.TextAlignment.START)
         }
 
-        /** 
+
+        /**
          * Sets the message to display. With text alignment.
          *
          * @see [Alert.TextAlignment]
+         *
          * @param message The message to display in the dialog.
          * @param alignment The message alignment.
          *
@@ -537,28 +571,57 @@ abstract class ProgressComponentBase protected constructor(
             return this
         }
 
-        /** 
+
+        /**
          * Sets the message to display. With text alignment.
          *
          * @see [Alert.TextAlignment]
+         *
          * @param message The message to display in the dialog.
          * @param alignment The message alignment.
          *
          * @return [Builder] object to allow for chaining of calls to set methods
          *
          */
+        fun setMessage(@StringRes message: Int, alignment: Alert.TextAlignment): Builder<D> {
+            this.message = MessageAlert.text(context.getString(message), alignment)
+            return this
+        }
+
+
+        /**
+         * Sets the message to display.
+         *
+         * @param message The message to display in the dialog.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setMessage(message: Spanned): Builder<D> {
+            return setMessage(message, Alert.TextAlignment.START)
+        }
+
+
+        /**
+         * Sets the message to display. With text alignment.
+         *
+         * @see [Alert.TextAlignment]
+         *
+         * @param message The message to display in the dialog.
+         * @param alignment The message alignment.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setMessage(message: Spanned, alignment: Alert.TextAlignment): Builder<D> {
             this.message = MessageAlert.spanned(text = message, alignment = alignment)
             return this
         }
 
-        /** 
+        /**
          * Sets the details to display.
          *
          * @param details The message to display in the dialog.
-         *
          * @return [Builder] object to allow for chaining of calls to set methods
-         *
          */
         fun setDetailsLinearProgress(details: String): Builder<D> {
             this.detailsLinearProgress = MessageAlert.text(
@@ -568,13 +631,11 @@ abstract class ProgressComponentBase protected constructor(
             return this
         }
 
-        /** 
+        /**
          * Sets the details to display.
          *
          * @param details The message to display in the dialog.
-         *
          * @return [Builder] object to allow for chaining of calls to set methods
-         *
          */
         fun setDetailsLinearProgress(@StringRes details: Int): Builder<D> {
             this.detailsLinearProgress = MessageAlert.text(
@@ -584,7 +645,7 @@ abstract class ProgressComponentBase protected constructor(
             return this
         }
 
-        /** 
+        /**
          * Sets whether the dialog is cancelable or not.
          *
          * @param isCancelable is [Boolean] value. Default is true.
@@ -597,22 +658,20 @@ abstract class ProgressComponentBase protected constructor(
             return this
         }
 
-        /** 
+        /**
          * Set gravity of the dialog
          *
          * @param gravity [Int] value
          * @see [android.view.Gravity]
-         *
          * @return [Builder] object to allow for chaining of calls to set methods
-         *
          */
         fun setGravity(gravity: Int): Builder<D> {
             this.gravity = gravity
             return this
         }
 
-        /** 
-         * Set Indeterminable property of Material Dialog.
+        /**
+         * Sets Indeterminable property of Material Dialog.
          *
          * @param isIndeterminate Sets Indeterminable property of Material Dialog.
          *
@@ -624,14 +683,13 @@ abstract class ProgressComponentBase protected constructor(
             return this
         }
 
-        /** 
+        /**
          * Set a listener to be invoked when the negative button of the dialog is pressed.
          *
          * - Default button text is [R.string.label_text_cancel].
          *
          * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
          * @return [Builder] object to allow for chaining of calls to set methods
-         *
          */
         fun setNegativeButton(onClickListener: DialogAlertInterface.OnClickListener): Builder<D> {
             return setNegativeButton(
@@ -641,7 +699,8 @@ abstract class ProgressComponentBase protected constructor(
             )
         }
 
-        /** 
+
+        /**
          * Set a listener to be invoked when the negative button of the dialog is pressed.
          *
          * @param text        The text to display in negative button.
@@ -654,11 +713,18 @@ abstract class ProgressComponentBase protected constructor(
             text: String,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            return setNegativeButton(text, ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON), onClickListener)
+            return setNegativeButton(
+                text,
+                ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON),
+                onClickListener
+            )
         }
 
-        /** 
+
+        /**
          * Set a listener to be invoked when the negative button of the dialog is pressed.
+         *
+         * - Default button text is [R.string.label_text_cancel].
          *
          * @param icon        The [ButtonIconAlert] to be set as an icon for the button.
          * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
@@ -673,7 +739,8 @@ abstract class ProgressComponentBase protected constructor(
             return setNegativeButton(R.string.label_text_cancel, icon, onClickListener)
         }
 
-        /** 
+
+        /**
          * Set a listener to be invoked when the negative button of the dialog is pressed.
          *
          * @param text        The text to display in negative button.
@@ -686,12 +753,55 @@ abstract class ProgressComponentBase protected constructor(
             @StringRes text: Int,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            return setNegativeButton(text, ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON), onClickListener)
+            return setNegativeButton(
+                text,
+                ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON),
+                onClickListener
+            )
         }
 
-        /** 
-         * Creates an [ProgressAlertDialog] with the arguments supplied to this builder.
+
+        /**
+         * Set a listener to be invoked when the negative button of the dialog is pressed.
          *
+         * @param text        The text to display in negative button.
+         * @param icon        The [ButtonIconAlert] to be set as an icon for the button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setNegativeButton(
+            text: String,
+            icon: ButtonIconAlert,
+            onClickListener: DialogAlertInterface.OnClickListener
+        ): Builder<D> {
+            this.negativeButton = initNegativeButton(text, icon, onClickListener)
+            return this
+        }
+
+
+        /**
+         * Set a listener to be invoked when the negative button of the dialog is pressed.
+         *
+         * @param text        The text to display in negative button.
+         * @param icon        The [ButtonIconAlert] to be set as an icon for the button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setNegativeButton(
+            @StringRes text: Int,
+            icon: ButtonIconAlert,
+            onClickListener: DialogAlertInterface.OnClickListener
+        ): Builder<D> {
+            this.negativeButton = initNegativeButton(context.getString(text), icon, onClickListener)
+            return this
+        }
+
+        /**
+         * Creates an [ProgressAlertDialog] with the arguments supplied to this builder.
          * Calling this method does not display the dialog.
          * If no additional processing is needed, [show] may be called instead to both create and display the dialog.
          *
@@ -713,12 +823,4 @@ abstract class ProgressComponentBase protected constructor(
 
     }
 
-    // end region
-}
-
-/** 
- * Extension property for easy night mode detection. 
- */
-private fun Context.isNightModeActive(): Boolean {
-    return android.util.AttributeSet().isNotSet // Placeholder - usaría actual detección
 }

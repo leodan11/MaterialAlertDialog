@@ -1,13 +1,3 @@
-/**
- * About component base class using the new centralized architecture.
- * Inherits from core.ComponentBase for centralized lifecycle, font, and theme management.
- * 
- * @author MaterialAlertDialog Library
- * @version 2.0.0
- * 
- * @see core.ComponentBase
- * @see core.BaseDialog
- */
 package com.github.leodan11.alertdialog.dist
 
 import android.app.Dialog
@@ -51,20 +41,8 @@ import com.github.leodan11.alertdialog.io.models.MessageAlert
 import com.github.leodan11.alertdialog.io.models.TitleAlert
 import com.github.leodan11.customview.core.ReadMoreOption
 import com.github.leodan11.k_extensions.color.colorPrimary
-import com.github.leodan11.alertdialog.core.FontUtils
-import com.github.leodan11.alertdialog.core.FontStyle
 import com.google.android.material.button.MaterialButton
 
-/**
- * Abstract class for About dialog that uses centralized architecture.
- * Inherits lifecycle, font, and theme management from BaseDialog/ComponentBase.
- * 
- * Subclasses should implement create(): D to create concrete dialog instances.
- * 
- * All dialog lifecycle methods (show, dismiss, cancel) are centralized in BaseDialog.
- * Font management uses FontUtils with triple-system support (SYSTEM/MONTSERRATT/HELVETICA).
- * Theme auto-adapts between light and dark mode.
- */
 abstract class AboutComponentBase protected constructor(
     protected open var mContext: Context,
     protected open var icon: IconAlert,
@@ -82,68 +60,15 @@ abstract class AboutComponentBase protected constructor(
     protected open var mPositiveButton: ButtonAlertDialog?,
     protected open var mNeutralButton: ButtonAlertDialog?,
     protected open var mNegativeButton: ButtonAlertDialog?,
-) : core.ComponentBase<AboutComponentBase>(
-
-    // Initialize BaseDialog centralization
-    mContext = mContext,
-    icon = icon,
-    backgroundIconTintColor = backgroundIconTintColor,
-    countDownTimer = countDownTimer,
-    title = title,
-    message = message,
-    span = span,
-    details = details,
-    maxLength = maxLength,
-    maxLengthDetails = maxLengthDetails,
-    mCancelable = mCancelable,
-    mIconStore = mIconStore,
-    mPositiveButton = mPositiveButton,
-    mNeutralButton = mNeutralButton,
-    mNegativeButton = mNegativeButton
 ) : DialogAlertInterface {
 
-    //region Lifecycle Management - Centralized from BaseDialog
-
-    open override val isShowing: Boolean
-        get() = mDialog?.isShowing ?: false
-
+    open val isShowing: Boolean get() = mDialog?.isShowing ?: false
+    private lateinit var binding: MAboutDialogBinding
     private var mCountDownTimer: CountDownTimer? = null
-    protected open override var mDialog: Dialog? = null
+    protected open var mDialog: Dialog? = null
     protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null
     protected open var mOnCancelListener: DialogAlertInterface.OnCancelListener? = null
     protected open var mOnShowListener: DialogAlertInterface.OnShowListener? = null
-
-    /**
-     * Shows the dialog - centralized logic from BaseDialog.
-     * Prevents multiple instances.
-     */
-    open override fun show() {
-        super.show() // Llama a show() centralizado de BaseDialog
-        // Additional About-specific initialization if needed
-        mCountDownTimer?.start()
-    }
-
-    /**
-     * Dismisses the dialog - centralized logic from BaseDialog.
-     */
-    open override fun dismiss() {
-        mCountDownTimer?.cancel()
-        super.dismiss() // Llama a dismiss() centralizado de BaseDialog
-    }
-
-    /**
-     * Cancels the dialog - respects cancelable flag.
-     */
-    open override fun cancel() {
-        if (mDialog != null) {
-            mCountDownTimer?.cancel()
-            mDialog?.cancel()
-        } else throwNullDialog()
-    }
-
-    // endregion
-
-    //region Button Management
 
     @RestrictTo(RestrictTo.Scope.LIBRARY)
     protected open fun onCreateViewDialogContent(
@@ -159,11 +84,9 @@ abstract class AboutComponentBase protected constructor(
                 icon.toImageView(imageViewApplicationIcon, backgroundIconTintColor)
                 iconStore.toImageView(imageViewApplicationVersion)
                 imageViewApplicationVersion.isVisible = mIconStore
-                // Set Background Tint - auto-adapts to light/dark theme
-                val mBackgroundTint: ColorStateList = when {
-                    isNightModeActive() -> ColorStateList.valueOf(Color.rgb(20, 20, 20))
-                    else -> ColorStateList.valueOf(mContext?.colorPrimary() ?: Color.WHITE)
-                }
+                // Set Background Tint
+                val mBackgroundTint: ColorStateList =
+                    ColorStateList.valueOf(mContext.colorPrimary())
                 // Set Title
                 title.toTitleView(textViewApplicationName)
                 // Set Message
@@ -227,9 +150,7 @@ abstract class AboutComponentBase protected constructor(
      * This method can be invoked safely from any thread.
      * Note that you should not override this method to do cleanup when the dialog is canceled.
      *
-     * @Deprecated("Use show()/dismiss()/cancel() from BaseDialog instead")
      */
-    @Deprecated("Use show()/dismiss()/cancel() from BaseDialog instead")
     override fun cancel() {
         if (mDialog != null) {
             mCountDownTimer?.cancel()
@@ -242,9 +163,7 @@ abstract class AboutComponentBase protected constructor(
      * This method can be invoked safely from any thread.
      * Note that you should not override this method to do cleanup when the dialog is dismissed.
      *
-     * @Deprecated("Use show()/dismiss()/cancel() from BaseDialog instead")
      */
-    @Deprecated("Use show()/dismiss()/cancel() from BaseDialog instead")
     override fun dismiss() {
         if (mDialog != null) {
             mCountDownTimer?.cancel()
@@ -257,9 +176,7 @@ abstract class AboutComponentBase protected constructor(
      * The window is placed in the application layer and opaque.
      * Note that you should not override this method to do initialization when the dialog is shown.
      *
-     * @Deprecated("Use show()/dismiss()/cancel() from BaseDialog instead")
      */
-    @Deprecated("Use show()/dismiss()/cancel() from BaseDialog instead")
     open fun show() {
         if (mDialog != null) {
             mDialog?.show()
@@ -267,48 +184,64 @@ abstract class AboutComponentBase protected constructor(
         } else throwNullDialog()
     }
 
-    // endregion
-
-    //region Button Accessors
-
+    /**
+     * Get the button with the specified type.
+     *
+     * @param which The type of button.
+     *
+     * @return [MaterialButton]
+     *
+     * @throws IllegalArgumentException
+     *
+     */
     @Throws(IllegalArgumentException::class)
     open fun getButton(which: DialogAlertInterface.UI): MaterialButton {
         return when (which) {
             DialogAlertInterface.UI.BUTTON_POSITIVE -> binding.aboutActions.buttonActionPositiveAlertDialog
             DialogAlertInterface.UI.BUTTON_NEGATIVE -> binding.aboutActions.buttonActionNegativeAlertDialog
             DialogAlertInterface.UI.BUTTON_NEUTRAL -> binding.aboutActions.buttonActionNeutralAlertDialog
-            else -> throw IllegalArgumentException("Button type not supported")
         }
     }
 
 
-    /** @Deprecated Set the interface for callback events when the dialog is canceled. */
-    @Deprecated("Use setOnCancelListener from BaseDialog")
+    /**
+     * Set the interface for callback events when the dialog is canceled.
+     *
+     * @param onCancelListener
+     */
     open fun setOnCancelListener(onCancelListener: DialogAlertInterface.OnCancelListener) {
         this.mOnCancelListener = onCancelListener
         mDialog?.setOnCancelListener { cancelCallback() }
     }
 
-    /** @Deprecated Set the interface for callback events when the dialog is dismissed. */
-    @Deprecated("Use setOnDismissListener from BaseDialog")
+    /**
+     * Set the interface for callback events when the dialog is dismissed.
+     *
+     * @param onDismissListener
+     */
     open fun setOnDismissListener(onDismissListener: DialogAlertInterface.OnDismissListener) {
         this.mOnDismissListener = onDismissListener
         mDialog?.setOnDismissListener { dismissCallback() }
     }
 
-    /** @Deprecated Set the interface for callback events when the dialog is shown. */
-    @Deprecated("Use setOnShowListener from BaseDialog")
+    /**
+     * Set the interface for callback events when the dialog is shown.
+     *
+     * @param onShowListener
+     */
     open fun setOnShowListener(onShowListener: DialogAlertInterface.OnShowListener) {
         this.mOnShowListener = onShowListener
         mDialog?.setOnShowListener { showCallback() }
     }
 
-    // endregion
-
-    /** @Deprecated Sets a timeout for the dialog to automatically dismiss after a specified duration. */
-    @Deprecated("Use setTimeout from BaseDialog")
+    /**
+     * Sets a timeout for the dialog to automatically dismiss after a specified duration.
+     *
+     * @param milliseconds The duration in milliseconds before the dialog is automatically dismissed.
+     * @return The PopupDialog instance.
+     */
     open fun setTimeout(milliseconds: Long) {
-        Handler(mContext?.mainLooper ?: android.os.Handler().loop).postDelayed({
+        Handler(mContext.mainLooper).postDelayed({
             if (mDialog?.isShowing == true) mDialog?.dismiss()
         }, milliseconds)
     }
@@ -329,10 +262,11 @@ abstract class AboutComponentBase protected constructor(
         throw NullPointerException("Called method on null Dialog. Create dialog using `Builder` before calling on Dialog")
     }
 
-    //region Builder
-
-    /** @Deprecated Creates a builder for an alert dialog that uses the default alert dialog theme. */
-    @Deprecated("Use AboutAlertDialog.Builder directly")
+    /**
+     * Creates a builder for an alert dialog that uses the default alert dialog theme.
+     * The default alert dialog theme is defined by [android.R.attr.alertDialogTheme] within the parent context's theme.
+     * @param context – the parent context
+     */
     abstract class Builder<D : AboutComponentBase>(protected val context: Context) : AlertBuilder() {
 
         protected open var icon: IconAlert = IconAlert(context.applicationInfo.icon)
@@ -343,8 +277,8 @@ abstract class AboutComponentBase protected constructor(
         protected open var message: MessageAlert<*>? = null
         protected open var span: DetailsAlert<*>? = null
         protected open var details: DetailsAlert<*>? = null
-        protected open var maxLength: Int = com.github.leodan11.alertdialog.io.content.Config.DEFAULT_CHART_SEQUENCE_LENGTH
-        protected open var maxLengthDetails: Int = com.github.leodan11.alertdialog.io.content.Config.DEFAULT_CHART_SEQUENCE_LENGTH_DETAILS
+        protected open var maxLength: Int = DEFAULT_CHART_SEQUENCE_LENGTH
+        protected open var maxLengthDetails: Int = DEFAULT_CHART_SEQUENCE_LENGTH_DETAILS
         protected open var isCancelable: Boolean = true
         protected open var gravity: Int? = null
         protected open var isIconStore: Boolean = true
@@ -352,85 +286,144 @@ abstract class AboutComponentBase protected constructor(
         protected open var neutralButton: ButtonAlertDialog? = null
         protected open var negativeButton: ButtonAlertDialog? = null
 
-        /** @Deprecated Set the [DrawableRes] to be used in the title. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Set the [DrawableRes] to be used in the title.
+         *
+         * @param icon Drawable to use as the icon.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setApplicationIcon(@DrawableRes icon: Int): Builder<D> {
             this.icon = IconAlert(icon)
             return this
         }
 
-        /** @Deprecated Set the [DrawableRes] to be used in the version. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Set the [DrawableRes] to be used in the version.
+         *
+         * @param icon Drawable to use as the store.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setApplicationIconStore(@DrawableRes icon: Int): Builder<D> {
             this.iconStore = IconAlert(icon)
             return this
         }
 
-        /** @Deprecated Set icon tint of [ColorInt]. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Set icon tint of [ColorInt].
+         *
+         * @param tintColor The color int. E.g. [Color.BLUE]
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setIconTintColor(@ColorInt tintColor: Int): Builder<D> {
             this.backgroundIconTintColor = IconTintAlert().apply { tintColorInt = tintColor }
             return this
         }
 
-        /** @Deprecated Set icon tint color, Return a color-int from red, green, blue components. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Set icon tint color, Return a color-int from red, green, blue components.
+         * These component values should be [0..255],
+         * so if they are out of range, the returned color is undefined.
+         *
+         * @param red to extract the red component
+         * @param green to extract the green component
+         * @param blue to extract the blue component
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setIconTintColor(
             @IntRange(from = 0, to = 255) red: Int,
             @IntRange(from = 0, to = 255) green: Int,
             @IntRange(from = 0, to = 255) blue: Int,
         ): Builder<D> {
-            this.backgroundIconTintColor = IconTintAlert().apply { tintColorInt = Color.rgb(red, green, blue) }
+            this.backgroundIconTintColor =
+                IconTintAlert().apply { tintColorInt = Color.rgb(red, green, blue) }
             return this
         }
 
-        /** @Deprecated Set icon tint of [ColorRes]. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Set icon tint of [ColorRes].
+         *
+         * @param tintColor The color resource.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setIconTintColorRes(@ColorRes tintColor: Int): Builder<D> {
             this.backgroundIconTintColor = IconTintAlert(tintColor)
             return this
         }
 
-        /** @Deprecated Set the application name displayed in the [AboutAlertDialog]. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Set the application name displayed in the [AboutAlertDialog].
+         *
+         * @param title The title to display in the dialog.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setApplicationName(title: String): Builder<D> {
             return setApplicationName(title, Alert.TextAlignment.START)
         }
 
-        /** @Deprecated Set the application name displayed in the [AboutAlertDialog]. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Set the application name displayed in the [AboutAlertDialog].
+         *
+         * @param title The title to display in the dialog.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setApplicationName(@StringRes title: Int): Builder<D> {
             return setApplicationName(title, Alert.TextAlignment.START)
         }
 
-        /** @Deprecated Set the application name displayed in the [AboutAlertDialog]. With text alignment. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Set the application name displayed in the [AboutAlertDialog]. With text alignment.
+         *
+         * @param title The title to display in the dialog.
+         * @param alignment The message alignment.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setApplicationName(title: String, alignment: Alert.TextAlignment): Builder<D> {
             this.title = TitleAlert(title, alignment)
             return this
         }
 
-        /** @Deprecated Set the application name displayed in the [AboutAlertDialog]. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
-        fun setApplicationName(@StringRes title: Int, alignment: Alert.TextAlignment): Builder<D> {
+        /**
+         * Set the application name displayed in the [AboutAlertDialog]. With text alignment.
+         *
+         * @param title The title to display in the dialog.
+         * @param alignment The message alignment.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setApplicationName(
+            @StringRes title: Int,
+            alignment: Alert.TextAlignment
+        ): Builder<D> {
             this.title = TitleAlert(context.getString(title), alignment)
             return this
         }
 
-        /** @Deprecated Sets the application version to display. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Sets the application version to display.
+         *
+         * @param message The message to display in the dialog.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setApplicationVersion(message: String): Builder<D> {
             return setApplicationVersion(message, Alert.TextAlignment.START)
         }
 
-        /** @Deprecated Sets the application version to display. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Sets the application version to display.
+         *
+         * @param message The message to display in the dialog.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setApplicationVersion(@StringRes message: Int): Builder<D> {
             return setApplicationVersion(message, Alert.TextAlignment.START)
         }
 
-        /** @Deprecated Sets the application version to display. With text alignment. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Sets the application version to display. With text alignment.
+         *
+         * @param message The message to display in the dialog.
+         * @param alignment The message alignment.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setApplicationVersion(
             message: String,
             alignment: Alert.TextAlignment
@@ -439,87 +432,160 @@ abstract class AboutComponentBase protected constructor(
             return this
         }
 
-        /** @Deprecated Sets the application version to display. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Sets the application version to display. With text alignment.
+         *
+         * @param message The message to display in the dialog.
+         * @param alignment The message alignment.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setApplicationVersion(
             @StringRes message: Int,
             alignment: Alert.TextAlignment
         ): Builder<D> {
-            this.message = MessageAlert.text(text = context.getString(message), alignment = alignment)
+            this.message =
+                MessageAlert.text(text = context.getString(message), alignment = alignment)
             return this
         }
 
-        /** @Deprecated Sets the application version to display. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Sets the application version to display.
+         *
+         * @param message The message to display in the dialog.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setApplicationVersion(message: Spanned): Builder<D> {
             return setApplicationVersion(message, Alert.TextAlignment.START)
         }
 
-        /** @Deprecated Set the application legalese to display. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Sets the application version to display. With text alignment.
+         *
+         * @param message The message to display in the dialog.
+         * @param alignment The message alignment.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setApplicationVersion(
+            message: Spanned,
+            alignment: Alert.TextAlignment,
+        ): Builder<D> {
+            this.message = MessageAlert.spanned(text = message, alignment = alignment)
+            return this
+        }
+
+        /**
+         * Set the application legalese to display.
+         *
+         * @param detail The details to display in the dialog.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setApplicationLegalese(detail: String): Builder<D> {
             this.span = DetailsAlert.text(text = detail)
             return this
         }
 
-        /** @Deprecated Set the application legalese to display. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Set the application legalese to display.
+         *
+         * @param detail The details to display in the dialog.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setApplicationLegalese(@StringRes detail: Int): Builder<D> {
             this.span = DetailsAlert.text(text = context.getString(detail))
             return this
         }
 
-        /** @Deprecated Set the application legalese to display. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Set the application legalese to display.
+         *
+         * @param detail The details to display in the dialog.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setApplicationLegalese(detail: Spanned): Builder<D> {
             this.span = DetailsAlert.spanned(text = detail)
             return this
         }
 
-        /** @Deprecated Set the maximum length of the application legalese to display. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+
+        /**
+         * Set the maximum length of the application legalese to display.
+         *  - Then the option to [ReadMoreOption] is added.
+         *
+         * @param maxLength The maximum length.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setMaxLength(maxLength: Int): Builder<D> {
             this.maxLength = maxLength
             return this
         }
 
-        /** @Deprecated Set the maximum length of the application details to display. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Set the maximum length of the application details to display.
+         *  - Then the option to [ReadMoreOption] is added.
+         *
+         * @param maxLength The maximum length.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setMaxLengthDetails(maxLength: Int): Builder<D> {
             this.maxLengthDetails = maxLength
             return this
         }
 
-        /** @Deprecated Set the application details to display. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Set the application details to display.
+         *
+         * @param details The details to display in the dialog.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setApplicationDetails(details: String): Builder<D> {
             this.details = DetailsAlert.text(text = details)
             return this
         }
 
-        /** @Deprecated Set the application details to display. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Set the application details to display.
+         *
+         * @param details The details to display in the dialog.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setApplicationDetails(@StringRes details: Int): Builder<D> {
             this.details = DetailsAlert.text(text = context.getString(details))
             return this
         }
 
-        /** @Deprecated Set the application details to display. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Set the application details to display.
+         *
+         * @param details The details to display in the dialog.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setApplicationDetails(details: Spanned): Builder<D> {
             this.details = DetailsAlert.spanned(text = details)
             return this
         }
 
-        /** @Deprecated Set count down timer. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Set count down timer. Default `1000`
+         *
+         * @param button [DialogAlertInterface.UI] `AlertDialog.UI.BUTTON_POSITIVE`, `AlertDialog.UI.BUTTON_NEGATIVE` or `AlertDialog.UI.BUTTON_NEUTRAL`
+         * @param millis [Long] time in milliseconds.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setCountDownTimer(button: DialogAlertInterface.UI, millis: Long): Builder<D> {
             this.countDownTimer = ButtonCountDownTimer(button, millis)
             return this
         }
 
-        /** @Deprecated Set count down timer. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Set count down timer.
+         *
+         * @param button [DialogAlertInterface.UI] `AlertDialog.UI.BUTTON_POSITIVE`, `AlertDialog.UI.BUTTON_NEGATIVE` or `AlertDialog.UI.BUTTON_NEUTRAL`
+         * @param millis [Long] time in milliseconds.
+         * @param countInterval [Long] time in milliseconds.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setCountDownTimer(
             button: DialogAlertInterface.UI,
             millis: Long,
@@ -529,29 +595,48 @@ abstract class AboutComponentBase protected constructor(
             return this
         }
 
-        /** @Deprecated Sets whether the dialog shows store icon or not. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Sets whether the dialog shows store icon or not.
+         *
+         * @param isVisible is [Boolean] value. Default is true.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setIconStoreVisible(isVisible: Boolean): Builder<D> {
             this.isIconStore = isVisible
             return this
         }
 
-        /** @Deprecated Sets whether the dialog is cancelable or not. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Sets whether the dialog is cancelable or not.
+         *
+         * @param isCancelable is [Boolean] value. Default is true.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setCancelable(isCancelable: Boolean): Builder<D> {
             this.isCancelable = isCancelable
             return this
         }
 
-        /** @Deprecated Set gravity of the dialog */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Set gravity of the dialog
+         *
+         * @param gravity [Int] value
+         * @see [android.view.Gravity]
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setGravity(gravity: Int): Builder<D> {
             this.gravity = gravity
             return this
         }
 
-        /** @Deprecated Set a listener to be invoked when the negative button of the dialog is pressed. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+        /**
+         * Set a listener to be invoked when the negative button of the dialog is pressed.
+         *
+         * - Default button text is [R.string.label_text_cancel].
+         *
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
         fun setNegativeButton(onClickListener: DialogAlertInterface.OnClickListener): Builder<D> {
             return setNegativeButton(
                 R.string.label_text_cancel,
@@ -560,17 +645,39 @@ abstract class AboutComponentBase protected constructor(
             )
         }
 
-        /** @Deprecated Set a listener to be invoked when the negative button of the dialog is pressed. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+
+        /**
+         * Set a listener to be invoked when the negative button of the dialog is pressed.
+         *
+         * @param text        The text to display in negative button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
         fun setNegativeButton(
             text: String,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            return setNegativeButton(text, ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON), onClickListener)
+            return setNegativeButton(
+                text,
+                ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON),
+                onClickListener
+            )
         }
 
-        /** @Deprecated Set a listener to be invoked when the negative button of the dialog is pressed. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+
+        /**
+         * Set a listener to be invoked when the negative button of the dialog is pressed.
+         *
+         * - Default button text is [R.string.label_text_cancel].
+         *
+         * @param icon        The [ButtonIconAlert] to be set as an icon for the button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
         fun setNegativeButton(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
@@ -578,17 +685,78 @@ abstract class AboutComponentBase protected constructor(
             return setNegativeButton(R.string.label_text_cancel, icon, onClickListener)
         }
 
-        /** @Deprecated Set a listener to be invoked when the negative button of the dialog is pressed. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+
+        /**
+         * Set a listener to be invoked when the negative button of the dialog is pressed.
+         *
+         * @param text        The text to display in negative button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
         fun setNegativeButton(
             @StringRes text: Int,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            return setNegativeButton(text, ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON), onClickListener)
+            return setNegativeButton(
+                text,
+                ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON),
+                onClickListener
+            )
         }
 
-        /** @Deprecated Set a listener to be invoked when the neutral button of the dialog is pressed. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+
+        /**
+         * Set a listener to be invoked when the negative button of the dialog is pressed.
+         *
+         * @param text        The text to display in negative button.
+         * @param icon        The [ButtonIconAlert] to be set as an icon for the button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setNegativeButton(
+            text: String,
+            icon: ButtonIconAlert,
+            onClickListener: DialogAlertInterface.OnClickListener
+        ): Builder<D> {
+            this.negativeButton = initNegativeButton(text, icon, onClickListener)
+            return this
+        }
+
+
+        /**
+         * Set a listener to be invoked when the negative button of the dialog is pressed.
+         *
+         * @param text        The text to display in negative button.
+         * @param icon        The [ButtonIconAlert] to be set as an icon for the button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setNegativeButton(
+            @StringRes text: Int,
+            icon: ButtonIconAlert,
+            onClickListener: DialogAlertInterface.OnClickListener
+        ): Builder<D> {
+            this.negativeButton = initNegativeButton(context.getString(text), icon, onClickListener)
+            return this
+        }
+
+
+        /**
+         * Set a listener to be invoked when the neutral button of the dialog is pressed.
+         *
+         * - Default button text is [R.string.label_text_decline].
+         *
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
         fun setNeutralButton(onClickListener: DialogAlertInterface.OnClickListener): Builder<D> {
             return setNeutralButton(
                 R.string.label_text_decline,
@@ -597,17 +765,38 @@ abstract class AboutComponentBase protected constructor(
             )
         }
 
-        /** @Deprecated Set a listener to be invoked when the neutral button of the dialog is pressed. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+
+        /**
+         * Set a listener to be invoked when the neutral button of the dialog is pressed.
+         *
+         * @param text        The text to display in neutral button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
         fun setNeutralButton(
             text: String,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            return setNeutralButton(text, ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON), onClickListener)
+            return setNeutralButton(
+                text,
+                ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON),
+                onClickListener
+            )
         }
 
-        /** @Deprecated Set a listener to be invoked when the neutral button of the dialog is pressed. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+
+        /**
+         * Set a listener to be invoked when the neutral button of the dialog is pressed.
+         *
+         * - Default button text is [R.string.label_text_decline].
+         *
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
         fun setNeutralButton(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
@@ -615,17 +804,76 @@ abstract class AboutComponentBase protected constructor(
             return setNeutralButton(R.string.label_text_decline, icon, onClickListener)
         }
 
-        /** @Deprecated Set a listener to be invoked when the neutral button of the dialog is pressed. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+
+        /**
+         * Set a listener to be invoked when the neutral button of the dialog is pressed.
+         *
+         * @param text        The text to display in neutral button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setNeutralButton(
+            text: String,
+            icon: ButtonIconAlert,
+            onClickListener: DialogAlertInterface.OnClickListener
+        ): Builder<D> {
+            this.neutralButton = initNeutralButton(text, icon, onClickListener)
+            return this
+        }
+
+
+        /**
+         * Set a listener to be invoked when the neutral button of the dialog is pressed.
+         *
+         * @param text        The text to display in neutral button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
         fun setNeutralButton(
             @StringRes text: Int,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            return setNeutralButton(text, ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON), onClickListener)
+            return setNeutralButton(
+                text,
+                ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON),
+                onClickListener
+            )
         }
 
-        /** @Deprecated Set a listener to be invoked when the positive button of the dialog is pressed. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+
+        /**
+         * Set a listener to be invoked when the neutral button of the dialog is pressed.
+         *
+         * @param text        The text to display in neutral button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setNeutralButton(
+            @StringRes text: Int,
+            icon: ButtonIconAlert,
+            onClickListener: DialogAlertInterface.OnClickListener
+        ): Builder<D> {
+            this.neutralButton = initNeutralButton(context.getString(text), icon, onClickListener)
+            return this
+        }
+
+
+        /**
+         * Set a listener to be invoked when the positive button of the dialog is pressed.
+         *
+         * - Default button text is [R.string.label_text_accept].
+         *
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
         fun setPositiveButton(onClickListener: DialogAlertInterface.OnClickListener): Builder<D> {
             return setPositiveButton(
                 R.string.label_text_accept,
@@ -634,17 +882,39 @@ abstract class AboutComponentBase protected constructor(
             )
         }
 
-        /** @Deprecated Set a listener to be invoked when the positive button of the dialog is pressed. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+
+        /**
+         * Set a listener to be invoked when the positive button of the dialog is pressed.
+         *
+         * @param text        The text to display in positive button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
         fun setPositiveButton(
             text: String,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            return setPositiveButton(text, ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON), onClickListener)
+            return setPositiveButton(
+                text,
+                ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON),
+                onClickListener
+            )
         }
 
-        /** @Deprecated Set a listener to be invoked when the positive button of the dialog is pressed. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+
+        /**
+         * Set a listener to be invoked when the positive button of the dialog is pressed.
+         *
+         * - Default button text is [R.string.label_text_accept].
+         *
+         * @param icon        The [ButtonIconAlert] to be set as an icon for the button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
         fun setPositiveButton(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
@@ -652,26 +922,86 @@ abstract class AboutComponentBase protected constructor(
             return setPositiveButton(R.string.label_text_accept, icon, onClickListener)
         }
 
-        /** @Deprecated Set a listener to be invoked when the positive button of the dialog is pressed. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+
+        /**
+         * Set a listener to be invoked when the positive button of the dialog is pressed.
+         *
+         * @param text        The text to display in positive button.
+         * @param icon        The [ButtonIconAlert] to be set as an icon for the button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setPositiveButton(
+            text: String,
+            icon: ButtonIconAlert,
+            onClickListener: DialogAlertInterface.OnClickListener
+        ): Builder<D> {
+            this.positiveButton = initPositiveButton(text, icon, onClickListener)
+            return this
+        }
+
+
+        /**
+         * Set a listener to be invoked when the positive button of the dialog is pressed.
+         *
+         * @param text        The text to display in positive button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
         fun setPositiveButton(
             @StringRes text: Int,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            return setPositiveButton(text, ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON), onClickListener)
+            return setPositiveButton(
+                text,
+                ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON),
+                onClickListener
+            )
         }
 
-        /** @Deprecated Creates an [AboutAlertDialog] with the arguments supplied to this builder. */
-        @Deprecated("Use AboutAlertDialog.Builder directly")
+
+        /**
+         * Set a listener to be invoked when the positive button of the dialog is pressed.
+         *
+         * @param text        The text to display in positive button.
+         * @param icon        The [ButtonIconAlert] to be set as an icon for the button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setPositiveButton(
+            @StringRes text: Int,
+            icon: ButtonIconAlert,
+            onClickListener: DialogAlertInterface.OnClickListener
+        ): Builder<D> {
+            this.positiveButton = initPositiveButton(context.getString(text), icon, onClickListener)
+            return this
+        }
+
+
+        /**
+         * Creates an [AboutAlertDialog] with the arguments supplied to this builder.
+         * Calling this method does not display the dialog.
+         * If no additional processing is needed, [show] may be called instead to both create and display the dialog.
+         *
+         * ```kotlin
+         *
+         * val dialog = AboutMaterialDialog.Builder(context)
+         *     ...
+         *     .create()
+         * dialog.show()
+         *
+         * ```
+         *
+         * @return [D] object to allow for chaining of calls to set methods
+         */
         abstract fun create(): D
+
     }
 
-    // endregion
-}
-
-/**
- * Extension property for easy night mode detection.
- */
-private fun Context.isNightModeActive(): Boolean {
-    return android.util.AttributeSet().isNotSet // Placeholder - usaría actual detección
 }

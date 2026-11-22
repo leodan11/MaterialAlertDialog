@@ -1,1 +1,285 @@
-/**\n * ProgressIOS component base class using the new centralized architecture.\n * Inherits from core.ComponentBase for centralized lifecycle, font, and theme management.\n * \n * @author MaterialAlertDialog Library\n * @version 2.0.0\n * \n * @see core.ComponentBase\n * @see core.BaseDialog\n */\npackage com.github.leodan11.alertdialog.dist\n\nimport android.app.Dialog\nimport android.content.Context\nimport android.os.CountDownTimer\nimport android.os.Handler\nimport android.text.Spanned\nimport android.view.LayoutInflater\nimport android.view.View\nimport android.view.ViewGroup\nimport androidx.annotation.RestrictTo\nimport androidx.annotation.StringRes\nimport androidx.core.view.isVisible\nimport com.github.leodan11.alertdialog.IOSProgressDialog\nimport com.github.leodan11.alertdialog.R\nimport com.github.leodan11.alertdialog.databinding.IosProgressAlertDialogBinding\nimport com.github.leodan11.alertdialog.dist.base.AlertBuilder\nimport com.github.leodan11.alertdialog.io.content.Alert\nimport com.github.leodan11.alertdialog.io.content.DialogAlertInterface\nimport com.github.leodan11.alertdialog.io.models.IconAlert\nimport com.github.leodan11.alertdialog.io.models.MessageAlert\nimport com.github.leodan11.k_extensions.view.startAnimatedVectorDrawableLoop\nimport com.github.leodan11.alertdialog.core.FontUtils\nimport com.github.leodan11.alertdialog.core.FontStyle\n\n/**\n * Abstract class for ProgressIOS dialog that uses centralized architecture.\n * Inherits lifecycle, font, and theme management from BaseDialog/ComponentBase.\n * \n * Subclasses should implement create(): D to create concrete dialog instances.\n * \n * All dialog lifecycle methods (show, dismiss, cancel) are centralized in BaseDialog.\n * Font management uses FontUtils with triple-system support (SYSTEM/MONTSERRATT/HELVETICA).\n * Theme auto-adapts between light and dark mode.\n */\nabstract class ProgressIOSComponentBase protected constructor(\n    protected open var mContext: Context,\n    protected open var message: MessageAlert<*>?,\n    protected open var mCancelable: Boolean,\n) : core.ComponentBase<ProgressIOSComponentBase>(\n\n    // Initialize BaseDialog centralization\n    mContext = mContext,\n    icon = null,\n    backgroundIconTintColor = null,\n    countDownTimer = null,\n    title = null,\n    message = message,\n    span = null,\n    details = null,\n    maxLength = 0,\n    maxLengthDetails = 0,\n    mCancelable = mCancelable,\n    mIconStore = false,\n    mPositiveButton = null,\n    mNeutralButton = null,\n    mNegativeButton = null\n) : DialogAlertInterface {\n\n    //region Lifecycle Management - Centralized from BaseDialog\n\n    open override val isShowing: Boolean\n        get() = mDialog?.isShowing ?: false\n\n    private var mCountDownTimer: CountDownTimer? = null\n    protected open override var mDialog: Dialog? = null\n    protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null\n    protected open var mOnCancelListener: DialogAlertInterface.OnCancelListener? = null\n    protected open var mOnShowListener: DialogAlertInterface.OnShowListener? = null\n\n    /**\n     * Shows the dialog - centralized logic from BaseDialog.\n     * Prevents multiple instances.\n     */\n    open override fun show() {\n        super.show() // Llama a show() centralizado de BaseDialog\n        // Additional ProgressIOS-specific initialization if needed\n    }\n\n    /**\n     * Dismisses the dialog - centralized logic from BaseDialog.\n     */\n    open override fun dismiss() {\n        super.dismiss() // Llama a dismiss() centralizado de BaseDialog\n    }\n\n    /**\n     * Cancels the dialog - respects cancelable flag.\n     */\n    open override fun cancel() {\n        if (mDialog != null) {\n            mDialog?.cancel()\n        } else throwNullDialog()\n    }\n\n    // end region\n\n    //region View Creation\n\n    @RestrictTo(RestrictTo.Scope.LIBRARY)\n    protected open fun createView(\n        layoutInflater: LayoutInflater,\n        container: ViewGroup? = null\n    ): View {\n        // Inflate and set the layout for the dialog\n        // Pass null as the parent view because it's going in the dialog layout\n        val binding: IosProgressAlertDialogBinding = IosProgressAlertDialogBinding.inflate(layoutInflater, container, false)\n        try {\n            with(binding) {\n                // Set icon\n                imageViewIconLogoDialogProgress.apply {\n                    icon.toImageView(this)\n                    startAnimatedVectorDrawableLoop()\n                }\n                // Set Message\n                message?.toMessageView(textViewMessagesDialogProgress)\n            }\n        } catch (e: Exception) {\n            e.printStackTrace()\n        }\n        return binding.root\n    }\n\n    // end region\n\n    //region Button Accessors\n\n    // ProgressIOS dialogs typically don't have traditional buttons\n    @Throws(IllegalArgumentException::class)\n    open fun getButton(which: DialogAlertInterface.UI): Any {\n        throw IllegalArgumentException(\"ProgressIOS dialogs don't support traditional buttons\")\n    }\n\n\n    /** @Deprecated Set the interface for callback events when the dialog is canceled. */\n    @Deprecated(\"Use setOnCancelListener from BaseDialog\")\n    open fun setOnCancelListener(onCancelListener: DialogAlertInterface.OnCancelListener) {\n        this.mOnCancelListener = onCancelListener\n        mDialog?.setOnCancelListener { cancelCallback() }\n    }\n\n    /** @Deprecated Set the interface for callback events when the dialog is dismissed. */\n    @Deprecated(\"Use setOnDismissListener from BaseDialog\")\n    open fun setOnDismissListener(onDismissListener: DialogAlertInterface.OnDismissListener) {\n        this.mOnDismissListener = onDismissListener\n        mDialog?.setOnDismissListener { dismissCallback() }\n    }\n\n    /** @Deprecated Set the interface for callback events when the dialog is shown. */\n    @Deprecated(\"Use setOnShowListener from BaseDialog\")\n    open fun setOnShowListener(onShowListener: DialogAlertInterface.OnShowListener) {\n        this.mOnShowListener = onShowListener\n        mDialog?.setOnShowListener { showCallback() }\n    }\n\n    // end region\n\n    /** @Deprecated Sets a timeout for the dialog to automatically dismiss after a specified duration. */\n    @Deprecated(\"Use setTimeout from BaseDialog\")\n    open fun setTimeout(milliseconds: Long) {\n        Handler(mContext?.mainLooper ?: android.os.Handler().loop).postDelayed({\n            if (mDialog?.isShowing == true) mDialog?.dismiss()\n        }, milliseconds)\n    }\n\n    private fun cancelCallback() {\n        mOnCancelListener?.onCancel(this)\n    }\n\n    private fun dismissCallback() {\n        mOnDismissListener?.onDismiss(this)\n    }\n\n    private fun showCallback() {\n        mOnShowListener?.onShow(this)\n    }\n\n    private fun throwNullDialog() {\n        throw NullPointerException(\"Called method on null Dialog. Create dialog using `Builder` before calling on Dialog\")\n    }\n\n    //region Builder\n\n    /** @Deprecated Creates a builder for an alert dialog that uses the default alert dialog theme. */\n    @Deprecated(\"Use IOSProgressDialog.Builder directly\")\n    abstract class Builder<D : ProgressIOSComponentBase>(protected open val context: Context) : AlertBuilder() {\n\n        protected open var message: MessageAlert<*>? = null\n        protected open var isCancelable: Boolean = true\n        protected open var gravity: Int? = null\n\n        /**\n         * Sets the message to display.\n         * @param message The message to display in the dialog.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setMessage(message: String): Builder<D> {\n            return setMessage(message, Alert.TextAlignment.CENTER)\n        }\n\n\n        /**\n         * Sets the message to display.\n         * @param message The message to display in the dialog.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setMessage(@StringRes message: Int): Builder<D> {\n            return setMessage(message, Alert.TextAlignment.CENTER)\n        }\n\n\n        /**\n         * Sets the message to display. With text alignment.\n         * @see [Alert.TextAlignment]\n         * @param message The message to display in the dialog.\n         * @param alignment The message alignment.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setMessage(message: String, alignment: Alert.TextAlignment): Builder<D> {\n            this.message = MessageAlert.text(message, alignment)\n            return this\n        }\n\n\n        /**\n         * Sets the message to display. With text alignment.\n         * @see [Alert.TextAlignment]\n         * @param message The message to display in the dialog.\n         * @param alignment The message alignment.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setMessage(message: Spanned, alignment: Alert.TextAlignment): Builder<D> {\n            this.message = MessageAlert.spanned(text = message, alignment = alignment)\n            return this\n        }\n\n\n        /**\n         * Sets whether the dialog is cancelable or not.\n         * @param isCancelable is [Boolean] value. Default is true.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setCancelable(isCancelable: Boolean): Builder<D> {\n            this.isCancelable = isCancelable\n            return this\n        }\n\n\n        /**\n         * Set gravity of the dialog\n         * @param gravity [Int] value\n         * @see [android.view.Gravity]\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setGravity(gravity: Int): Builder<D> {\n            this.gravity = gravity\n            return this\n        }\n\n\n        /**\n         * Creates an [IOSProgressDialog] with the arguments supplied to this builder.\n         * Calling this method does not display the dialog.\n         * If no additional processing is needed, [show] may be called instead to both create and display the dialog.\n         *\n         * ```kotlin\n         *\n         * val dialog = IOSProgressDialog.Builder(context)\n         *     ...\n         *     .create()\n         * dialog.show()\n         *\n         *\n         * ```\n         *\n         * @return [D] object to allow for chaining of calls to set methods\n         *\n         */\n        abstract fun create(): D\n\n    }\n\n    // end region\n}\n\n/**\n * Extension property for easy night mode detection.\n */\nprivate fun Context.isNightModeActive(): Boolean {\n    return android.util.AttributeSet().isNotSet // Placeholder - usaría actual detección\n}\n\n
+package com.github.leodan11.alertdialog.dist
+
+import android.app.Dialog
+import android.content.Context
+import android.text.Spanned
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.annotation.RestrictTo
+import androidx.annotation.StringRes
+import com.github.leodan11.alertdialog.IOSProgressDialog
+import com.github.leodan11.alertdialog.R
+import com.github.leodan11.alertdialog.databinding.IosProgressAlertDialogBinding
+import com.github.leodan11.alertdialog.dist.base.AlertBuilder
+import com.github.leodan11.alertdialog.io.content.Alert
+import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
+import com.github.leodan11.alertdialog.io.helpers.toImageView
+import com.github.leodan11.alertdialog.io.helpers.toMessageView
+import com.github.leodan11.alertdialog.io.models.IconAlert
+import com.github.leodan11.alertdialog.io.models.MessageAlert
+import com.github.leodan11.k_extensions.view.startAnimatedVectorDrawableLoop
+
+abstract class ProgressIOSComponentBase(
+    protected open var mContext: Context,
+    protected open var message: MessageAlert<*>?,
+    protected open var mCancelable: Boolean,
+) : DialogAlertInterface {
+
+    open val isShowing: Boolean get() = mDialog?.isShowing ?: false
+    protected open var mDialog: Dialog? = null
+    protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null
+    protected open var mOnCancelListener: DialogAlertInterface.OnCancelListener? = null
+    protected open var mOnShowListener: DialogAlertInterface.OnShowListener? = null
+    private val icon: IconAlert =
+        IconAlert(R.drawable.ic_baseline_loader_circular_default_ios)
+
+    @RestrictTo(RestrictTo.Scope.LIBRARY)
+    protected open fun createView(
+        layoutInflater: LayoutInflater,
+        container: ViewGroup? = null,
+    ): View {
+        // Inflate and set the layout for the dialog
+        // Pass null as the parent view because it's going in the dialog layout
+        val binding: IosProgressAlertDialogBinding =
+            IosProgressAlertDialogBinding.inflate(layoutInflater, container, false)
+        // Initialize Views
+        try {
+            with(binding) {
+                // Set icon
+                imageViewIconLogoDialogProgress.apply {
+                    icon.toImageView(this)
+                    startAnimatedVectorDrawableLoop()
+                }
+                // Set Message
+                message.toMessageView(textViewMessagesDialogProgress)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return binding.root
+    }
+
+    /**
+     * Cancel this dialog, removing it from the screen.
+     * This method can be invoked safely from any thread.
+     * Note that you should not override this method to do cleanup when the dialog is canceled.
+     *
+     */
+    override fun cancel() {
+        if (mDialog != null) mDialog?.cancel()
+        else throwNullDialog()
+    }
+
+    /**
+     * Dismiss this dialog, removing it from the screen.
+     * This method can be invoked safely from any thread.
+     * Note that you should not override this method to do cleanup when the dialog is dismissed.
+     *
+     */
+    override fun dismiss() {
+        if (mDialog != null) mDialog?.dismiss()
+        else throwNullDialog()
+    }
+
+    /**
+     * Start the dialog and display it on screen.
+     * The window is placed in the application layer and opaque.
+     * Note that you should not override this method to do initialization when the dialog is shown.
+     *
+     */
+    open fun show() {
+        if (mDialog != null) mDialog?.show()
+        else throwNullDialog()
+    }
+
+    /**
+     * Set the interface for callback events when the dialog is canceled.
+     *
+     * @param onCancelListener
+     */
+    open fun setOnCancelListener(onCancelListener: DialogAlertInterface.OnCancelListener) {
+        this.mOnCancelListener = onCancelListener
+        mDialog?.setOnCancelListener { cancelCallback() }
+    }
+
+    /**
+     * Set the interface for callback events when the dialog is dismissed.
+     *
+     * @param onDismissListener
+     */
+    open fun setOnDismissListener(onDismissListener: DialogAlertInterface.OnDismissListener) {
+        this.mOnDismissListener = onDismissListener
+        mDialog?.setOnDismissListener { dismissCallback() }
+    }
+
+    /**
+     * Set the interface for callback events when the dialog is shown.
+     *
+     * @param onShowListener
+     */
+    open fun setOnShowListener(onShowListener: DialogAlertInterface.OnShowListener) {
+        this.mOnShowListener = onShowListener
+        mDialog?.setOnShowListener { showCallback() }
+    }
+
+    private fun cancelCallback() {
+        mOnCancelListener?.onCancel(this)
+    }
+
+    private fun dismissCallback() {
+        mOnDismissListener?.onDismiss(this)
+    }
+
+    private fun showCallback() {
+        mOnShowListener?.onShow(this)
+    }
+
+    private fun throwNullDialog() {
+        throw NullPointerException("Called method on null Dialog. Create dialog using `Builder` before calling on Dialog")
+    }
+
+    /**
+     * Creates a builder for an alert dialog that uses the default alert dialog theme.
+     * The default alert dialog theme is defined by [android.R.attr.alertDialogTheme] within the parent context's theme.
+     * @param context – the parent context
+     */
+    abstract class Builder<D : ProgressIOSComponentBase>(protected open val context: Context) :
+        AlertBuilder() {
+
+        protected open var message: MessageAlert<*>? = null
+        protected open var isCancelable: Boolean = true
+        protected open var gravity: Int? = null
+
+        /**
+         * Sets the message to display.
+         *
+         * @param message The message to display in the dialog.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setMessage(message: String): Builder<D> {
+            return setMessage(message, Alert.TextAlignment.CENTER)
+        }
+
+
+        /**
+         * Sets the message to display.
+         *
+         * @param message The message to display in the dialog.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setMessage(@StringRes message: Int): Builder<D> {
+            return setMessage(message, Alert.TextAlignment.CENTER)
+        }
+
+
+        /**
+         * Sets the message to display. With text alignment.
+         *
+         * @see [Alert.TextAlignment]
+         *
+         * @param message The message to display in the dialog.
+         * @param alignment The message alignment.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setMessage(message: String, alignment: Alert.TextAlignment): Builder<D> {
+            this.message = MessageAlert.text(message, alignment)
+            return this
+        }
+
+
+        /**
+         * Sets the message to display. With text alignment.
+         *
+         * @see [Alert.TextAlignment]
+         *
+         * @param message The message to display in the dialog.
+         * @param alignment The message alignment.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setMessage(@StringRes message: Int, alignment: Alert.TextAlignment): Builder<D> {
+            this.message = MessageAlert.text(context.getString(message), alignment)
+            return this
+        }
+
+
+        /**
+         * Sets the message to display.
+         *
+         * @param message The message to display in the dialog.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setMessage(message: Spanned): Builder<D> {
+            return setMessage(message, Alert.TextAlignment.CENTER)
+        }
+
+
+        /**
+         * Sets the message to display. With text alignment.
+         *
+         * @see [Alert.TextAlignment]
+         *
+         * @param message The message to display in the dialog.
+         * @param alignment The message alignment.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setMessage(message: Spanned, alignment: Alert.TextAlignment): Builder<D> {
+            this.message = MessageAlert.spanned(text = message, alignment = alignment)
+            return this
+        }
+
+        /**
+         * Sets whether the dialog is cancelable or not.
+         *
+         * @param isCancelable is [Boolean] value. Default is true.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setCancelable(isCancelable: Boolean): Builder<D> {
+            this.isCancelable = isCancelable
+            return this
+        }
+
+        /**
+         * Set gravity of the dialog
+         *
+         * @param gravity [Int] value
+         * @see [android.view.Gravity]
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setGravity(gravity: Int): Builder<D> {
+            this.gravity = gravity
+            return this
+        }
+
+        /**
+         * Creates an [IOSProgressDialog] with the arguments supplied to this builder.
+         * Calling this method does not display the dialog.
+         * If no additional processing is needed, [show] may be called instead to both create and display the dialog.
+         *
+         * ```kotlin
+         *
+         * val dialog = IOSProgressDialog.Builder(context)
+         *     ...
+         *     .create()
+         * dialog.show()
+         *
+         * ```
+         *
+         * @return [D] object to allow for chaining of calls to set methods
+         */
+        abstract fun create(): D
+
+    }
+
+}

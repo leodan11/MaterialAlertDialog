@@ -1,13 +1,3 @@
-/** 
- * Settings component base class using the new centralized architecture. 
- * Inherits from core.ComponentBase for centralized lifecycle, font, and theme management. 
- * 
- * @author MaterialAlertDialog Library 
- * @version 2.0.0 
- * 
- * @see core.ComponentBase 
- * @see core.BaseDialog 
- */
 package com.github.leodan11.alertdialog.dist
 
 import android.app.Dialog
@@ -32,11 +22,9 @@ import com.github.leodan11.alertdialog.io.models.ButtonIconAlert
 import com.github.leodan11.alertdialog.io.models.IconAlert
 import com.github.leodan11.alertdialog.io.models.MessageAlert
 import com.github.leodan11.alertdialog.io.models.TitleAlert
-import com.github.leodan11.alertdialog.core.FontUtils
-import com.github.leodan11.alertdialog.core.FontStyle
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
-abstract class SettingsComponentBase protected constructor(
+abstract class SettingsComponentBase(
     protected open var mContext: Context,
     protected open var icon: IconAlert,
     protected open var title: TitleAlert,
@@ -47,107 +35,53 @@ abstract class SettingsComponentBase protected constructor(
     protected open var mPositiveButton: ButtonAlertDialog?,
     protected open var mNeutralButton: ButtonAlertDialog?,
     protected open var mNegativeButton: ButtonAlertDialog?,
-) : core.ComponentBase<SettingsComponentBase>(
+) : DialogInterface.OnClickListener {
 
-    // Initialize BaseDialog centralization
-    mContext = mContext,
-    icon = icon,
-    backgroundIconTintColor = null,
-    countDownTimer = null,
-    title = title,
-    message = message,
-    span = null,
-    details = null,
-    maxLength = 0,
-    maxLengthDetails = 0,
-    mCancelable = mCancelable,
-    mIconStore = false,
-    mPositiveButton = mPositiveButton,
-    mNeutralButton = mNeutralButton,
-    mNegativeButton = mNegativeButton
-) : DialogAlertInterface {
+    protected open var mDialog: Dialog? = null
 
-    //region Lifecycle Management - Centralized from BaseDialog
-
-    open override val isShowing: Boolean
-        get() = mDialog?.isShowing ?: false
-
-    private var mCountDownTimer: CountDownTimer? = null
-    protected open override var mDialog: Dialog? = null
-    protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null
-    protected open var mOnCancelListener: DialogAlertInterface.OnCancelListener? = null
-    protected open var mOnShowListener: DialogAlertInterface.OnShowListener? = null
-
-    /** 
-     * Shows the dialog - centralized logic from BaseDialog. 
-     * Prevents multiple instances. 
+    /**
+     * Start the dialog and display it on screen.
+     * The window is placed in the application layer and opaque.
+     * Note that you should not override this method to do initialization when the dialog is shown.
+     *
      */
-    open override fun show() {
-        super.show() // Llama a show() centralizado de BaseDialog
-        // Additional Settings-specific initialization if needed
+    fun show() {
+        if (mDialog != null) mDialog?.show()
+        else throwNullDialog()
     }
-
-    /** 
-     * Dismisses the dialog - centralized logic from BaseDialog. 
-     */
-    open override fun dismiss() {
-        super.dismiss() // Llama a dismiss() centralizado de BaseDialog
-    }
-
-    /** 
-     * Cancels the dialog - respects cancelable flag. 
-     */
-    open override fun cancel() {
-        if (mDialog != null) {
-            mDialog?.cancel()
-        } else throwNullDialog()
-    }
-
-    // end region
-
-    //region View Creation
 
     @RestrictTo(RestrictTo.Scope.LIBRARY)
     protected open fun setBuilderView(builder: MaterialAlertDialogBuilder) {
-        // Set icon
         icon.drawable?.let { builder.setIcon(it) }
         icon.drawableResId?.let { builder.setIcon(it) }
-        // Set title
         title.let { builder.setTitle(it.title) }
-        // Set message
         message.let { builder.setMessage(it.getText()) }
-        // Set buttons with FontUtils for font application
         mPositiveButton?.let {
-            FontUtils.applyFontTo(it.button, mContext, FontStyle.MONTSERRATT)
+            builder.setPositiveButton(it.title, this)
             if (it.iconAlert.icon != MATERIAL_ALERT_DIALOG_UI_NOT_ICON) {
                 val drawable = ContextCompat.getDrawable(mContext, it.iconAlert.icon)
                 builder.setPositiveButtonIcon(drawable)
             }
-            builder.setPositiveButton(it.title, it)
         }
         mNegativeButton?.let {
-            FontUtils.applyFontTo(it.button, mContext, FontStyle.MONTSERRATT)
+            builder.setNegativeButton(it.title, this)
             if (it.iconAlert.icon != MATERIAL_ALERT_DIALOG_UI_NOT_ICON) {
                 val drawable = ContextCompat.getDrawable(mContext, it.iconAlert.icon)
                 builder.setNegativeButtonIcon(drawable)
             }
-            builder.setNegativeButton(it.title, it)
         }
         mNeutralButton?.let {
-            FontUtils.applyFontTo(it.button, mContext, FontStyle.MONTSERRATT)
+            builder.setNeutralButton(it.title, this)
             if (it.iconAlert.icon != MATERIAL_ALERT_DIALOG_UI_NOT_ICON) {
                 val drawable = ContextCompat.getDrawable(mContext, it.iconAlert.icon)
                 builder.setNeutralButtonIcon(drawable)
             }
-            builder.setNeutralButton(it.title, it)
         }
     }
 
     private fun throwNullDialog() {
         throw NullPointerException("Called method on null Dialog. Create dialog using `Builder` before calling on Dialog")
     }
-
-    // end region
 
     /**
      * Creates a builder for an alert dialog that uses the default alert dialog theme.
@@ -159,7 +93,7 @@ abstract class SettingsComponentBase protected constructor(
      *
      */
     abstract class Builder<D : SettingsComponentBase>(protected val context: Context) :
-        core.ComponentBase.Builder<SettingsComponentBase>() {
+        AlertBuilder() {
 
         protected open var icon: IconAlert = IconAlert(context.applicationInfo.icon)
         protected open var title: TitleAlert = TitleAlert(
@@ -179,8 +113,8 @@ abstract class SettingsComponentBase protected constructor(
         protected open var negativeButton: ButtonAlertDialog? = null
 
 
-        /** 
-         * Set the [Drawable] to be used in the title. 
+        /**
+         * Set the [Drawable] to be used in the title.
          *
          * @param icon Drawable to use as the icon.
          *
@@ -193,8 +127,8 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
-         * Set the [DrawableRes] to be used in the title. 
+        /**
+         * Set the [DrawableRes] to be used in the title.
          *
          * @param icon Drawable to use as the icon.
          *
@@ -206,9 +140,8 @@ abstract class SettingsComponentBase protected constructor(
             return this
         }
 
-
-        /** 
-         * Set the title displayed in the dialog. 
+        /**
+         * Set the title displayed in the dialog.
          *
          * @param title The title to display in the dialog.
          *
@@ -220,8 +153,8 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
-         * Set the title displayed in the dialog. 
+        /**
+         * Set the title displayed in the dialog.
          *
          * @param title The title to display in the dialog.
          *
@@ -233,8 +166,8 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
-         * Set the title displayed in the dialog. With text alignment. 
+        /**
+         * Set the title displayed in the dialog. With text alignment.
          *
          * @see [Alert.TextAlignment]
          *
@@ -250,8 +183,8 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
-         * Set the title displayed in the dialog. With text alignment. 
+        /**
+         * Set the title displayed in the dialog. With text alignment.
          *
          * @see [Alert.TextAlignment]
          *
@@ -266,9 +199,8 @@ abstract class SettingsComponentBase protected constructor(
             return this
         }
 
-
-        /** 
-         * Sets the message to display. 
+        /**
+         * Sets the message to display.
          *
          * @param message The message to display in the dialog.
          *
@@ -280,8 +212,8 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
-         * Sets the message to display. 
+        /**
+         * Sets the message to display.
          *
          * @param message The message to display in the dialog.
          *
@@ -293,8 +225,8 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
-         * Sets the message to display. With text alignment. 
+        /**
+         * Sets the message to display. With text alignment.
          *
          * @see [Alert.TextAlignment]
          *
@@ -310,13 +242,27 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
-         * Sets the message to display. With text alignment. 
+        /**
+         * Sets the message to display. With text alignment.
          *
          * @see [Alert.TextAlignment]
          *
          * @param message The message to display in the dialog.
          * @param alignment The message alignment.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setMessage(@StringRes message: Int, alignment: Alert.TextAlignment): Builder<D> {
+            this.message = MessageAlert.text(context.getString(message), alignment)
+            return this
+        }
+
+
+        /**
+         * Sets the message to display.
+         *
+         * @param message The message to display in the dialog.
          *
          * @return [Builder] object to allow for chaining of calls to set methods
          *
@@ -326,8 +272,8 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
-         * Sets the message to display. With text alignment. 
+        /**
+         * Sets the message to display. With text alignment.
          *
          * @see [Alert.TextAlignment]
          *
@@ -335,21 +281,18 @@ abstract class SettingsComponentBase protected constructor(
          * @param alignment The message alignment.
          *
          * @return [Builder] object to allow for chaining of calls to set methods
-         *
          */
         fun setMessage(message: Spanned, alignment: Alert.TextAlignment): Builder<D> {
             this.message = MessageAlert.spanned(text = message, alignment = alignment)
             return this
         }
 
-
-        /** 
-         * Set launcher for intent 
+        /**
+         * Set launcher for intent
          *
          * @param launch A launcher for a previously registered [Intent].
          *
          * @return [Builder] object to allow for chaining of calls to set methods
-         *
          */
         fun setLaunch(launch: ActivityResultLauncher<Intent>): Builder<D> {
             this.launch = launch
@@ -357,12 +300,11 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
+        /**
          * Sets whether the dialog is cancelable or not.
          *
          * @param isCancelable is [Boolean] value. Default is true.
          * @return [Builder] object to allow for chaining of calls to set methods
-         *
          */
         fun setCancelable(isCancelable: Boolean): Builder<D> {
             this.isCancelable = isCancelable
@@ -370,13 +312,12 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
+        /**
          * Set gravity of the dialog
          *
          * @param gravity [Int] value
          * @see [android.view.Gravity]
          * @return [Builder] object to allow for chaining of calls to set methods
-         *
          */
         fun setGravity(gravity: Int): Builder<D> {
             this.gravity = gravity
@@ -384,27 +325,24 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
+        /**
          * Sets whether the intent will open in a new task or not.
          *
          * @param openOnNewTask is [Boolean] value. Default is false.
          * @return [Builder] object to allow for chaining of calls to set methods
-         *
          */
         fun setOpenOnNewTask(openOnNewTask: Boolean): Builder<D> {
             this.openOnNewTask = openOnNewTask
             return this
         }
 
-
-        /** 
+        /**
          * Set a listener to be invoked when the negative button of the dialog is pressed.
          *
          * - Default button text is [R.string.label_text_cancel].
          *
          * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
          * @return [Builder] object to allow for chaining of calls to set methods
-         *
          */
         fun setNegativeButton(onClickListener: DialogAlertInterface.OnClickListener): Builder<D> {
             return setNegativeButton(
@@ -415,7 +353,7 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
+        /**
          * Set a listener to be invoked when the negative button of the dialog is pressed.
          *
          * @param text        The text to display in negative button.
@@ -436,8 +374,10 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
+        /**
          * Set a listener to be invoked when the negative button of the dialog is pressed.
+         *
+         * - Default button text is [R.string.label_text_cancel].
          *
          * @param icon        The [ButtonIconAlert] to be set as an icon for the button.
          * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
@@ -453,7 +393,7 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
+        /**
          * Set a listener to be invoked when the negative button of the dialog is pressed.
          *
          * @param text        The text to display in negative button.
@@ -474,12 +414,53 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
+        /**
+         * Set a listener to be invoked when the negative button of the dialog is pressed.
+         *
+         * @param text        The text to display in negative button.
+         * @param icon        The [ButtonIconAlert] to be set as an icon for the button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setNegativeButton(
+            text: String,
+            icon: ButtonIconAlert,
+            onClickListener: DialogAlertInterface.OnClickListener
+        ): Builder<D> {
+            this.negativeButton = initNegativeButton(text, icon, onClickListener)
+            return this
+        }
+
+
+        /**
+         * Set a listener to be invoked when the negative button of the dialog is pressed.
+         *
+         * @param text        The text to display in negative button.
+         * @param icon        The [ButtonIconAlert] to be set as an icon for the button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setNegativeButton(
+            @StringRes text: Int,
+            icon: ButtonIconAlert,
+            onClickListener: DialogAlertInterface.OnClickListener
+        ): Builder<D> {
+            this.negativeButton = initNegativeButton(context.getString(text), icon, onClickListener)
+            return this
+        }
+
+
+        /**
          * Set a listener to be invoked when the neutral button of the dialog is pressed.
          *
          * - Default button text is [R.string.label_text_decline].
          *
          * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
          * @return [Builder] object to allow for chaining of calls to set methods
          *
          */
@@ -492,7 +473,7 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
+        /**
          * Set a listener to be invoked when the neutral button of the dialog is pressed.
          *
          * @param text        The text to display in neutral button.
@@ -513,10 +494,11 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
+        /**
          * Set a listener to be invoked when the neutral button of the dialog is pressed.
          *
-         * @param icon        The [ButtonIconAlert] to be set as an icon for the button.
+         * - Default button text is [R.string.label_text_decline].
+         *
          * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
          *
          * @return [Builder] object to allow for chaining of calls to set methods
@@ -530,7 +512,26 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
+        /**
+         * Set a listener to be invoked when the neutral button of the dialog is pressed.
+         *
+         * @param text        The text to display in neutral button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setNeutralButton(
+            text: String,
+            icon: ButtonIconAlert,
+            onClickListener: DialogAlertInterface.OnClickListener
+        ): Builder<D> {
+            this.neutralButton = initNeutralButton(text, icon, onClickListener)
+            return this
+        }
+
+
+        /**
          * Set a listener to be invoked when the neutral button of the dialog is pressed.
          *
          * @param text        The text to display in neutral button.
@@ -551,12 +552,32 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
+        /**
+         * Set a listener to be invoked when the neutral button of the dialog is pressed.
+         *
+         * @param text        The text to display in neutral button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setNeutralButton(
+            @StringRes text: Int,
+            icon: ButtonIconAlert,
+            onClickListener: DialogAlertInterface.OnClickListener
+        ): Builder<D> {
+            this.neutralButton = initNeutralButton(context.getString(text), icon, onClickListener)
+            return this
+        }
+
+
+        /**
          * Set a listener to be invoked when the positive button of the dialog is pressed.
          *
          * - Default button text is [R.string.label_text_accept].
          *
          * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
          * @return [Builder] object to allow for chaining of calls to set methods
          *
          */
@@ -569,7 +590,7 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
+        /**
          * Set a listener to be invoked when the positive button of the dialog is pressed.
          *
          * @param text        The text to display in positive button.
@@ -590,8 +611,10 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
+        /**
          * Set a listener to be invoked when the positive button of the dialog is pressed.
+         *
+         * - Default button text is [R.string.label_text_accept].
          *
          * @param icon        The [ButtonIconAlert] to be set as an icon for the button.
          * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
@@ -607,7 +630,48 @@ abstract class SettingsComponentBase protected constructor(
         }
 
 
-        /** 
+        /**
+         * Set a listener to be invoked when the positive button of the dialog is pressed.
+         *
+         * @param text        The text to display in positive button.
+         * @param icon        The [ButtonIconAlert] to be set as an icon for the button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setPositiveButton(
+            text: String,
+            icon: ButtonIconAlert,
+            onClickListener: DialogAlertInterface.OnClickListener
+        ): Builder<D> {
+            this.positiveButton = initPositiveButton(text, icon, onClickListener)
+            return this
+        }
+
+
+        /**
+         * Set a listener to be invoked when the positive button of the dialog is pressed.
+         *
+         * @param text        The text to display in positive button.
+         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setPositiveButton(
+            @StringRes text: Int,
+            onClickListener: DialogAlertInterface.OnClickListener
+        ): Builder<D> {
+            return setPositiveButton(
+                text,
+                ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON),
+                onClickListener
+            )
+        }
+
+
+        /**
          * Set a listener to be invoked when the positive button of the dialog is pressed.
          *
          * @param text        The text to display in positive button.
@@ -626,8 +690,7 @@ abstract class SettingsComponentBase protected constructor(
             return this
         }
 
-
-        /** 
+        /**
          * Creates an [SettingsAlertDialog] with the arguments supplied to this builder.
          * Calling this method does not display the dialog.
          * If no additional processing is needed, [show] may be called instead to both create and display the dialog.
@@ -642,19 +705,9 @@ abstract class SettingsComponentBase protected constructor(
          * ```
          *
          * @return [D] object to allow for chaining of calls to set methods
-         *
          */
         abstract fun create(): D
 
     }
 
-}
-
-//end region
-
-/** 
- * Extension property for easy night mode detection. 
- */
-private fun Context.isNightModeActive(): Boolean {
-    return android.util.AttributeSet().isNotSet // Placeholder - usaría actual detección
 }

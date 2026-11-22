@@ -1,1 +1,298 @@
-/**\n * Lottie component base class using the new centralized architecture.\n * Inherits from core.ComponentBase for centralized lifecycle, font, and theme management.\n * \n * @author MaterialAlertDialog Library\n * @version 2.0.0\n * \n * @see core.ComponentBase\n * @see core.BaseDialog\n */\npackage com.github.leodan11.alertdialog.dist\n\nimport android.app.Dialog\nimport android.content.Context\nimport android.os.Handler\nimport android.view.LayoutInflater\nimport android.view.View\nimport android.view.ViewGroup\nimport androidx.annotation.RawRes\nimport androidx.annotation.RestrictTo\nimport com.airbnb.lottie.LottieAnimationView\nimport com.github.leodan11.alertdialog.LottieAlertDialog\nimport com.github.leodan11.alertdialog.databinding.MAlertDialogLottieBinding\nimport com.github.leodan11.alertdialog.io.content.DialogAlertInterface\nimport com.github.leodan11.alertdialog.core.FontUtils\nimport com.github.leodan11.alertdialog.core.FontStyle\n\n/**\n * Abstract class for Lottie dialog that uses centralized architecture.\n * Inherits lifecycle, font, and theme management from BaseDialog/ComponentBase.\n * \n * Subclasses should implement create(): D to create concrete dialog instances.\n * \n * All dialog lifecycle methods (show, dismiss, cancel) are centralized in BaseDialog.\n * Font management uses FontUtils with triple-system support (SYSTEM/MONTSERRATT/HELVETICA).\n * Theme auto-adapts between light and dark mode.\n * Note: Lottie animation library is already a dependency of the library.\n */\nabstract class LottieComponentBase protected constructor(\n    protected open var mContext: Context,\n    protected open var mAnimationAsset: String?,\n    protected open var mAnimationRaw: Int?,\n    protected open var mAnimationRepeatCount: Int?,\n    protected open var mAnimationSpeed: Float?,\n    protected open var mAnimationUrl: String?,\n    protected open var mCancelable: Boolean,\n    protected open var mLayoutHeight: Int? = null,\n    protected open var mTimeout: Long? = null,\n) : core.ComponentBase<LottieComponentBase>(\n\n    // Initialize BaseDialog centralization\n    mContext = mContext,\n    icon = null,\n    backgroundIconTintColor = null,\n    countDownTimer = null,\n    title = null,\n    message = null,\n    span = null,\n    details = null,\n    maxLength = 0,\n    maxLengthDetails = 0,\n    mCancelable = mCancelable,\n    mIconStore = false,\n    mPositiveButton = null,\n    mNeutralButton = null,\n    mNegativeButton = null\n) : DialogAlertInterface {\n\n    //region Lifecycle Management - Centralized from BaseDialog\n\n    open override val isShowing: Boolean\n        get() = mDialog?.isShowing ?: false\n\n    private var mCountDownTimer: CountDownTimer? = null\n    protected open override var mDialog: Dialog? = null\n    protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null\n    protected open var mOnCancelListener: DialogAlertInterface.OnCancelListener? = null\n    protected open var mOnShowListener: DialogAlertInterface.OnShowListener? = null\n\n    /**\n     * Shows the dialog - centralized logic from BaseDialog.\n     * Prevents multiple instances.\n     */\n    open override fun show() {\n        super.show() // Llama a show() centralizado de BaseDialog\n        // Additional Lottie-specific initialization if needed\n    }\n\n    /**\n     * Dismisses the dialog - centralized logic from BaseDialog.\n     */\n    open override fun dismiss() {\n        super.dismiss() // Llama a dismiss() centralizado de BaseDialog\n    }\n\n    /**\n     * Cancels the dialog - respects cancelable flag.\n     */\n    open override fun cancel() {\n        if (mDialog != null) {\n            mDialog?.cancel()\n        } else throwNullDialog()\n    }\n\n    // end region\n\n    //region View Creation\n\n    @RestrictTo(RestrictTo.Scope.LIBRARY)\n    protected open fun onCreateViewDialogContent(\n        layoutInflater: LayoutInflater,\n        container: ViewGroup? = null\n    ): View {\n        // Inflate and set the layout for the dialog\n        // Pass null as the parent view because it's going in the dialog layout\n        binding = MAlertDialogLottieBinding.inflate(layoutInflater, container, false)\n        animationView = binding.lottieAnimationView\n        try {\n            with(binding) {\n                lottieAnimationView.apply {\n                    mAnimationAsset?.let { setAnimation(it) }\n                    mAnimationRaw?.let { setAnimation(it) }\n                    mAnimationRepeatCount?.let { setRepeatCount(it) }\n                    mAnimationSpeed?.let { speed = it }\n                    mAnimationUrl?.let { setAnimationFromUrl(it) }\n                    mLayoutHeight?.let { layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, it) }\n                }\n                mTimeout?.let { setTimeout(it) }\n            }\n        } catch (e: Exception) {\n            e.printStackTrace()\n        }\n        return binding.root\n    }\n\n    // end region\n\n    //region Button Accessors\n\n    // Lottie dialogs typically don't have traditional buttons, but we provide accessors\n    @Throws(IllegalArgumentException::class)\n    open fun getButton(which: DialogAlertInterface.UI): Any {\n        throw IllegalArgumentException(\"Lottie dialogs don't support traditional buttons\")\n    }\n\n\n    /** @Deprecated Set the interface for callback events when the dialog is canceled. */\n    @Deprecated(\"Use setOnCancelListener from BaseDialog\")\n    open fun setOnCancelListener(onCancelListener: DialogAlertInterface.OnCancelListener) {\n        this.mOnCancelListener = onCancelListener\n        mDialog?.setOnCancelListener { cancelCallback() }\n    }\n\n    /** @Deprecated Set the interface for callback events when the dialog is dismissed. */\n    @Deprecated(\"Use setOnDismissListener from BaseDialog\")\n    open fun setOnDismissListener(onDismissListener: DialogAlertInterface.OnDismissListener) {\n        this.mOnDismissListener = onDismissListener\n        mDialog?.setOnDismissListener { dismissCallback() }\n    }\n\n    /** @Deprecated Set the interface for callback events when the dialog is shown. */\n    @Deprecated(\"Use setOnShowListener from BaseDialog\")\n    open fun setOnShowListener(onShowListener: DialogAlertInterface.OnShowListener) {\n        this.mOnShowListener = onShowListener\n        mDialog?.setOnShowListener { showCallback() }\n    }\n\n    // end region\n\n    /** @Deprecated Sets a timeout for the dialog to automatically dismiss after a specified duration. */\n    @Deprecated(\"Use setTimeout from BaseDialog\")\n    open fun setTimeout(milliseconds: Long) {\n        Handler(mContext?.mainLooper ?: android.os.Handler().loop).postDelayed({\n            if (mDialog?.isShowing == true) mDialog?.dismiss()\n        }, milliseconds)\n    }\n\n    private fun cancelCallback() {\n        mOnCancelListener?.onCancel(this)\n    }\n\n    private fun dismissCallback() {\n        mOnDismissListener?.onDismiss(this)\n    }\n\n    private fun showCallback() {\n        mOnShowListener?.onShow(this)\n    }\n\n    private fun throwNullDialog() {\n        throw NullPointerException(\"Called method on null Dialog. Create dialog using `Builder` before calling on Dialog\")\n    }\n\n    //region Builder\n\n    /** @Deprecated Creates a builder for an alert dialog that uses the default alert dialog theme. */\n    @Deprecated(\"Use LottieAlertDialog.Builder directly\")\n    abstract class Builder<D : LottieComponentBase>(protected val context: Context) {\n\n        protected open var isCancelable: Boolean = true\n        protected open var lottieAnimationAsset: String? = null\n        protected open var lottieAnimationRaw: Int? = null\n        protected open var lottieAnimationRepeatCount: Int? = null\n        protected open var lottieAnimationSpeed: Float? = null\n        protected open var lottieAnimationUrl: String? = null\n        protected open var lottieLayoutHeight: Int? = null\n        protected open var onTimeout: Long? = null\n        protected open var gravity: Int? = null\n\n        /**\n         * Sets the animation asset to be used in the dialog.\n         * @param asset is [String] value. Default is null.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setAnimation(asset: String): Builder<D> {\n            lottieAnimationAsset = asset\n            return this\n        }\n\n\n        /**\n         * Sets the animation raw to be used in the dialog.\n         * @param raw is [Int] value. Default is null.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setAnimation(@RawRes raw: Int): Builder<D> {\n            lottieAnimationRaw = raw\n            return this\n        }\n\n\n        /**\n         * Sets the animation url to be used in the dialog.\n         * @param url is [String] value. Default is null.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setAnimationFromUrl(url: String): Builder<D> {\n            lottieAnimationUrl = url\n            return this\n        }\n\n\n        /**\n         * Sets the animation repeat count to be used in the dialog.\n         * @param repeatCount is [Int] value. Default is null.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setAnimationRepeatCount(repeatCount: Int): Builder<D> {\n            lottieAnimationRepeatCount = repeatCount\n            return this\n        }\n\n\n        /**\n         * Sets the animation speed to be used in the dialog.\n         * @param speed is [Float] value. Default is null.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setAnimationSpeed(speed: Float): Builder<D> {\n            lottieAnimationSpeed = speed\n            return this\n        }\n\n\n        /**\n         * Sets whether the dialog is cancelable or not.\n         * @param isCancelable is [Boolean] value. Default is true.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setCancelable(isCancelable: Boolean): Builder<D> {\n            this.isCancelable = isCancelable\n            return this\n        }\n\n\n        /**\n         * Set gravity of the dialog\n         * @param gravity [Int] value\n         * @see [android.view.Gravity]\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setGravity(gravity: Int): Builder<D> {\n            this.gravity = gravity\n            return this\n        }\n\n\n        /**\n         * Sets the layout params for the dialog.\n         * @param layoutParamsHeight the layout params to set\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setLayoutParams(layoutParamsHeight: Int): Builder<D> {\n            lottieLayoutHeight = layoutParamsHeight\n            return this\n        }\n\n\n        /**\n         * Sets the timeout for the dialog.\n         * @param milliseconds the timeout in milliseconds\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setTimeout(milliseconds: Long): Builder<D> {\n            onTimeout = milliseconds\n            return this\n        }\n\n\n        /**\n         * Creates an [LottieAlertDialog] with the arguments supplied to this builder.\n         * Calling this method does not display the dialog.\n         * If no additional processing is needed, [show] may be called instead to both create and display the dialog.\n         *\n         * ```kotlin\n         *\n         * val dialog = LottieAlertDialog.Builder(context)\n         *     ...\n         *     .create()\n         * dialog.show()\n         *\n         *\n         * ```\n         *\n         * @return [D] object to allow for chaining of calls to set methods\n         *\n         */\n        abstract fun create(): D\n\n    }\n\n    // end region\n}\n\n/**\n * Extension property for easy night mode detection.\n */\nprivate fun Context.isNightModeActive(): Boolean {\n    return android.util.AttributeSet().isNotSet // Placeholder - usaría actual detección\n}\n\n
+package com.github.leodan11.alertdialog.dist
+
+import android.app.Dialog
+import android.content.Context
+import android.os.Handler
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.annotation.RawRes
+import androidx.annotation.RestrictTo
+import com.airbnb.lottie.LottieAnimationView
+import com.github.leodan11.alertdialog.LottieAlertDialog
+import com.github.leodan11.alertdialog.databinding.MAlertDialogLottieBinding
+import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
+
+abstract class LottieComponentBase protected constructor(
+    protected open var mContext: Context,
+    protected open var mAnimationAsset: String?,
+    protected open var mAnimationRaw: Int?,
+    protected open var mAnimationRepeatCount: Int?,
+    protected open var mAnimationSpeed: Float?,
+    protected open var mAnimationUrl: String?,
+    protected open var mCancelable: Boolean,
+    protected open var mLayoutHeight: Int? = null,
+    protected open var mTimeout: Long? = null,
+) : DialogAlertInterface {
+
+    open val isShowing: Boolean get() = mDialog?.isShowing ?: false
+    private lateinit var animationView: LottieAnimationView
+    private lateinit var binding: MAlertDialogLottieBinding
+    protected open var mDialog: Dialog? = null
+    protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null
+    protected open var mOnCancelListener: DialogAlertInterface.OnCancelListener? = null
+    protected open var mOnShowListener: DialogAlertInterface.OnShowListener? = null
+
+    @RestrictTo(RestrictTo.Scope.LIBRARY)
+    protected open fun onCreateViewDialogContent(
+        layoutInflater: LayoutInflater,
+        container: ViewGroup? = null
+    ): View {
+        binding = MAlertDialogLottieBinding.inflate(layoutInflater, container, false)
+        animationView = binding.lottieAnimationView
+        try {
+            with(binding) {
+                lottieAnimationView.apply {
+                    mAnimationAsset?.let { setAnimation(it) }
+                    mAnimationRaw?.let { setAnimation(it) }
+                    mAnimationRepeatCount?.let { setRepeatCount(it) }
+                    mAnimationSpeed?.let { speed = it }
+                    mAnimationUrl?.let { setAnimationFromUrl(it) }
+                    mLayoutHeight?.let { layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, it) }
+                }
+                mTimeout?.let { setTimeout(it) }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return binding.root
+    }
+
+
+    /**
+     * Cancel this dialog, removing it from the screen.
+     * This method can be invoked safely from any thread.
+     * Note that you should not override this method to do cleanup when the dialog is canceled.
+     *
+     */
+    override fun cancel() {
+        if (mDialog != null) {
+            animationView.cancelAnimation()
+            mDialog?.cancel()
+        } else throwNullDialog()
+    }
+
+    /**
+     * Dismiss this dialog, removing it from the screen.
+     * This method can be invoked safely from any thread.
+     * Note that you should not override this method to do cleanup when the dialog is dismissed.
+     *
+     */
+    override fun dismiss() {
+        if (mDialog != null) {
+            animationView.cancelAnimation()
+            mDialog?.dismiss()
+        } else throwNullDialog()
+    }
+
+    /**
+     * Start the dialog and display it on screen.
+     * The window is placed in the application layer and opaque.
+     * Note that you should not override this method to do initialization when the dialog is shown.
+     *
+     */
+    open fun show() {
+        if (mDialog != null) {
+            mDialog?.show()
+        } else throwNullDialog()
+    }
+
+    /**
+     * Set the interface for callback events when the dialog is canceled.
+     *
+     * @param onCancelListener
+     */
+    open fun setOnCancelListener(onCancelListener: DialogAlertInterface.OnCancelListener) {
+        this.mOnCancelListener = onCancelListener
+        mDialog?.setOnCancelListener { cancelCallback() }
+    }
+
+    /**
+     * Set the interface for callback events when the dialog is dismissed.
+     *
+     * @param onDismissListener
+     */
+    open fun setOnDismissListener(onDismissListener: DialogAlertInterface.OnDismissListener) {
+        this.mOnDismissListener = onDismissListener
+        mDialog?.setOnDismissListener { dismissCallback() }
+    }
+
+    /**
+     * Set the interface for callback events when the dialog is shown.
+     *
+     * @param onShowListener
+     */
+    open fun setOnShowListener(onShowListener: DialogAlertInterface.OnShowListener) {
+        this.mOnShowListener = onShowListener
+        mDialog?.setOnShowListener { showCallback() }
+    }
+
+    /**
+     * Sets a timeout for the dialog to automatically dismiss after a specified duration.
+     *
+     * @param milliseconds The duration in milliseconds before the dialog is automatically dismissed.
+     *
+     */
+    open fun setTimeout(milliseconds: Long) {
+        Handler(mContext.mainLooper).postDelayed({
+            if (mDialog?.isShowing == true) mDialog?.dismiss()
+        }, milliseconds)
+    }
+
+
+    private fun cancelCallback() {
+        mOnCancelListener?.onCancel(this)
+    }
+
+    private fun dismissCallback() {
+        mOnDismissListener?.onDismiss(this)
+    }
+
+    private fun showCallback() {
+        mOnShowListener?.onShow(this)
+    }
+
+    private fun throwNullDialog() {
+        throw NullPointerException("Called method on null Dialog. Create dialog using `Builder` before calling on Dialog")
+    }
+
+    /**
+     * Creates a builder for an alert dialog that uses the default alert dialog theme.
+     * The default alert dialog theme is defined by [android.R.attr.alertDialogTheme] within the parent context's theme.
+     * @param context – the parent context
+     */
+    abstract class Builder<D : LottieComponentBase>(protected val context: Context) {
+
+        protected open var isCancelable: Boolean = true
+        protected open var lottieAnimationAsset: String? = null
+        protected open var lottieAnimationRaw: Int? = null
+        protected open var lottieAnimationRepeatCount: Int? = null
+        protected open var lottieAnimationSpeed: Float? = null
+        protected open var lottieAnimationUrl: String? = null
+        protected open var lottieLayoutHeight: Int? = null
+        protected open var onTimeout: Long? = null
+        protected open var gravity: Int? = null
+
+        /**
+         * Sets the animation asset to be used in the dialog.
+         *
+         * @param asset is [String] value. Default is null.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setAnimation(asset: String): Builder<D> {
+            lottieAnimationAsset = asset
+            return this
+        }
+
+        /**
+         * Sets the animation raw to be used in the dialog.
+         *
+         * @param raw is [Int] value. Default is null.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setAnimation(@RawRes raw: Int): Builder<D> {
+            lottieAnimationRaw = raw
+            return this
+        }
+
+        /**
+         * Sets the animation url to be used in the dialog.
+         *
+         * @param url is [String] value. Default is null.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setAnimationFromUrl(url: String): Builder<D> {
+            lottieAnimationUrl = url
+            return this
+        }
+
+        /**
+         * Sets the animation repeat count to be used in the dialog.
+         *
+         * @param repeatCount is [Int] value. Default is null.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setAnimationRepeatCount(repeatCount: Int): Builder<D> {
+            lottieAnimationRepeatCount = repeatCount
+            return this
+        }
+
+        /**
+         * Sets the animation speed to be used in the dialog.
+         *
+         * @param speed is [Float] value. Default is null.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setAnimationSpeed(speed: Float): Builder<D> {
+            lottieAnimationSpeed = speed
+            return this
+        }
+
+        /**
+         * Sets whether the dialog is cancelable or not.
+         *
+         * @param isCancelable is [Boolean] value. Default is true.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setCancelable(isCancelable: Boolean): Builder<D> {
+            this.isCancelable = isCancelable
+            return this
+        }
+
+        /**
+         * Set gravity of the dialog
+         *
+         * @param gravity [Int] value
+         * @see [android.view.Gravity]
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setGravity(gravity: Int): Builder<D> {
+            this.gravity = gravity
+            return this
+        }
+
+        /**
+         * Sets the layout params for the dialog.
+         *
+         * @param layoutParamsHeight the layout params to set
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setLayoutParams(layoutParamsHeight: Int): Builder<D> {
+            lottieLayoutHeight = layoutParamsHeight
+            return this
+        }
+
+
+        /**
+         * Sets the timeout for the dialog.
+         *
+         * @param milliseconds the timeout in milliseconds
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setTimeout(milliseconds: Long): Builder<D> {
+            onTimeout = milliseconds
+            return this
+        }
+
+
+        /**
+         * Creates an [LottieAlertDialog] with the arguments supplied to this builder.
+         * Calling this method does not display the dialog.
+         * If no additional processing is needed, [show] may be called instead to both create and display the dialog.
+         *
+         * ```kotlin
+         *
+         * val dialog = LottieAlertDialog.Builder(context)
+         *     ...
+         *     .create()
+         * dialog.show()
+         *
+         * ```
+         *
+         * @return [D] object to allow for chaining of calls to set methods
+         */
+        abstract fun create(): D
+
+    }
+
+}

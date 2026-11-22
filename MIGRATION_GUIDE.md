@@ -1,263 +1,162 @@
 # MaterialAlertDialog Library - Migration Guide v2.0.0
 
 ## Overview
-This document describes the breaking changes in version 2.0.0 and provides guidance on migrating from v1.x.x.
 
-## Version 2.0.0 Breaking Changes
+Version 2.0.0 introduces new **optional** utilities for font management, animations,
+validation and theme-aware helpers. The public dialog API from v1.x.x is **unchanged**:
+existing builders, dialogs and `DialogFragment` classes keep working exactly as before.
 
-### 1. Centralized BaseDialog Architecture
-All `dist/ ComponentBase` classes now inherit from `core.ComponentBase` instead of directly implementing dialog interfaces. This provides:
-- Centralized lifecycle management (show/dismiss/cancel)
-- Unified font application via `FontUtils`
-- Automatic light/dark theme adaptation
-- Consistent button management
+This means the upgrade is low-risk: you can adopt the new utilities gradually.
 
-**Before (v1.x.x):**
-```kotlin
-class MyComponentBase(
-    context: Context,
-    // ... many parameters
-) : DialogInterface.OnClickListener { ... }
-```
+---
 
-**After (v2.0.0):**
-```kotlin
-class MyComponentBase(
-    context: Context,
-    // ... parameters
-) : core.ComponentBase<MyComponentBase>(...) { ... }
-```
+## What is new in v2.0.0
 
-### 2. Triple Font System
-Dialogs now support 6 font styles:
-- `SYSTEM` - System default font
-- `MONTSERRATT` - Montserrat (bundled with library)
-- `HELVETICA` - Helvetica (iOS style)
-- `ROBOTO` - Roboto (Material Design)
-- `SECULAR_ONE` - Secular One (Material 3)
-- `CUSTOM_RESOURCE` - Custom Typeface resource
+### 1. Core utilities (`com.github.leodan11.alertdialog.core`)
 
-**Usage:**
-```kotlin
-// Apply font to a button
-FontUtils.applyFontTo(button, context, FontStyle.MONTSERRATT)
+| Utility | Purpose |
+|---------|---------|
+| `FontUtils` / `FontStyle` | Native typeface loading with a triple font system |
+| `AnimatorUtils` / `ViewGroupAnimator` | Native slide, fade, scale and shake animations |
+| `ValidatorUtils` | Email, password, phone, URL and alphanumeric validation |
+| `BaseDialog` | Optional base class with lifecycle, theme and font helpers |
+| `ComponentBase` | Optional base class extending `BaseDialog` with animation helpers |
 
-// Or set font style globally
-dialog.setFontStyle(FontStyle.ROBOTO)
-```
+None of these utilities are required to use the library.
 
-### 3. Auto Light/Dark Theme Adaptation
-Theming now uses Material3 DayNight auto-detection with optional customization via attrs:
-- `materialDialogPrimaryColor` - Primary color customization
-- `materialDialogBackgroundColor` - Background color customization  
-- `materialDialogFontStyle` - Font style customization
+### 2. Triple font system
 
-**Theme auto-detection:**
-- Dialogs automatically adapt between light and dark mode
-- `isNightModeActive()` extension property available for checks
+`FontStyle` offers six values:
 
-### 4. BaseDialog/ComponentBase Consolidation
-All dialog components now use the centralized architecture:
+- `SYSTEM` - Android default typeface
+- `MONTSERRATT` - bundled library default
+- `HELVETICA` - bundled iOS-style typeface
+- `ROBOTO` - Material Design system typeface
+- `SECULAR_ONE` - Material 3 alternative (falls back to system if not bundled)
+- `CUSTOM_RESOURCE` - a font resource provided by the caller
 
-**Updated classes (all inherit from `core.ComponentBase`):**
-- `AboutComponentBase`
-- `CenteredComponentBase`
-- `EventsComponentBase`
-- `InputComponentBase`
-- `IOSComponentBase`
-- `LottieComponentBase`
-- `ProgressComponentBase`
-- `ProgressIOSComponentBase`
-- `ProgressVectorComponentBase`
-- `SettingsComponentBase`
-- `SignInComponentBase`
-- `VectorComponentBase`
-- `VerificationCodeComponentBase`
-
-### 5. Import Path Changes
-Some import paths have been updated. Verify your imports:
-
-**Old imports (v1.x.x):**
-```kotlin
-import com.github.leodan11.alertdialog.dist.base.*
-import com.github.leodan11.alertdialog.core.*
-```
-
-**New imports (v2.0.0):**
-```kotlin
-import com.github.leodan11.alertdialog.core.FontUtils
-import com.github.leodan11.alertdialog.core.FontStyle
-import com.github.leodan11.alertdialog.core.ComponentBase
-import com.github.leodan11.alertdialog.core.BaseDialog
-```
-
-### 6. Builder Pattern Changes
-Builder classes now inherit from `core.ComponentBase.Builder<D>()` instead of `AlertBuilder()`:
-
-**Before:**
-```kotlin
-abstract class Builder<D> : AlertBuilder() { ... }
-```
-
-**After:**
-```kotlin
-abstract class Builder<D : MyComponentBase> : core.ComponentBase.Builder<D>() { ... }
-```
-
-### 7. Deprecated Methods
-Some deprecated methods from v1.x.x have been removed or replaced:
-
-| v1.x.x Method | v2.0.0 Replacement |
-|--------------|-------------------|
-| `setOnCancelListener` | Use `setOnCancelListener` from BaseDialog (centralized) |
-| `setOnDismissListener` | Use `setOnDismissListener` from BaseDialog (centralized) |
-| `setOnShowListener` | Use `setOnShowListener` from BaseDialog (centralized) |
-| `setTimeout` | Use `setTimeout` from BaseDialog (centralized) |
-| Custom font application | Use `FontUtils.applyFontTo()` |
-
-### 8. DialogFragment Classes Intact
-The following `DialogFragment` classes remain unchanged (public API):
-- `AlertDialogFragment`
-- `BottomSheetDialogFragment`
-- `FullScreenDialogFrame`
-
-These can still be used directly without migrating to the new ComponentBase architecture.
-
-## Migration Steps
-
-### Step 1: Update ComponentBase Classes
-Change all `dist/ ComponentBase` classes to inherit from `core.ComponentBase`:
+Usage:
 
 ```kotlin
-// Before
-abstract class MyComponentBase(
-    protected open var mContext: Context,
-    // ... params
-) : DialogInterface.OnClickListener { ... }
+// Apply a font to any TextView
+FontUtils.applyFontTo(textView, context, FontStyle.MONTSERRATT)
 
-// After
-abstract class MyComponentBase(
-    protected open var mContext: Context,
-    // ... params
-) : core.ComponentBase<MyComponentBase>(
-    mContext = mContext,
-    // ... base parameters
-) : DialogAlertInterface { ... }
+// Or use a custom font resource
+FontUtils.applyFontTo(textView, context, FontStyle.CUSTOM_RESOURCE, R.font.my_font)
+
+// Resolve a Typeface without applying it
+val typeface = FontUtils.getTypeface(context, FontStyle.HELVETICA)
 ```
 
-### Step 2: Update Builder Classes
-Change Builder to use `core.ComponentBase.Builder<D>()`:
+### 3. Auto light/dark theming
 
-```kotlin
-// Before
-abstract class Builder<D> : AlertBuilder() { ... }
+New style attributes are available:
 
-// After
-abstract class Builder<D : MyComponentBase> : core.ComponentBase.Builder<D>() { ... }
-```
+| Attribute | Purpose |
+|-----------|---------|
+| `materialDialogPrimaryColor` | Primary color used by `BaseDialog`/`ComponentBase` helpers |
+| `materialDialogBackgroundColor` | Background color used by `BaseDialog`/`ComponentBase` helpers |
+| `materialDialogFontStyle` | Default font style (`SYSTEM`, `MONTSERRATT`, `HELVETICA`, `ROBOTO`, `SECULAR_ONE`, `CUSTOM_RESOURCE`) |
 
-### Step 3: Apply Fonts Using FontUtils
-Replace custom font loading with `FontUtils`:
+The existing v1.x.x components keep their current resource-based styling. These
+attributes are consumed by the optional `BaseDialog`/`ComponentBase` helpers, so
+new dialogs can share the same theme configuration.
 
-```kotlin
-// Before
-val typeface = ResourcesCompat.getFont(context, R.font.montserrat)
-button.typeface = typeface
-
-// After
-FontUtils.applyFontTo(button, context, FontStyle.MONTSERRATT)
-```
-
-### Step 4: Theme Customization
-Update theme attrs if customizing:
+Apply the recommended DayNight theme in your app:
 
 ```xml
-<!-- In your theme -->
-<style ...>
+<style name="Theme.MyApp" parent="Theme.Material3.DayNight">
     <item name="materialDialogPrimaryColor">@color/my_primary</item>
-    <item name="materialDialogBackgroundColor">@color/my_background</item>
-    <item name="materialDialogFontStyle">montserrat</item>
+    <item name="materialDialogBackgroundColor">@color/my_surface</item>
+    <item name="materialDialogFontStyle">MONTSERRATT</item>
 </style>
 ```
 
-### Step 5: Test and Verify
-Build the project and test all dialogs:
-```bash
-./gradlew :AlertDialog:compileDebugKotlin
-```
+The following ready-to-use themes are also provided:
 
-## Example Migration
+- `Theme.MaterialAlertDialog.DayNight` (recommended)
+- `Theme.MaterialAlertDialog.Light`
+- `Theme.MaterialAlertDialog.Dark`
 
-### Before (v1.x.x - Progress Component)
+They are intentionally namespaced so they do not collide with application
+themes that are also called `Theme.MaterialAlertDialog`.
 
-```kotlin
-class ProgressComponentBase(
-    protected open var mContext: Context,
-    protected open var icon: IconAlert?,
-    protected open var mNegativeButton: ButtonAlertDialog?,
-) : DialogAlertInterface {
-    // ... manual lifecycle, manual font loading
-    
-    fun setupView() {
-        // Manual font loading
-        val tf = ResourcesCompat.getFont(context, R.font.montserrat)
-        negativeButton.typeface = tf
-    }
-}
-```
+### 4. Theme-aware color helpers
 
-### After (v2.0.0 - Progress Component)
+When extending `BaseDialog` / `ComponentBase` you can use:
 
 ```kotlin
-abstract class ProgressComponentBase(
-    protected open var mContext: Context,
-    protected open var icon: IconAlert?,
-    protected open var mNegativeButton: ButtonAlertDialog?,
-) : core.ComponentBase<ProgressComponentBase>(
-    mContext = mContext,
-    icon = icon,
-    backgroundIconTintColor = null,
-    countDownTimer = null,
-    title = null,
-    message = null,
-    span = null,
-    details = null,
-    maxLength = 0,
-    maxLengthDetails = 0,
-    mCancelable = mCancelable,
-    mIconStore = false,
-    mPositiveButton = null,
-    mNeutralButton = null,
-    mNegativeButton = mNegativeButton
-) : DialogAlertInterface {
-
-    // Font is applied automatically via createViewDialogContent
-    // Or manually: FontUtils.applyFontTo(button, context, FontStyle.MONTSERRATT)
-    
-    // Lifecycle is centralized - no manual management needed
-}
+isNightModeActive()          // true when the device is in dark mode
+getColorPrimary()            // materialDialogPrimaryColor, then ?attr/colorPrimary
+getColorOnPrimary()          // resolves ?attr/colorOnPrimary
+getDialogBackgroundColor()   // materialDialogBackgroundColor, then ?attr/colorSurface
+getDialogFontStyle()         // resolves materialDialogFontStyle
+applyFontTo(textView)        // applies the theme font style by default
 ```
 
-## Backward Compatibility
+### 5. Native animations
 
-### What's Still Compatible
-- `DialogFragment` classes (AlertDialogFragment, BottomSheetDialogFragment, FullScreenDialogFrame)
-- Core utility classes: `FontUtils`, `ValidatorUtils`, `AnimatorUtils`
-- Basic dialog creation via `Builder` pattern
-- Custom view inflation
+```kotlin
+AnimatorUtils.fadeIn(view)
+AnimatorUtils.slideInFromBottom(view)
+AnimatorUtils.scale(view, fromScale = 0.9f)
+AnimatorUtils.shake(view)
+```
 
-### What Changed
-- Architecture: Now uses centralized `ComponentBase`/`BaseDialog`
-- Font management: Uses `FontUtils` with triple system
-- Theming: Auto light/dark with Material3 DayNight
-- Lifecycle: Centralized show/dismiss/cancel management
+### 6. Validation helpers
 
-## Need Help?
+```kotlin
+ValidatorUtils.isValidEmail("user@example.com")   // true
+ValidatorUtils.isValidPassword("secret1")         // true
+ValidatorUtils.isValidPhone("+123456789")         // true
+ValidatorUtils.isValidUrl("https://example.com")  // true
+```
 
-If you encounter issues during migration:
-1. Check the import paths - ensure all `core.*` references are correct
-2. Verify `FontStyle` enum values are used correctly
-3. Ensure `ComponentBase.Builder()` is used in Builder classes
-4. Review the migration guide above for common patterns
+---
 
-For further assistance, please open an issue in the GitHub repository.
+## Backward compatibility
+
+### Unchanged public API
+
+- All dialog classes and their `Builder` classes
+- `DialogFragment` classes (`AlertDialogFragment`, `BottomSheetDialogFragment`, `FullScreenDialogFrame`)
+- Layouts, drawables, styles and legacy attributes
+
+### Legacy style attributes
+
+The v1.x.x attributes remain available for compatibility:
+
+```xml
+<attr name="material_dialog_background" />
+<attr name="material_dialog_title_text_color" />
+<attr name="material_dialog_message_text_color" />
+<attr name="material_dialog_details_text_color" />
+<attr name="material_dialog_positive_button_text_color" />
+<attr name="material_dialog_positive_button_color" />
+<attr name="material_dialog_negative_button_text_color" />
+<attr name="material_dialog_progress_circular" />
+<attr name="material_dialog_color_primary_dark" />
+```
+
+New code should prefer the official v2.0.0 attribute names
+(`materialDialogPrimaryColor`, `materialDialogBackgroundColor`, `materialDialogFontStyle`).
+
+---
+
+## Migration steps
+
+1. **No mandatory changes.** Update the dependency version and rebuild.
+2. **Optional:** adopt `FontUtils`, `AnimatorUtils` and `ValidatorUtils` where helpful.
+3. **Optional:** set the new style attributes or use the provided DayNight themes.
+4. **Optional:** extend `BaseDialog`/`ComponentBase` for new dialogs that benefit from
+   the shared lifecycle, theme and font helpers.
+
+---
+
+## Notes
+
+- All utilities use only Android SDK / AndroidX APIs. No new external dependencies.
+- `FontUtils` resolves bundled fonts with `ResourcesCompat`, so it works on all
+  supported API levels (minSdk 23).
+- `SECULAR_ONE` falls back to the system typeface when no `secular_one` font
+  resource is available in the app.

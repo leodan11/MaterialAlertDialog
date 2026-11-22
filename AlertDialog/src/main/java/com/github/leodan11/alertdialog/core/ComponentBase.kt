@@ -1,182 +1,90 @@
-/**
- * Core ComponentBase that inherits from BaseDialog.
- * Provides centralized dialog lifecycle, font management, and theme handling.
- * Existing ComponentBase classes in dist/ can extend this or continue working as before.
- * 
- * @author MaterialAlertDialog Library
- * @version 2.0.0
- * 
- * @param T  The concrete type that inherits from this class
- */
 package com.github.leodan11.alertdialog.core
 
-import android.app.Dialog
-import android.content.Context
 import android.graphics.Typeface
-import android.widget.Button
+import android.view.View
 import android.widget.TextView
-import androidx.annotation.RestrictTo
 
 /**
- * Base class for dialog components that uses BaseDialog centralization.
- * 
- * Subclasses should:
- * 1. Extend this class instead of DialogAlertInterface directly
- * 2. Implement onCreateViewDialogContent() for their specific layout
- * 3. Use applyFontTo() for font management
- * 4. Use the lifecycle methods shown()/dismiss()/cancel() from BaseDialog
- * 
- * @param T  Concrete type parameter for type-safe references
+ * Core ComponentBase that inherits from BaseDialog.
+ * Provides reusable helpers for dialogs: typeface application and
+ * native animations.
+ *
+ * This class is optional. Existing dialog components in `dist/` keep their
+ * own implementations and public API; new components can extend this class
+ * to reuse the helpers.
+ *
+ * @author MaterialAlertDialog Library
+ * @version 2.0.0
+ *
+ * @param T The concrete type that inherits from this class.
  */
-@RestrictTo(RestrictTo.Scope.LIBRARY)
-abstract class ComponentBase<T : ComponentBase> : BaseDialog<T>() {
-
-    // Convenience property for context - can be overridden by subclasses
-    @Volatile
-    open var mContext: android.content.Context? = null
+abstract class ComponentBase<T : ComponentBase<T>> : BaseDialog<T>() {
 
     /**
-     * Gets the safe context, delegating to the BaseDialog implementation.
-     * Subclasses can override if they need custom context handling.
-     * 
-     * @return Application context
+     * Applies a font style to a [TextView].
+     *
+     * @param view      TextView to style.
+     * @param fontStyle Font style to apply.
      */
-    @Suppress("UNCHECKED_CAST")
-    open override fun getSafeContext(): Context {
-        return mContext ?: super.getSafeContext()
+    override fun applyFontTo(view: TextView, fontStyle: FontStyle?) {
+        FontUtils.applyFontTo(view, mContext, fontStyle ?: getDialogFontStyle())
     }
 
     /**
-     * Applies font to a TextView using the default font style for this dialog type.
-     * 
-     * @param view TextView to apply font to
-     * @param fontStyle Font style (defaults to MONTSERRATT for Material dialogs)
+     * Applies a previously resolved [Typeface] to a [TextView].
+     *
+     * @param view     TextView to style.
+     * @param typeface Typeface to apply. Ignored when null.
      */
-    open fun applyFontTo(view: TextView, fontStyle: android.graphics.Typeface? = null) {
-        if (view.typeface != fontStyle) {
-            // Use default Montserrat if no font specified
-            val typeface = if (fontStyle == null) {
-                com.github.leodan11.alertdialog.core.FontUtils.getTypeface(
-                    mContext ?: android.content.ContextThemeWrapper(mContext, android.R.style.Theme_Material),
-                    com.github.leodan11.alertdialog.core.FontStyle.MONTSERRATT
-                )
-            } else {
-                fontStyle
-            }
+    open fun applyTypeface(view: TextView, typeface: Typeface?) {
+        if (typeface != null) {
             view.typeface = typeface
         }
     }
 
     /**
-     * Gets the color primary adapted to current theme (light/dark).
-     * 
-     * @return Color primary integer
+     * Resolves the [Typeface] for the given style using this dialog context.
      */
-    open fun getAdaptedPrimaryColor(): Int {
-        return if (isNightModeActive()) {
-            // Dark mode adaptation
-            mContext?.colorError
-                ?: android.R.color.holo_red_dark
-        } else {
-            // Light mode
-            mContext?.colorPrimary
-                ?: android.R.color.holo_blue_bright
-        }
+    open fun resolveTypeface(fontStyle: FontStyle? = null): Typeface {
+        return FontUtils.getTypeface(mContext, fontStyle ?: getDialogFontStyle())
     }
 
-    /**
-     * Checks if the dialog should show animations based on theme.
-     * 
-     * @return True if animations should be applied
-     */
-    open fun shouldUseAnimations(): Boolean {
-        // In v2.0.0, animations are used by default but can be disabled
-        return true
+    // region Animation helpers
+
+    /** Slides a view in from the bottom. */
+    open fun slideInFromBottom(view: View, duration: Long = 200) {
+        AnimatorUtils.slideInFromBottom(view, duration)
     }
 
-    /**
-     * Gets a recommended animation duration based on theme.
-     * 
-     * @param defaultDuration Default duration in milliseconds
-     * @return Recommended duration
-     */
-    open fun getRecommendedAnimationDuration(defaultDuration: Long = 200L): Long {
-        return if (isNightModeActive()) {
-            // Slightly slower animations for dark mode for readability
-            defaultDuration + 50
-        } else {
-            defaultDuration
-        }
-    }
-}
-
-/**
- * Mixin-style extension for BaseDialog lifecycle management.
- * Can be used by classes that already have their own base class hierarchy.
- * 
- * Provides the core lifecycle methods without requiring a complete inheritance change.
- */
-trait BaseDialogLifecycle {
-
-    /** Whether the dialog is currently showing */
-    @Volatile
-    var isShowing: Boolean = false
-
-    /** Reference to the dialog */
-    @Volatile
-    var mDialog: Dialog? = null
-
-    /**
-     * Show the dialog - centralized logic.
-     * Safe to call multiple times - won't create multiple instances.
-     */
-    fun show() {
-        if (isShowing) return // Prevent multiple instances
-
-        // Create and show dialog - to be implemented by subclass
-        // this.createAndShowDialog()
-        isShowing = true
+    /** Slides a view out towards the bottom. */
+    open fun slideOutToBottom(view: View, duration: Long = 200) {
+        AnimatorUtils.slideOutToBottom(view, duration)
     }
 
-    /**
-     * Dismiss the dialog - safe to call from any state.
-     */
-    fun dismiss() {
-        mDialog?.dismiss()
-        mDialog = null
-        isShowing = false
+    /** Fades a view in. */
+    open fun fadeIn(view: View, duration: Long = 200) {
+        AnimatorUtils.fadeIn(view, duration)
     }
 
-    /**
-     * Cancel the dialog - respects the cancelable flag.
-     */
-    fun cancel() {
-        mDialog?.let { dialog ->
-            if (dialog.isCancelable) {
-                dialog.cancel()
-            }
-        }
-        isShowing = false
+    /** Fades a view out. */
+    open fun fadeOut(view: View, duration: Long = 200) {
+        AnimatorUtils.fadeOut(view, duration)
     }
 
-    /**
-     * Called when dialog is shown - hook for subclasses.
-     */
-    open fun onShow() {
-        // Subclasses can override
+    /** Scales a view. */
+    open fun scale(
+        view: View,
+        duration: Long = 200,
+        fromScale: Float = 0.8f,
+        toScale: Float = 1.0f
+    ) {
+        AnimatorUtils.scale(view, duration, fromScale, toScale)
     }
 
-    /**
-     * Called when dialog is dismissed - hook for subclasses.
-     */
-    open fun onDismiss() {
-        // Subclasses can override
+    /** Shakes a view. */
+    open fun shake(view: View, duration: Long = 500) {
+        AnimatorUtils.shake(view, duration)
     }
 
-    /**
-     * Called when dialog is canceled - hook for subclasses.
-     */
-    open fun onCancel() {
-        // Subclasses can override
-    }
+    // endregion
 }

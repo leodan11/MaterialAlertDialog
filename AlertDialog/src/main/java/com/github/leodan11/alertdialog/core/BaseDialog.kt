@@ -1,293 +1,191 @@
+package com.github.leodan11.alertdialog.core
+
+import android.app.Dialog
+import android.content.Context
+import android.graphics.Color
+import android.util.TypedValue
+import android.widget.TextView
+import androidx.annotation.AttrRes
+import androidx.appcompat.R as AppCompatR
+import androidx.core.content.ContextCompat
+import com.github.leodan11.alertdialog.R
+import com.google.android.material.R as MaterialR
+
 /**
  * Base class for MaterialAlertDialog dialogs.
- * Centralizes common responsibilities: lifecycle management, button handling,
- * font application, and safe context references.
- * 
+ *
+ * Centralizes common responsibilities: lifecycle helpers, safe context access,
+ * theme-aware colors and font application.
+ *
+ * This class is optional: existing dialog components can keep their own
+ * implementations while new code may extend this class to reuse the helpers.
+ *
  * @author MaterialAlertDialog Library
  * @version 2.0.0
- * 
- * @param D  The concrete Dialog class that inherits from this base
+ *
+ * @param T The concrete dialog type that inherits from this class.
  */
-abstract class BaseDialog<D : ComponentBase> {
+abstract class BaseDialog<T : BaseDialog<T>> {
 
-    //region Lifecycle Management
+    // region Lifecycle
 
-    /** Reference to the dialog - managed safely */
+    /** Context reference. Subclasses may override to expose their own context. */
     @Volatile
-    private var mDialog: android.app.Dialog? = null
+    protected open var mContext: Context? = null
 
-    /** Whether the dialog is currently showing */
-    open var isShowing: Boolean
+    /** Dialog reference. Subclasses may override to expose their own dialog. */
+    @Volatile
+    protected open var mDialog: Dialog? = null
+
+    /** Whether the dialog is currently showing. */
+    open val isShowing: Boolean
         get() = mDialog?.isShowing == true
 
     /**
-     * Shows the dialog on screen.
-     * Centralizes the creation and display logic.
-     * Safe to call from any state - checks if already showing.
+     * Shows the dialog if it has been created and is not already showing.
      */
     open fun show() {
-        // Prevent multiple instances - only if dialog is not already showing
-        if (isShowing) {
-            // Already showing, do nothing (or could bring to front)
-            return
-        }
-
-        // Create the MaterialAlertDialogBuilder
-        val builder = createBuilder()
-
-        // Apply configuration
-        configureBuilder(builder)
-
-        // Create and show
-        mDialog = builder.create()
-        mDialog?.show()
-
-        // Execute show hook
-        onShow()
+        val dialog = mDialog ?: throwNullDialog()
+        if (!dialog.isShowing) dialog.show()
     }
 
     /**
-     * Disses the dialog from screen.
-     * Safe to call from any thread - checks if dialog exists.
+     * Dismisses the dialog if it exists.
      */
     open fun dismiss() {
-        mDialog?.let {
-            it.dismiss()
-            mDialog = null
-        }
-        onDismiss()
+        mDialog?.dismiss()
     }
 
     /**
-     * Cancels the dialog.
-     * Similar to dismiss() but respects the cancel flag.
+     * Cancels the dialog if it exists.
      */
     open fun cancel() {
-        mDialog?.let {
-            if (it.isCancelable) {
-                it.cancel()
-            }
-            mDialog = null
-        }
-        onCancel()
+        mDialog?.cancel()
     }
 
     // endregion
 
-    //region Button Management
-
-    /** The positive button - managed internally */
-    open var positiveButton: android.widget.Button? = null
-
-    /** The negative button - managed internally */
-    open var negativeButton: android.widget.Button? = null
-
-    /** The neutral button - managed internally */
-    open var neutralButton: android.widget.Button? = null
+    // region Theme helpers
 
     /**
-     * Gets a button by its type.
-     * 
-     * @param which Button type: UI.BUTTON_POSITIVE, UI.BUTTON_NEGATIVE, UI.BUTTON_NEUTRAL
-     * @return The MaterialButton instance, or throws if type not supported
-     * @throws IllegalArgumentException if button type not recognized
+     * Returns the context used by this dialog, if any.
      */
-    @Throws(IllegalArgumentException::class)
-    open fun getButton(which: Int): android.widget.Button {
-        return when (which) {
-            com.github.leodan11.alertdialog.io.content.DialogAlertInterface.UI.BUTTON_POSITIVE -> positiveButton
-                ?: throw IllegalArgumentException("Positive button not configured")
-            com.github.leodan11.alertdialog.io.content.DialogAlertInterface.UI.BUTTON_NEGATIVE -> negativeButton
-                ?: throw IllegalArgumentException("Negative button not configured")
-            com.github.leodan11.alertdialog.io.content.DialogAlertInterface.UI.BUTTON_NEUTRAL -> neutralButton
-                ?: throw IllegalArgumentException("Neutral button not configured")
-            else -> throw IllegalArgumentException("Button type not supported: $which")
-        }
-    }
+    open fun getSafeContext(): Context? = mContext
 
     /**
-     * Sets the positive button click listener.
-     * 
-     * @param listener Click listener callback
-     */
-    open fun setOnPositiveListener(listener: (() -> Unit)?) {
-        positiveButton?.setOnClickListener {
-            listener?.invoke()
-        }
-    }
-
-    /**
-     * Sets the negative button click listener.
-     * 
-     * @param listener Click listener callback
-     */
-    open fun setOnNegativeListener(listener: (() -> Unit)?) {
-        negativeButton?.setOnClickListener {
-            listener?.invoke()
-        }
-    }
-
-    /**
-     * Sets the neutral button click listener.
-     * 
-     * @param listener Click listener callback
-     */
-    open fun setOnNeutralListener(listener: (() -> Unit)?) {
-        neutralButton?.setOnClickListener {
-            listener?.invoke()
-        }
-    }
-
-    // endregion
-
-    //region Theme & Font Management
-
-    /** Context reference - stored weakly to prevent memory leaks */
-    @Volatile
-    protected open var mContext: android.content.Context? = null
-
-    /**
-     * Gets the application context safely.
-     * Prevents memory leaks by using application context when available.
-     * 
-     * @return Application context or activity context
-     */
-    @Suppress("UNCHECKED_CAST")
-    open fun getSafeContext(): Context {
-        return mContext ?: android.app.Application.Context
-    }
-
-    /**
-     * Gets the color primary from the current theme.
-     * Auto-adapts between light and dark mode.
-     * 
-     * @return Color primary integer
-     */
-    open fun getColorPrimary(): Int {
-        return mContext?.colorPrimary
-            ?: android.R.color.holo_blue_bright
-    }
-
-    /**
-     * Gets the color on primary from the current theme.
-     * 
-     * @return Color on primary integer
-     */
-    open fun getColorOnPrimary(): Int {
-        return mContext?.colorOnPrimary
-            ?: android.R.color.white
-    }
-
-    /**
-     * Checks if the current theme is in night mode (dark).
-     * 
-     * @return True if night mode active
+     * Checks whether the current configuration is in night (dark) mode.
      */
     open fun isNightModeActive(): Boolean {
-        return mContext?.isNightModeActive == true
-            ?: false
+        return FontUtils.isNightModeActive(mContext)
     }
 
     /**
-     * Gets the dialog background color adapted to current theme.
-     * Light mode: bright colors, Dark mode: dark colors.
-     * 
-     * @return Background color integer
+     * Resolves the theme `colorError` value.
+     */
+    open fun getColorError(): Int {
+        return resolveThemeColor(AppCompatR.attr.colorError, Color.RED)
+    }
+
+    /**
+     * Resolves the primary color, preferring `materialDialogPrimaryColor`
+     * and falling back to the theme `colorPrimary` value.
+     */
+    open fun getColorPrimary(): Int {
+        return resolveThemeColorOrNull(R.attr.materialDialogPrimaryColor)
+            ?: resolveThemeColor(AppCompatR.attr.colorPrimary, Color.BLUE)
+    }
+
+    /**
+     * Resolves the theme `colorOnPrimary` value.
+     */
+    open fun getColorOnPrimary(): Int {
+        return resolveThemeColor(MaterialR.attr.colorOnPrimary, Color.CYAN)
+    }
+
+    /**
+     * Resolves the dialog background color, preferring `materialDialogBackgroundColor`
+     * and falling back to `colorSurface` adapted to the current light/dark mode.
      */
     open fun getDialogBackgroundColor(): Int {
-        return if (isNightModeActive()) {
-            // Dark theme - dark gray or surface
-            android.R.color.darker_gray
-        } else {
-            // Light theme - white or light gray
-            android.R.color.white
+        val fallback = if (isNightModeActive()) Color.rgb(32, 32, 32) else Color.WHITE
+        return resolveThemeColorOrNull(R.attr.materialDialogBackgroundColor)
+            ?: resolveThemeColor(MaterialR.attr.colorSurface, fallback)
+    }
+
+    /**
+     * Resolves the default font style declared by `materialDialogFontStyle`.
+     *
+     * @return The configured font style, or [FontStyle.MONTSERRATT] when the
+     *         attribute is not declared.
+     */
+    open fun getDialogFontStyle(): FontStyle {
+        val context = mContext ?: return FontStyle.MONTSERRATT
+        val value = TypedValue()
+        if (!context.theme.resolveAttribute(R.attr.materialDialogFontStyle, value, true)) {
+            return FontStyle.MONTSERRATT
+        }
+        return when (value.data) {
+            0 -> FontStyle.SYSTEM
+            1 -> FontStyle.MONTSERRATT
+            2 -> FontStyle.HELVETICA
+            3 -> FontStyle.ROBOTO
+            4 -> FontStyle.SECULAR_ONE
+            5 -> FontStyle.CUSTOM_RESOURCE
+            else -> FontStyle.MONTSERRATT
         }
     }
 
     /**
-     * Applies the appropriate font style to a TextView.
-     * Uses the default font style for this dialog type.
-     * 
-     * @param view TextView to apply font to
-     * @param fontStyle Font style enum (uses default if not specified)
+     * Resolves a theme attribute into a color integer.
+     *
+     * @param attr     Theme attribute to resolve.
+     * @param fallback Color used when the attribute cannot be resolved.
      */
-    open fun applyFontTo(view: android.widget.TextView, fontStyle: FontStyle = FontStyle.MONTSERRATT) {
-        com.github.leodan11.alertdialog.core.FontUtils.applyFontTo(view, fontStyle, mContext)
+    protected open fun resolveThemeColor(@AttrRes attr: Int, fallback: Int): Int {
+        return resolveThemeColorOrNull(attr) ?: fallback
+    }
+
+    /**
+     * Resolves a theme attribute into a color integer, or null when it is not declared.
+     */
+    protected open fun resolveThemeColorOrNull(@AttrRes attr: Int): Int? {
+        val context = mContext ?: return null
+        val value = TypedValue()
+        if (!context.theme.resolveAttribute(attr, value, true)) return null
+        return if (value.resourceId != 0) {
+            ContextCompat.getColor(context, value.resourceId)
+        } else {
+            value.data
+        }
     }
 
     // endregion
 
-    //region Abstract methods - must be implemented by subclasses
+    // region Font helpers
 
     /**
-     * Creates the MaterialAlertDialogBuilder instance.
-     * Subclasses should configure the builder with their specific layout/options.
-     * 
-     * @return Configured MaterialAlertDialogBuilder
+     * Applies a font style to a [TextView].
+     *
+     * @param view      TextView to style.
+     * @param fontStyle Font style to apply.
      */
-    protected abstract fun createBuilder(): android.app.AlertDialog.Builder
-
-    /**
-     * Configures the builder with dialog-specific settings.
-     * Called from show() after builder creation.
-     * 
-     * @param builder The builder to configure
-     */
-    protected abstract fun configureBuilder(builder: android.app.AlertDialog.Builder)
-
-    /**
-     * Called when the dialog is shown.
-     * Hook for subclasses to add custom behavior on show.
-     */
-    protected open fun onShow() {
-        // Default no-op - override in subclass if needed
-    }
-
-    /**
-     * Called when the dialog is dismissed.
-     * Hook for subclasses to add custom behavior on dismiss.
-     */
-    protected open fun onDismiss() {
-        // Default no-op - override in subclass if needed
-    }
-
-    /**
-     * Called when the dialog is canceled.
-     * Hook for subclasses to add custom behavior on cancel.
-     */
-    protected open fun onCancel() {
-        // Default no-op - override in subclass if needed
+    open fun applyFontTo(view: TextView, fontStyle: FontStyle? = null) {
+        FontUtils.applyFontTo(view, mContext, fontStyle ?: getDialogFontStyle())
     }
 
     // endregion
 
-    //region Lifecycle - DialogInterface methods
+    // region Internal
 
     /**
-     * Internal method called when dialog is created.
-     * Should be called by subclasses after builder.create().
-     * 
-     * @param dialog The created dialog
+     * Throws the standard exception used when lifecycle methods are called
+     * before the dialog has been created.
      */
-    internal fun onDialogCreated(dialog: android.app.Dialog) {
-        mDialog = dialog
+    protected fun throwNullDialog(): Nothing {
+        throw NullPointerException(
+            "Called method on null Dialog. Create dialog using `Builder` before calling it"
+        )
     }
 
     // endregion
-}
-
-/**
- * Base component class that inherits BaseDialog functionality.
- * All ComponentBase classes should inherit from this instead of DialogAlertInterface directly.
- */
-abstract class ComponentBase : BaseDialog<ComponentBase>() {
-
-    // Convenience property for context
-    @Volatile
-    open var mContext: android.content.Context? = null
-
-    // Delegate the safe context from ComponentBase to BaseDialog
-    open override fun getSafeContext(): Context {
-        return mContext ?: super.getSafeContext()
-    }
 }

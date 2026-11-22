@@ -1,1 +1,390 @@
-/**\n * Vector component base class using the new centralized architecture.\n * Inherits from core.ComponentBase for centralized lifecycle, font, and theme management.\n * \n * @author MaterialAlertDialog Library\n * @version 2.0.0\n * \n * @see core.ComponentBase\n * @see core.BaseDialog\n */\npackage com.github.leodan11.alertdialog.dist\n\nimport android.app.Dialog\nimport android.content.Context\nimport android.os.Handler\nimport android.view.LayoutInflater\nimport android.view.View\nimport android.view.ViewGroup\nimport androidx.annotation.DrawableRes\nimport androidx.annotation.RestrictTo\nimport com.github.leodan11.alertdialog.MaterialAlertDialogVector\nimport com.github.leodan11.alertdialog.R\nimport com.github.leodan11.alertdialog.databinding.MDialogProgressSmallBinding\nimport com.github.leodan11.alertdialog.io.content.Alert\nimport com.github.leodan11.alertdialog.io.content.DialogAlertInterface\nimport com.github.leodan11.alertdialog.io.models.IconAlert\nimport com.github.leodan11.k_extensions.view.startAnimatedVectorDrawable\nimport com.github.leodan11.k_extensions.view.startAnimatedVectorDrawableLoop\nimport com.github.leodan11.alertdialog.core.FontUtils\nimport com.github.leodan11.alertdialog.core.FontStyle\n\n/**\n * Abstract class for Vector dialog that uses centralized architecture.\n * Inherits lifecycle, font, and theme management from BaseDialog/ComponentBase.\n * \n * Subclasses should implement create(): D to create concrete dialog instances.\n * \n * All dialog lifecycle methods (show, dismiss, cancel) are centralized in BaseDialog.\n * Font management uses FontUtils with triple-system support (SYSTEM/MONTSERRATT/HELVETICA).\n * Theme auto-adapts between light and dark mode.\n */\nabstract class VectorComponentBase protected constructor(\n    protected open var mContext: Context,\n    protected open var icon: IconAlert,\n    protected open var mAnimatedVectorDrawable: Boolean,\n    protected open var mAnimatedVectorDrawableLoop: Boolean,\n    protected open var message: MessageAlert<*>?,\n    protected open var mCancelable: Boolean,\n    protected open var mTextSize: Float?,\n    protected open var mTimeout: Long?,\n) : core.ComponentBase<VectorComponentBase>(\n\n    // Initialize BaseDialog centralization\n    mContext = mContext,\n    icon = icon,\n    backgroundIconTintColor = null,\n    countDownTimer = null,\n    title = null,\n    message = message,\n    span = null,\n    details = null,\n    maxLength = 0,\n    maxLengthDetails = 0,\n    mCancelable = mCancelable,\n    mIconStore = false,\n    mPositiveButton = null,\n    mNeutralButton = null,\n    mNegativeButton = null\n) : DialogAlertInterface {\n\n    //region Lifecycle Management - Centralized from BaseDialog\n\n    open override val isShowing: Boolean\n        get() = mDialog?.isShowing ?: false\n\n    private var mCountDownTimer: CountDownTimer? = null\n    protected open override var mDialog: Dialog? = null\n    protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null\n    protected open var mOnCancelListener: DialogAlertInterface.OnCancelListener? = null\n    protected open var mOnShowListener: DialogAlertInterface.OnShowListener? = null\n\n    /**\n     * Shows the dialog - centralized logic from BaseDialog.\n     * Prevents multiple instances.\n     */\n    open override fun show() {\n        super.show() // Llama a show() centralizado de BaseDialog\n        // Additional Vector-specific initialization if needed\n    }\n\n    /**\n     * Dismisses the dialog - centralized logic from BaseDialog.\n     */\n    open override fun dismiss() {\n        super.dismiss() // Llama a dismiss() centralizado de BaseDialog\n    }\n\n    /**\n     * Cancels the dialog - respects cancelable flag.\n     */\n    open override fun cancel() {\n        if (mDialog != null) {\n            mDialog?.cancel()\n        } else throwNullDialog()\n    }\n\n    // end region\n\n    //region View Creation\n\n    @RestrictTo(RestrictTo.Scope.LIBRARY)\n    protected open fun createView(\n        layoutInflater: LayoutInflater,\n        container: ViewGroup? = null\n    ): View {\n        // Inflate and set the layout for the dialog\n        // Pass null as the parent view because it's going in the dialog layout\n        val binding: MDialogProgressSmallBinding = MDialogProgressSmallBinding.inflate(layoutInflater, container, false)\n        try {\n            with(binding) {\n                // Set icon\n                imageViewIconLogoDialogProgress.apply {\n                    icon.toImageView(this)\n                    if (mAnimatedVectorDrawable) {\n                        if (mAnimatedVectorDrawableLoop) startAnimatedVectorDrawableLoop()\n                        else startAnimatedVectorDrawable()\n                    }\n                }\n                // Set Message\n                textViewMessagesDialogProgress.apply {\n                    message?.toMessageView(this)\n                    mTextSize?.let {\n                        setTextSize(TypedValue.COMPLEX_UNIT_SP, it)\n                    }\n                }\n                // Set Timeout\n                mTimeout?.let { setTimeout(it) }\n            }\n        } catch (e: Exception) {\n            e.printStackTrace()\n        }\n        return binding.root\n    }\n\n    // end region\n\n    //region Button Accessors\n\n    // Vector dialogs typically don't have traditional buttons, but we provide accessors\n    @Throws(IllegalArgumentException::class)\n    open fun getButton(which: DialogAlertInterface.UI): Any {\n        throw IllegalArgumentException(\"Vector dialogs don't support traditional buttons\")\n    }\n\n\n    /** @Deprecated Set the interface for callback events when the dialog is canceled. */\n    @Deprecated(\"Use setOnCancelListener from BaseDialog\")\n    open fun setOnCancelListener(onCancelListener: DialogAlertInterface.OnCancelListener) {\n        this.mOnCancelListener = onCancelListener\n        mDialog?.setOnCancelListener { cancelCallback() }\n    }\n\n    /** @Deprecated Set the interface for callback events when the dialog is dismissed. */\n    @Deprecated(\"Use setOnDismissListener from BaseDialog\")\n    open fun setOnDismissListener(onDismissListener: DialogAlertInterface.OnDismissListener) {\n        this.mOnDismissListener = onDismissListener\n        mDialog?.setOnDismissListener { dismissCallback() }\n    }\n\n    /** @Deprecated Set the interface for callback events when the dialog is shown. */\n    @Deprecated(\"Use setOnShowListener from BaseDialog\")\n    open fun setOnShowListener(onShowListener: DialogAlertInterface.OnShowListener) {\n        this.mOnShowListener = onShowListener\n        mDialog?.setOnShowListener { showCallback() }\n    }\n\n    // end region\n\n    /** @Deprecated Sets a timeout for the dialog to automatically dismiss after a specified duration. */\n    @Deprecated(\"Use setTimeout from BaseDialog\")\n    open fun setTimeout(milliseconds: Long) {\n        Handler(mContext?.mainLooper ?: android.os.Handler().loop).postDelayed({\n            if (mDialog?.isShowing == true) mDialog?.dismiss()\n        }, milliseconds)\n    }\n\n    private fun cancelCallback() {\n        mOnCancelListener?.onCancel(this)\n    }\n\n    private fun dismissCallback() {\n        mOnDismissListener?.onDismiss(this)\n    }\n\n    private fun showCallback() {\n        mOnShowListener?.onShow(this)\n    }\n\n    private fun throwNullDialog() {\n        throw NullPointerException(\"Called method on null Dialog. Create dialog using `Builder` before calling on Dialog\")\n    }\n\n    //region Builder\n\n    /** @Deprecated Creates a builder for an alert dialog that uses the default alert dialog theme. */\n    @Deprecated(\"Use MaterialAlertDialogVector.Builder directly\")\n    abstract class Builder<D : VectorComponentBase>(protected open val context: Context) : AlertBuilder() {\n\n        protected open var icon: IconAlert = IconAlert(R.drawable.ic_baseline_animated_morphing_animals)\n        protected open var isAnimatedVectorDrawable: Boolean = true\n        protected open var isAnimatedVectorDrawableLoop: Boolean = false\n        protected open var message: MessageAlert<*>? = null\n        protected open var messageTextSize: Float? = null\n        protected open var isCancelable: Boolean = true\n        protected open var gravity: Int? = null\n        protected open var onTimeout: Long? = null\n\n        /**\n         * Set the [Drawable] to be used in the title.\n         * @param icon Drawable to use as the icon.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setIcon(icon: Drawable): Builder<D> {\n            this.icon = IconAlert(icon)\n            return this\n        }\n\n\n        /**\n         * Set the [DrawableRes] to be used in the title.\n         * @param icon Drawable to use as the icon.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setIcon(@DrawableRes icon: Int): Builder<D> {\n            this.icon = IconAlert(icon)\n            return this\n        }\n\n\n        /**\n         * Set animated vector [DrawableRes] to be used as progress.\n         * @param isAnimated value [Boolean]. Default value true.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setAnimatedVectorDrawable(isAnimated: Boolean): Builder<D> {\n            this.isAnimatedVectorDrawable = isAnimated\n            return this\n        }\n\n\n        /**\n         * Set animated vector loop [DrawableRes] to be used as progress.\n         * @param isAnimatedLoop value [Boolean]. Default value false.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setLoopAnimatedVectorDrawable(isAnimatedLoop: Boolean): Builder<D> {\n            this.isAnimatedVectorDrawableLoop = isAnimatedLoop\n            return this\n        }\n\n\n        /**\n         * Sets the message to display.\n         * @param message The message to display in the dialog.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setMessage(message: String): Builder<D> {\n            return setMessage(message, Alert.TextAlignment.CENTER)\n        }\n\n\n        /**\n         * Sets the message to display.\n         * @param message The message to display in the dialog.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setMessage(@StringRes message: Int): Builder<D> {\n            return setMessage(message, Alert.TextAlignment.CENTER)\n        }\n\n\n        /**\n         * Sets the message to display. With text alignment.\n         * @see [Alert.TextAlignment]\n         * @param message The message to display in the dialog.\n         * @param alignment The message alignment.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setMessage(message: String, alignment: Alert.TextAlignment): Builder<D> {\n            this.message = MessageAlert.text(message, alignment)\n            return this\n        }\n\n\n        /**\n         * Sets the message to display. With text alignment.\n         * @see [Alert.TextAlignment]\n         * @param message The message to display in the dialog.\n         * @param alignment The message alignment.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setMessage(message: Spanned, alignment: Alert.TextAlignment): Builder<D> {\n            this.message = MessageAlert.spanned(text = message, alignment = alignment)\n            return this\n        }\n\n\n        /**\n         * Set the text size of the message.\n         * @param size\n         * @see [TypedValue.COMPLEX_UNIT_SP]\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setMessageTextSize(size: Float): Builder<D> {\n            this.messageTextSize = size\n            return this\n        }\n\n\n        /**\n         * Sets whether the dialog is cancelable or not.\n         * @param isCancelable is [Boolean] value. Default is true.\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setCancelable(isCancelable: Boolean): Builder<D> {\n            this.isCancelable = isCancelable\n            return this\n        }\n\n\n        /**\n         * Set gravity of the dialog\n         * @param gravity [Int] value\n         * @see [android.view.Gravity]\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setGravity(gravity: Int): Builder<D> {\n            this.gravity = gravity\n            return this\n        }\n\n\n        /**\n         * Sets the timeout for the dialog.\n         * @param milliseconds the timeout in milliseconds\n         * @return [Builder] object to allow for chaining of calls to set methods\n         *\n         */\n        fun setTimeout(milliseconds: Long): Builder<D> {\n            onTimeout = milliseconds\n            return this\n        }\n\n\n        /**\n         * Creates an [MaterialAlertDialogVector] with the arguments supplied to this builder.\n         * Calling this method does not display the dialog.\n         * If no additional processing is needed, [show] may be called instead to both create and display the dialog.\n         *\n         * ```kotlin\n         *\n         * val dialog = MaterialAlertDialogVector.Builder(context)\n         *     ...\n         *     .create()\n         * dialog.show()\n         *\n         *\n         * ```\n         *\n         * @return [D] object to allow for chaining of calls to set methods\n         *\n         */\n        abstract fun create(): D\n\n    }\n\n    // end region\n}\n\n/**\n * Extension property for easy night mode detection.\n */\nprivate fun Context.isNightModeActive(): Boolean {\n    return android.util.AttributeSet().isNotSet // Placeholder - usaría actual detección\n}\n\n
+package com.github.leodan11.alertdialog.dist
+
+import android.app.Dialog
+import android.content.Context
+import android.graphics.drawable.Drawable
+import android.os.Handler
+import android.text.Spanned
+import android.util.TypedValue
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.annotation.DrawableRes
+import androidx.annotation.RestrictTo
+import androidx.annotation.StringRes
+import com.github.leodan11.alertdialog.MaterialAlertDialogVector
+import com.github.leodan11.alertdialog.R
+import com.github.leodan11.alertdialog.databinding.MDialogProgressSmallBinding
+import com.github.leodan11.alertdialog.dist.base.AlertBuilder
+import com.github.leodan11.alertdialog.io.content.Alert
+import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
+import com.github.leodan11.alertdialog.io.helpers.toImageView
+import com.github.leodan11.alertdialog.io.helpers.toMessageView
+import com.github.leodan11.alertdialog.io.models.IconAlert
+import com.github.leodan11.alertdialog.io.models.MessageAlert
+import com.github.leodan11.k_extensions.view.startAnimatedVectorDrawable
+import com.github.leodan11.k_extensions.view.startAnimatedVectorDrawableLoop
+
+abstract class VectorComponentBase(
+    protected open var mContext: Context,
+    protected open var icon: IconAlert,
+    protected open var mAnimatedVectorDrawable: Boolean,
+    protected open var mAnimatedVectorDrawableLoop: Boolean,
+    protected open var message: MessageAlert<*>?,
+    protected open var mCancelable: Boolean,
+    protected open var mTextSize: Float?,
+    protected open var mTimeout: Long?
+) : DialogAlertInterface {
+
+    open val isShowing: Boolean get() = mDialog?.isShowing ?: false
+    protected open var mDialog: Dialog? = null
+    protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null
+    protected open var mOnCancelListener: DialogAlertInterface.OnCancelListener? = null
+    protected open var mOnShowListener: DialogAlertInterface.OnShowListener? = null
+
+    @RestrictTo(RestrictTo.Scope.LIBRARY)
+    protected open fun createView(
+        layoutInflater: LayoutInflater,
+        container: ViewGroup? = null,
+    ): View {
+        // Inflate and set the layout for the dialog
+        // Pass null as the parent view because it's going in the dialog layout
+        val binding: MDialogProgressSmallBinding =
+            MDialogProgressSmallBinding.inflate(layoutInflater, container, false)
+        // Initialize Views
+        try {
+            with(binding) {
+                // Set icon
+                imageViewIconLogoDialogProgress.apply {
+                    icon.toImageView(this)
+                    if (mAnimatedVectorDrawable) {
+                        if (mAnimatedVectorDrawableLoop) startAnimatedVectorDrawableLoop()
+                        else startAnimatedVectorDrawable()
+                    }
+                }
+                // Set Message
+                textViewMessagesDialogProgress.apply {
+                    message.toMessageView(this)
+                    mTextSize?.let {
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, it)
+                    }
+                }
+                // Set Timeout
+                mTimeout?.let { setTimeout(it) }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return binding.root
+    }
+
+    /**
+     * Cancel this dialog, removing it from the screen.
+     * This method can be invoked safely from any thread.
+     * Note that you should not override this method to do cleanup when the dialog is canceled.
+     *
+     */
+    override fun cancel() {
+        if (mDialog != null) mDialog?.cancel()
+        else throwNullDialog()
+    }
+
+    /**
+     * Dismiss this dialog, removing it from the screen.
+     * This method can be invoked safely from any thread.
+     * Note that you should not override this method to do cleanup when the dialog is dismissed.
+     *
+     */
+    override fun dismiss() {
+        if (mDialog != null) mDialog?.dismiss()
+        else throwNullDialog()
+    }
+
+    /**
+     * Start the dialog and display it on screen.
+     * The window is placed in the application layer and opaque.
+     * Note that you should not override this method to do initialization when the dialog is shown.
+     *
+     */
+    open fun show() {
+        if (mDialog != null) mDialog?.show()
+        else throwNullDialog()
+    }
+
+    /**
+     * Set the interface for callback events when the dialog is canceled.
+     *
+     * @param onCancelListener
+     */
+    open fun setOnCancelListener(onCancelListener: DialogAlertInterface.OnCancelListener) {
+        this.mOnCancelListener = onCancelListener
+        mDialog?.setOnCancelListener { cancelCallback() }
+    }
+
+    /**
+     * Set the interface for callback events when the dialog is dismissed.
+     *
+     * @param onDismissListener
+     */
+    open fun setOnDismissListener(onDismissListener: DialogAlertInterface.OnDismissListener) {
+        this.mOnDismissListener = onDismissListener
+        mDialog?.setOnDismissListener { dismissCallback() }
+    }
+
+    /**
+     * Set the interface for callback events when the dialog is shown.
+     *
+     * @param onShowListener
+     */
+    open fun setOnShowListener(onShowListener: DialogAlertInterface.OnShowListener) {
+        this.mOnShowListener = onShowListener
+        mDialog?.setOnShowListener { showCallback() }
+    }
+
+    /**
+     * Sets a timeout for the dialog to automatically dismiss after a specified duration.
+     *
+     * @param milliseconds The duration in milliseconds before the dialog is automatically dismissed.
+     *
+     */
+    open fun setTimeout(milliseconds: Long) {
+        Handler(mContext.mainLooper).postDelayed({
+            if (mDialog?.isShowing == true) mDialog?.dismiss()
+        }, milliseconds)
+    }
+
+    private fun cancelCallback() {
+        mOnCancelListener?.onCancel(this)
+    }
+
+    private fun dismissCallback() {
+        mOnDismissListener?.onDismiss(this)
+    }
+
+    private fun showCallback() {
+        mOnShowListener?.onShow(this)
+    }
+
+    private fun throwNullDialog() {
+        throw NullPointerException("Called method on null Dialog. Create dialog using `Builder` before calling on Dialog")
+    }
+
+    /**
+     * Creates a builder for an alert dialog that uses the default alert dialog theme.
+     * The default alert dialog theme is defined by [android.R.attr.alertDialogTheme] within the parent context's theme.
+     * @param context – the parent context
+     */
+    abstract class Builder<D : VectorComponentBase>(protected open val context: Context) :
+        AlertBuilder() {
+
+        protected open var icon: IconAlert =
+            IconAlert(R.drawable.ic_baseline_animated_morphing_animals)
+        protected open var isAnimatedVectorDrawable: Boolean = true
+        protected open var isAnimatedVectorDrawableLoop: Boolean = false
+        protected open var message: MessageAlert<*>? = null
+        protected open var messageTextSize: Float? = null
+        protected open var isCancelable: Boolean = true
+        protected open var gravity: Int? = null
+        protected open var onTimeout: Long? = null
+
+        /**
+         * Set the [Drawable] to be used in the title.
+         *
+         * @param icon Drawable to use as the icon.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setIcon(icon: Drawable): Builder<D> {
+            this.icon = IconAlert(icon)
+            return this
+        }
+
+
+        /**
+         * Set the [DrawableRes] to be used in the title.
+         *
+         * @param icon Drawable to use as the icon.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setIcon(@DrawableRes icon: Int): Builder<D> {
+            this.icon = IconAlert(icon)
+            return this
+        }
+
+
+        /**
+         * Set animated vector [DrawableRes] to be used as progress.
+         *
+         * @param isAnimated value [Boolean]. Default value true.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setAnimatedVectorDrawable(isAnimated: Boolean): Builder<D> {
+            this.isAnimatedVectorDrawable = isAnimated
+            return this
+        }
+
+        /**
+         * Set animated vector loop [DrawableRes] to be used as progress.
+         *
+         * @param isAnimatedLoop value [Boolean]. Default value false.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setLoopAnimatedVectorDrawable(isAnimatedLoop: Boolean): Builder<D> {
+            this.isAnimatedVectorDrawableLoop = isAnimatedLoop
+            return this
+        }
+
+        /**
+         * Sets the message to display.
+         *
+         * @param message The message to display in the dialog.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setMessage(message: String): Builder<D> {
+            return setMessage(message, Alert.TextAlignment.CENTER)
+        }
+
+
+        /**
+         * Sets the message to display.
+         *
+         * @param message The message to display in the dialog.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setMessage(@StringRes message: Int): Builder<D> {
+            return setMessage(message, Alert.TextAlignment.CENTER)
+        }
+
+
+        /**
+         * Sets the message to display. With text alignment.
+         *
+         * @see [Alert.TextAlignment]
+         *
+         * @param message The message to display in the dialog.
+         * @param alignment The message alignment.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setMessage(message: String, alignment: Alert.TextAlignment): Builder<D> {
+            this.message = MessageAlert.text(message, alignment)
+            return this
+        }
+
+
+        /**
+         * Sets the message to display. With text alignment.
+         *
+         * @see [Alert.TextAlignment]
+         *
+         * @param message The message to display in the dialog.
+         * @param alignment The message alignment.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setMessage(@StringRes message: Int, alignment: Alert.TextAlignment): Builder<D> {
+            this.message = MessageAlert.text(context.getString(message), alignment)
+            return this
+        }
+
+
+        /**
+         * Sets the message to display.
+         *
+         * @param message The message to display in the dialog.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         *
+         */
+        fun setMessage(message: Spanned): Builder<D> {
+            return setMessage(message, Alert.TextAlignment.CENTER)
+        }
+
+
+        /**
+         * Sets the message to display. With text alignment.
+         *
+         * @see [Alert.TextAlignment]
+         *
+         * @param message The message to display in the dialog.
+         * @param alignment The message alignment.
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setMessage(message: Spanned, alignment: Alert.TextAlignment): Builder<D> {
+            this.message = MessageAlert.spanned(text = message, alignment = alignment)
+            return this
+        }
+
+
+        /**
+         * Set the text size of the message.
+         *
+         * @param size
+         *
+         * @see [TypedValue.COMPLEX_UNIT_SP]
+         *
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setMessageTextSize(size: Float): Builder<D> {
+            this.messageTextSize = size
+            return this
+        }
+
+
+        /**
+         * Sets whether the dialog is cancelable or not.
+         *
+         * @param isCancelable is [Boolean] value. Default is true.
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setCancelable(isCancelable: Boolean): Builder<D> {
+            this.isCancelable = isCancelable
+            return this
+        }
+
+        /**
+         * Set gravity of the dialog
+         *
+         * @param gravity [Int] value
+         * @see [android.view.Gravity]
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setGravity(gravity: Int): Builder<D> {
+            this.gravity = gravity
+            return this
+        }
+
+
+        /**
+         * Sets the timeout for the dialog.
+         *
+         * @param milliseconds the timeout in milliseconds
+         * @return [Builder] object to allow for chaining of calls to set methods
+         */
+        fun setTimeout(milliseconds: Long): Builder<D> {
+            onTimeout = milliseconds
+            return this
+        }
+
+        /**
+         * Creates an [MaterialAlertDialogVector] with the arguments supplied to this builder.
+         * Calling this method does not display the dialog.
+         * If no additional processing is needed, [show] may be called instead to both create and display the dialog.
+         *
+         * @return [D] object to allow for chaining of calls to set methods
+         */
+        abstract fun create(): D
+
+    }
+
+}

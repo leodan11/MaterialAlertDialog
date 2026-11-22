@@ -1,5 +1,34 @@
 <resources>
 
+    <!-- ===== v2.0.0 OFFICIAL THEMES ===== -->
+
+    <!-- Material3 DayNight Auto Theming (recommended) -->
+    <!--
+        The DayNight theme is explicitly suffixed to avoid colliding with
+        application themes commonly named "Theme.MaterialAlertDialog".
+    -->
+    <style name="Theme.MaterialAlertDialog.DayNight" parent="Theme.Material3.DayNight">
+        <item name="materialDialogPrimaryColor">?attr/colorPrimary</item>
+        <item name="materialDialogBackgroundColor">?attr/colorSurface</item>
+        <item name="materialDialogFontStyle">MONTSERRATT</item>
+    </style>
+
+    <!-- Material3 Light Only -->
+    <style name="Theme.MaterialAlertDialog.Light" parent="Theme.Material3.Light">
+        <item name="materialDialogPrimaryColor">?attr/colorPrimary</item>
+        <item name="materialDialogBackgroundColor">?attr/colorSurface</item>
+        <item name="materialDialogFontStyle">MONTSERRATT</item>
+    </style>
+
+    <!-- Material3 Dark Only -->
+    <style name="Theme.MaterialAlertDialog.Dark" parent="Theme.Material3.Dark">
+        <item name="materialDialogPrimaryColor">?attr/colorPrimary</item>
+        <item name="materialDialogBackgroundColor">?attr/colorSurface</item>
+        <item name="materialDialogFontStyle">MONTSERRATT</item>
+    </style>
+
+    <!-- ===== LEGACY THEMES (v1.x.x compatibility) ===== -->
+
     <!-- Theme for Dialog Title -->
     <style name="Theme.MaterialDialog.Title" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:gravity">center</item>
@@ -54,6 +83,18 @@
     <style name="Theme.MaterialDialog.FullScreen" parent="">
         <item name="android:windowIsFloating">false</item>
         <item name="android:windowFullscreen">false</item>
+    </style>
+
+    <!-- ===== UTILITY THEMES ===== -->
+
+    <!-- Theme for simple alert dialogs -->
+    <style name="Theme.MaterialAlertDialog.Alert" parent="Theme.Material3.DayNight.Dialog">
+        <item name="materialDialogFontStyle">MONTSERRATT</item>
+    </style>
+
+    <!-- Theme for progress dialogs -->
+    <style name="Theme.MaterialAlertDialog.Progress" parent="Theme.Material3.DayNight.Dialog">
+        <item name="materialDialogFontStyle">MONTSERRATT</item>
     </style>
 
 </resources>
