@@ -1,9 +1,5 @@
 package com.github.leodan11.alertdialog.dist
 
-import com.github.leodan11.alertdialog.core.ComponentBase
-import com.github.leodan11.alertdialog.dist.base.DialogBuilder
-
-import android.app.Dialog
 import android.content.Context
 import android.os.Handler
 import android.view.LayoutInflater
@@ -13,7 +9,9 @@ import androidx.annotation.RawRes
 import androidx.annotation.RestrictTo
 import com.airbnb.lottie.LottieAnimationView
 import com.github.leodan11.alertdialog.LottieAlertDialog
+import com.github.leodan11.alertdialog.core.ComponentBase
 import com.github.leodan11.alertdialog.databinding.MAlertDialogLottieBinding
+import com.github.leodan11.alertdialog.dist.base.DialogBuilder
 import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
 
 abstract class LottieComponentBase protected constructor(
@@ -28,7 +26,7 @@ abstract class LottieComponentBase protected constructor(
     protected open var mTimeout: Long? = null,
 ) : ComponentBase<LottieComponentBase>(), DialogAlertInterface {
 
-    override open val isShowing: Boolean get() = mDialog?.isShowing ?: false
+    override val isShowing: Boolean get() = mDialog?.isShowing ?: false
     private lateinit var animationView: LottieAnimationView
     private lateinit var binding: MAlertDialogLottieBinding
     protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null
@@ -93,7 +91,7 @@ abstract class LottieComponentBase protected constructor(
      * Note that you should not override this method to do initialization when the dialog is shown.
      *
      */
-    override open fun show() {
+    override fun show() {
         if (mDialog != null) {
             mDialog?.show()
         } else throwNullDialog()

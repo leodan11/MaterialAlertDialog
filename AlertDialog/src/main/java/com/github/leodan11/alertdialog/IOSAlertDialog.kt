@@ -60,7 +60,7 @@ class IOSAlertDialog private constructor(
     class Builder(context: Context) :
         IOSComponentBase.Builder<IOSAlertDialog>(context = context) {
 
-        override fun create(): IOSAlertDialog {
+        override fun createDialog(): IOSAlertDialog {
             return IOSAlertDialog(
                 mContext = context,
                 mOrientationButton = orientationButton,

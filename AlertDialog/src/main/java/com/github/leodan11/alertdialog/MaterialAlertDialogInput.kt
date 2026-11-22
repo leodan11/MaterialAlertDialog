@@ -82,7 +82,7 @@ class MaterialAlertDialogInput private constructor(
     class Builder(context: Context) :
         InputComponentBase.Builder<MaterialAlertDialogInput>(context = context) {
 
-        override fun create(): MaterialAlertDialogInput {
+        override fun createDialog(): MaterialAlertDialogInput {
             return MaterialAlertDialogInput(
                 mContext = context,
                 mIcon = icon,

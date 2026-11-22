@@ -66,7 +66,7 @@ class MaterialAlertDialogCentered private constructor(
     class Builder(context: Context) :
         CenteredComponentBase.Builder<MaterialAlertDialogCentered>(context = context) {
 
-        override fun create(): MaterialAlertDialogCentered {
+        override fun createDialog(): MaterialAlertDialogCentered {
             return MaterialAlertDialogCentered(
                 mContext = context,
                 icon = icon,

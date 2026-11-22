@@ -1,8 +1,5 @@
 package com.github.leodan11.alertdialog.dist
 
-import com.github.leodan11.alertdialog.core.ComponentBase
-
-import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
 import android.content.res.Configuration
@@ -36,6 +33,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.NestedScrollView
 import com.github.leodan11.alertdialog.MaterialAlertDialogEvents
 import com.github.leodan11.alertdialog.R
+import com.github.leodan11.alertdialog.core.ComponentBase
 import com.github.leodan11.alertdialog.core.dialogPrimaryColor
 import com.github.leodan11.alertdialog.databinding.MAlertDialogBinding
 import com.github.leodan11.alertdialog.dist.base.DialogBuilder
@@ -89,7 +87,7 @@ abstract class EventsComponentBase(
     protected open var mNegativeButton: ButtonAlertDialog?,
 ) : ComponentBase<EventsComponentBase>(), DialogAlertInterface {
 
-    override open val isShowing: Boolean get() = mDialog?.isShowing ?: false
+    override val isShowing: Boolean get() = mDialog?.isShowing ?: false
     private lateinit var binding: MAlertDialogBinding
     private var mCountDownTimer: CountDownTimer? = null
     protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null
@@ -276,7 +274,7 @@ abstract class EventsComponentBase(
      * Note that you should not override this method to do initialization when the dialog is shown.
      *
      */
-    override open fun show() {
+    override fun show() {
         if (mDialog != null) {
             mDialog?.show()
             mCountDownTimer?.start()

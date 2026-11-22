@@ -68,11 +68,7 @@ abstract class SettingsComponentBase(
 
         with(binding) {
             // Icon badge
-            cardIconSettingsDialog.setCardBackgroundColor(
-                ColorStateList.valueOf(
-                    ColorUtils.setAlphaComponent(primaryColor, ICON_BADGE_ALPHA)
-                )
-            )
+            cardIconSettingsDialog.setCardBackgroundColor(ColorStateList.valueOf(ColorUtils.setAlphaComponent(primaryColor, ICON_BADGE_ALPHA)))
             icon.toImageView(imageViewIconSettingsDialog)
             // Tint vector/resource icons; full-color drawables keep their own colors
             if (icon.drawable == null) {

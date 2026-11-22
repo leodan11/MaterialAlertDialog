@@ -1,8 +1,5 @@
 package com.github.leodan11.alertdialog.dist
 
-import com.github.leodan11.alertdialog.core.ComponentBase
-
-import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -26,11 +23,13 @@ import androidx.annotation.StringRes
 import androidx.core.view.isVisible
 import com.github.leodan11.alertdialog.ProgressAlertDialog
 import com.github.leodan11.alertdialog.R
+import com.github.leodan11.alertdialog.core.ComponentBase
+import com.github.leodan11.alertdialog.core.dialogPrimaryColor
 import com.github.leodan11.alertdialog.databinding.MDialogProgressBarBinding
 import com.github.leodan11.alertdialog.dist.base.DialogBuilder
 import com.github.leodan11.alertdialog.io.content.Alert
-import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
 import com.github.leodan11.alertdialog.io.content.Config.MATERIAL_ALERT_DIALOG_UI_NOT_ICON
+import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
 import com.github.leodan11.alertdialog.io.helpers.toButtonView
 import com.github.leodan11.alertdialog.io.helpers.toImageView
 import com.github.leodan11.alertdialog.io.helpers.toMessageView
@@ -41,7 +40,6 @@ import com.github.leodan11.alertdialog.io.models.IconAlert
 import com.github.leodan11.alertdialog.io.models.IconTintAlert
 import com.github.leodan11.alertdialog.io.models.MessageAlert
 import com.github.leodan11.alertdialog.io.models.TitleAlert
-import com.github.leodan11.alertdialog.core.dialogPrimaryColor
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -62,7 +60,7 @@ abstract class ProgressComponentBase(
     protected open var mNegativeButton: ButtonAlertDialog?,
 ) : ComponentBase<ProgressComponentBase>(), DialogAlertInterface {
 
-    override open val isShowing: Boolean get() = mDialog?.isShowing ?: false
+    override val isShowing: Boolean get() = mDialog?.isShowing ?: false
     private lateinit var binding: MDialogProgressBarBinding
     private val mProgressPercentFormat: NumberFormat by lazy {
         NumberFormat.getPercentInstance().apply {
@@ -208,7 +206,7 @@ abstract class ProgressComponentBase(
      * Note that you should not override this method to do initialization when the dialog is shown.
      *
      */
-    override open fun show() {
+    override fun show() {
         if (mDialog != null) mDialog?.show()
         else throwNullDialog()
     }

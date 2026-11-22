@@ -55,7 +55,7 @@ class MaterialAlertDialogVector private constructor(
     class Builder(context: Context) :
         VectorComponentBase.Builder<MaterialAlertDialogVector>(context = context) {
 
-        override fun create(): MaterialAlertDialogVector {
+        override fun createDialog(): MaterialAlertDialogVector {
             return MaterialAlertDialogVector(
                 mContext = context,
                 icon = icon,

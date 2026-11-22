@@ -64,7 +64,7 @@ class MaterialAlertDialogSignIn private constructor(
     class Builder(context: Context) :
         SignInComponentBase.Builder<MaterialAlertDialogSignIn>(context = context) {
 
-        override fun create(): MaterialAlertDialogSignIn {
+        override fun createDialog(): MaterialAlertDialogSignIn {
             return MaterialAlertDialogSignIn(
                 mContext = context,
                 icon = icon,

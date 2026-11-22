@@ -1,8 +1,5 @@
 package com.github.leodan11.alertdialog.dist
 
-import com.github.leodan11.alertdialog.core.ComponentBase
-
-import android.app.Dialog
 import android.content.Context
 import android.text.Spanned
 import android.view.LayoutInflater
@@ -12,6 +9,7 @@ import androidx.annotation.RestrictTo
 import androidx.annotation.StringRes
 import com.github.leodan11.alertdialog.IOSProgressDialog
 import com.github.leodan11.alertdialog.R
+import com.github.leodan11.alertdialog.core.ComponentBase
 import com.github.leodan11.alertdialog.databinding.IosProgressAlertDialogBinding
 import com.github.leodan11.alertdialog.dist.base.DialogBuilder
 import com.github.leodan11.alertdialog.io.content.Alert
@@ -28,7 +26,7 @@ abstract class ProgressIOSComponentBase(
     protected open var mCancelable: Boolean,
 ) : ComponentBase<ProgressIOSComponentBase>(), DialogAlertInterface {
 
-    override open val isShowing: Boolean get() = mDialog?.isShowing ?: false
+    override val isShowing: Boolean get() = mDialog?.isShowing ?: false
     protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null
     protected open var mOnCancelListener: DialogAlertInterface.OnCancelListener? = null
     protected open var mOnShowListener: DialogAlertInterface.OnShowListener? = null
@@ -89,7 +87,7 @@ abstract class ProgressIOSComponentBase(
      * Note that you should not override this method to do initialization when the dialog is shown.
      *
      */
-    override open fun show() {
+    override fun show() {
         if (mDialog != null) mDialog?.show()
         else throwNullDialog()
     }

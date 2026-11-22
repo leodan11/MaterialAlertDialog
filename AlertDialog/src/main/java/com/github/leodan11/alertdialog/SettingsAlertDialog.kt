@@ -84,7 +84,7 @@ class SettingsAlertDialog private constructor(
     class Builder(context: Context) :
         SettingsComponentBase.Builder<SettingsAlertDialog>(context = context) {
 
-        override fun create(): SettingsAlertDialog {
+        override fun createDialog(): SettingsAlertDialog {
             return SettingsAlertDialog(
                 mContext = context,
                 icon = icon,

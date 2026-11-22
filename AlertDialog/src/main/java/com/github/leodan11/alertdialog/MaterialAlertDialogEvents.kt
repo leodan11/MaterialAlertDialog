@@ -74,7 +74,7 @@ class MaterialAlertDialogEvents private constructor(
     class Builder(context: Context) :
         EventsComponentBase.Builder<MaterialAlertDialogEvents>(context = context) {
 
-        override fun create(): MaterialAlertDialogEvents {
+        override fun createDialog(): MaterialAlertDialogEvents {
             return MaterialAlertDialogEvents(
                 mContext = context,
                 icon = icon,

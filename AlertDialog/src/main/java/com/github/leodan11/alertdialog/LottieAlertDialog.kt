@@ -56,7 +56,7 @@ class LottieAlertDialog private constructor(
     class Builder(context: Context) :
         LottieComponentBase.Builder<LottieAlertDialog>(context = context) {
 
-        override fun create(): LottieAlertDialog {
+        override fun createDialog(): LottieAlertDialog {
             return LottieAlertDialog(
                 mContext = context,
                 mAnimationAsset = lottieAnimationAsset,

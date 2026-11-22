@@ -45,7 +45,7 @@ class IOSProgressDialog private constructor(
     class Builder(context: Context) :
         ProgressIOSComponentBase.Builder<IOSProgressDialog>(context = context) {
 
-        override fun create(): IOSProgressDialog {
+        override fun createDialog(): IOSProgressDialog {
             return IOSProgressDialog(
                 mContext = context,
                 message = message,

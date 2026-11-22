@@ -67,7 +67,7 @@ class ProgressAlertDialog private constructor(
     class Builder(context: Context) :
         ProgressComponentBase.Builder<ProgressAlertDialog>(context) {
 
-        override fun create(): ProgressAlertDialog {
+        override fun createDialog(): ProgressAlertDialog {
             return ProgressAlertDialog(
                 mContext = context,
                 icon = icon,

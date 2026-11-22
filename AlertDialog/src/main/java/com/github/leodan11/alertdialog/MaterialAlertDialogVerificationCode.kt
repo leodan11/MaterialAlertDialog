@@ -82,7 +82,7 @@ class MaterialAlertDialogVerificationCode private constructor(
     class Builder(context: Context) :
         VerificationCodeComponentBase.Builder<MaterialAlertDialogVerificationCode>(context = context) {
 
-        override fun create(): MaterialAlertDialogVerificationCode {
+        override fun createDialog(): MaterialAlertDialogVerificationCode {
             return MaterialAlertDialogVerificationCode(
                 mContext = context,
                 icon = icon,

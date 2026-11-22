@@ -1,8 +1,5 @@
 package com.github.leodan11.alertdialog.dist
 
-import com.github.leodan11.alertdialog.core.ComponentBase
-
-import android.app.Dialog
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.os.Handler
@@ -16,6 +13,7 @@ import androidx.annotation.RestrictTo
 import androidx.annotation.StringRes
 import com.github.leodan11.alertdialog.MaterialAlertDialogVector
 import com.github.leodan11.alertdialog.R
+import com.github.leodan11.alertdialog.core.ComponentBase
 import com.github.leodan11.alertdialog.databinding.MDialogProgressSmallBinding
 import com.github.leodan11.alertdialog.dist.base.DialogBuilder
 import com.github.leodan11.alertdialog.io.content.Alert
@@ -38,7 +36,7 @@ abstract class VectorComponentBase(
     protected open var mTimeout: Long?
 ) : ComponentBase<VectorComponentBase>(), DialogAlertInterface {
 
-    override open val isShowing: Boolean get() = mDialog?.isShowing ?: false
+    override val isShowing: Boolean get() = mDialog?.isShowing ?: false
     protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null
     protected open var mOnCancelListener: DialogAlertInterface.OnCancelListener? = null
     protected open var mOnShowListener: DialogAlertInterface.OnShowListener? = null
@@ -107,7 +105,7 @@ abstract class VectorComponentBase(
      * Note that you should not override this method to do initialization when the dialog is shown.
      *
      */
-    override open fun show() {
+    override fun show() {
         if (mDialog != null) mDialog?.show()
         else throwNullDialog()
     }

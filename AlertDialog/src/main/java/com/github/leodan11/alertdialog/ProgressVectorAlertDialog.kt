@@ -63,7 +63,7 @@ class ProgressVectorAlertDialog private constructor(
     class Builder(context: Context) :
         ProgressVectorComponentBase.Builder<ProgressVectorAlertDialog>(context = context) {
 
-        override fun create(): ProgressVectorAlertDialog {
+        override fun createDialog(): ProgressVectorAlertDialog {
             return ProgressVectorAlertDialog(
                 mContext = context,
                 icon = icon,
