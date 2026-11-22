@@ -64,8 +64,8 @@ class LottieAlertDialog private constructor(
                 mAnimationRepeatCount = lottieAnimationRepeatCount,
                 mAnimationSpeed = lottieAnimationSpeed,
                 mAnimationUrl = lottieAnimationUrl,
-                mCancelable = isCancelable,
-                mGravity = gravity,
+                mCancelable = configuration.cancelable,
+                mGravity = configuration.gravity,
                 mLayoutParams = lottieLayoutHeight,
                 mTimeout = onTimeout,
             )
