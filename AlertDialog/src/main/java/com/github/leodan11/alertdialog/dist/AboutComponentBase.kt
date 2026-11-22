@@ -265,22 +265,18 @@ abstract class AboutComponentBase protected constructor(
      */
     abstract class Builder<D : AboutComponentBase>(protected val context: Context) : DialogBuilder<Builder<D>>() {
 
-        protected open var icon: IconAlert = IconAlert(context.applicationInfo.icon)
         protected open var iconStore: IconAlert = IconAlert(R.drawable.ic_baseline_git_svg)
         protected open var backgroundIconTintColor: IconTintAlert? = null
         protected open var countDownTimer: ButtonCountDownTimer? = null
-        protected open var title: TitleAlert? = null
-        protected open var message: MessageAlert<*>? = null
         protected open var span: DetailsAlert<*>? = null
         protected open var details: DetailsAlert<*>? = null
         protected open var maxLength: Int = DEFAULT_CHART_SEQUENCE_LENGTH
         protected open var maxLengthDetails: Int = DEFAULT_CHART_SEQUENCE_LENGTH_DETAILS
-        protected open var isCancelable: Boolean = true
-        protected open var gravity: Int? = null
         protected open var isIconStore: Boolean = true
-        protected open var positiveButton: ButtonAlertDialog? = null
-        protected open var neutralButton: ButtonAlertDialog? = null
-        protected open var negativeButton: ButtonAlertDialog? = null
+
+        init {
+            configuration.icon = IconAlert(context.applicationInfo.icon)
+        }
 
         /**
          * Set the [DrawableRes] to be used in the title.
@@ -289,7 +285,7 @@ abstract class AboutComponentBase protected constructor(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setApplicationIcon(@DrawableRes icon: Int): Builder<D> {
-            this.icon = IconAlert(icon)
+            configuration.icon = IconAlert(icon)
             return this
         }
 
@@ -374,7 +370,7 @@ abstract class AboutComponentBase protected constructor(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setApplicationName(title: String, alignment: Alert.TextAlignment): Builder<D> {
-            this.title = TitleAlert(title, alignment)
+            configuration.title = TitleAlert(title, alignment)
             return this
         }
 
@@ -389,7 +385,7 @@ abstract class AboutComponentBase protected constructor(
             @StringRes title: Int,
             alignment: Alert.TextAlignment
         ): Builder<D> {
-            this.title = TitleAlert(context.getString(title), alignment)
+            configuration.title = TitleAlert(context.getString(title), alignment)
             return this
         }
 
@@ -424,7 +420,7 @@ abstract class AboutComponentBase protected constructor(
             message: String,
             alignment: Alert.TextAlignment
         ): Builder<D> {
-            this.message = MessageAlert.text(text = message, alignment = alignment)
+            configuration.message = MessageAlert.text(text = message, alignment = alignment)
             return this
         }
 
@@ -439,7 +435,7 @@ abstract class AboutComponentBase protected constructor(
             @StringRes message: Int,
             alignment: Alert.TextAlignment
         ): Builder<D> {
-            this.message =
+            configuration.message =
                 MessageAlert.text(text = context.getString(message), alignment = alignment)
             return this
         }
@@ -465,7 +461,7 @@ abstract class AboutComponentBase protected constructor(
             message: Spanned,
             alignment: Alert.TextAlignment,
         ): Builder<D> {
-            this.message = MessageAlert.spanned(text = message, alignment = alignment)
+            configuration.message = MessageAlert.spanned(text = message, alignment = alignment)
             return this
         }
 
@@ -609,7 +605,7 @@ abstract class AboutComponentBase protected constructor(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setCancelable(isCancelable: Boolean): Builder<D> {
-            this.isCancelable = isCancelable
+            configuration.cancelable = isCancelable
             return this
         }
 
@@ -621,7 +617,7 @@ abstract class AboutComponentBase protected constructor(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setGravity(gravity: Int): Builder<D> {
-            this.gravity = gravity
+            configuration.gravity = gravity
             return this
         }
 
@@ -718,7 +714,7 @@ abstract class AboutComponentBase protected constructor(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.negativeButton = initNegativeButton(text, icon, onClickListener)
+            configuration.negativeButton = initNegativeButton(text, icon, onClickListener)
             return this
         }
 
@@ -738,7 +734,7 @@ abstract class AboutComponentBase protected constructor(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.negativeButton = initNegativeButton(context.getString(text), icon, onClickListener)
+            configuration.negativeButton = initNegativeButton(context.getString(text), icon, onClickListener)
             return this
         }
 
@@ -815,7 +811,7 @@ abstract class AboutComponentBase protected constructor(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.neutralButton = initNeutralButton(text, icon, onClickListener)
+            configuration.neutralButton = initNeutralButton(text, icon, onClickListener)
             return this
         }
 
@@ -855,7 +851,7 @@ abstract class AboutComponentBase protected constructor(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.neutralButton = initNeutralButton(context.getString(text), icon, onClickListener)
+            configuration.neutralButton = initNeutralButton(context.getString(text), icon, onClickListener)
             return this
         }
 
@@ -934,7 +930,7 @@ abstract class AboutComponentBase protected constructor(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.positiveButton = initPositiveButton(text, icon, onClickListener)
+            configuration.positiveButton = initPositiveButton(text, icon, onClickListener)
             return this
         }
 
@@ -975,7 +971,7 @@ abstract class AboutComponentBase protected constructor(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.positiveButton = initPositiveButton(context.getString(text), icon, onClickListener)
+            configuration.positiveButton = initPositiveButton(context.getString(text), icon, onClickListener)
             return this
         }
 

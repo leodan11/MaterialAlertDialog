@@ -77,22 +77,22 @@ class AboutAlertDialog private constructor(
         override fun createDialog(): AboutAlertDialog {
             return AboutAlertDialog(
                 mContext = context,
-                icon = icon,
+                icon = requireNotNull(configuration.icon),
                 iconStore = iconStore,
                 backgroundIconTintColor = backgroundIconTintColor,
-                title = title,
-                message = message,
+                title = configuration.title,
+                message = configuration.message,
                 span = span,
                 details = details,
                 maxLength = maxLength,
                 maxLengthDetails = maxLengthDetails,
                 mCountDownTimer = countDownTimer,
-                mGravity = gravity,
-                mCancelable = isCancelable,
+                mGravity = configuration.gravity,
+                mCancelable = configuration.cancelable,
                 mIconStore = isIconStore,
-                mPositiveButton = positiveButton,
-                mNeutralButton = neutralButton,
-                mNegativeButton = negativeButton
+                mPositiveButton = configuration.positiveButton,
+                mNeutralButton = configuration.neutralButton,
+                mNegativeButton = configuration.negativeButton
             )
         }
     }
