@@ -3,6 +3,7 @@ package com.github.leodan11.alertdialog
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
+import com.github.leodan11.alertdialog.core.applyDialogResponsiveWidth
 import com.github.leodan11.alertdialog.dist.IOSComponentBase
 import com.github.leodan11.alertdialog.io.content.IOSDialog.Orientation
 import com.github.leodan11.alertdialog.io.models.ButtonAlertDialog
@@ -44,6 +45,7 @@ class IOSAlertDialog private constructor(
         builder.setCancelable(mCancelable)
         // Create and show dialog
         mDialog = builder.create()
+        mDialog?.applyDialogResponsiveWidth()
         mDialog?.window?.apply {
             mGravity?.let { setGravity(it) }
             setBackgroundDrawableResource(android.R.color.transparent)

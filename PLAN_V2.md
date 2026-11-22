@@ -133,8 +133,8 @@ com.github.leodan11.alertdialog
 | `ProgressAlertDialog` | `m_dialog_progress_bar.xml` | `ProgressComponentBase` | Progreso determinado | **Lote D:** M3 + responsive | Validar visualmente con mensajes extensos |
 | `ProgressVectorAlertDialog` | `m_dialog_progress.xml` | `ProgressVectorComponentBase` | Progreso con icono | **Lote D:** M3 + responsive | Validar visualmente con mensajes extensos |
 | `MaterialAlertDialogVector` | `m_dialog_progress_small.xml` | `VectorComponentBase` | Carga compacta | **Lote D:** M3 + responsive | Validar fuente ampliada |
-| `IOSAlertDialog` | `ios_alert_dialog.xml` | `IOSComponentBase` | Estilo iOS | Acento aplicado | Mantener Helvetica; revisar contraste |
-| `IOSProgressDialog` | `ios_progress_alert_dialog.xml` | `ProgressIOSComponentBase` | Progreso iOS | Acento aplicado | Mantener identidad iOS |
+| `IOSAlertDialog` | `ios_alert_dialog.xml` | `IOSComponentBase` | Estilo iOS | **Lote E:** responsive | Mantener Helvetica; validar visualmente mensajes largos |
+| `IOSProgressDialog` | `ios_progress_alert_dialog.xml` | `ProgressIOSComponentBase` | Progreso iOS | **Lote E:** responsive | Mantener identidad iOS |
 | `LottieAlertDialog` | `m_alert_dialog_lottie.xml` | `LottieComponentBase` | Animación Lottie | **Lote D:** límite responsive | Validar visualmente el fallback |
 | `MaterialChromaDialog` | `m_chroma_view.xml` | API propia | Selector de color | No migrado | Evaluar integración visual/tema |
 
@@ -391,7 +391,8 @@ Cada lote debe: editar → compilar → lint → commit. Los lotes visuales incl
   - Completado: ciclo de vida y tipografía centralizados, contrato público de fuentes dinámicas, pruebas instrumentadas compilables y documentación.
 - [x] **Lote D — Progreso y animación:** Progress, ProgressVector, Vector y Lottie con jerarquía y alturas adaptables.
   - Completado: ancho responsive, espaciados M3, objetivos táctiles, semántica TalkBack y altura Lottie adaptable.
-- [ ] **Lote E — iOS:** IOSAlertDialog e IOSProgressDialog con contraste, ancho máximo y botones apilables sin perder Helvetica.
+- [x] **Lote E — iOS:** IOSAlertDialog e IOSProgressDialog con contraste, ancho máximo y botones apilables sin perder Helvetica.
+  - Completado: ancho responsive, tarjetas con superficie coherente, mensajes centrados, acciones con objetivo táctil de 48 dp y animación decorativa fuera de TalkBack.
 - [ ] **Lote F — Chroma y tablet:** adaptar Chroma, extender `sw600dp`, límites de ancho y validación en landscape.
 - [ ] **Lote G — Documentación y pruebas:** README, migración, tests y matriz de smoke test visual/responsive.
 
@@ -456,3 +457,4 @@ Este archivo se elimina cuando se cumpla todo lo siguiente:
 | 2026-11-21 | — | Lote C.5 completado: ComponentBase unificado, fuentes dinámicas, pruebas y documentación |
 | 2026-11-21 | — | Lote D completado: progreso y Lottie con M3, ancho responsive y altura landscape |
 | 2026-11-21 | — | Corregidos About y Events: jerarquía responsive, acciones fijas y cierre compatible |
+| 2026-11-21 | — | Lote E completado: diálogos iOS responsive, contraste y objetivos táctiles |

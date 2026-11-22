@@ -6,23 +6,23 @@
     android:layout_height="wrap_content">
 
     <androidx.cardview.widget.CardView
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_margin="@dimen/radius_min"
-        app:cardCornerRadius="@dimen/margin_spacing"
-        app:contentPadding="@dimen/radiusTop">
+        android:layout_margin="@dimen/dialog_spacing_s"
+        app:cardCornerRadius="@dimen/dialog_field_corner_radius"
+        app:contentPadding="@dimen/dialog_padding_horizontal">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/layout_content_body_dialog_progress"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="wrap_content">
 
             <ImageView
                 android:id="@+id/imageViewIconLogoDialogProgress"
                 android:layout_width="@dimen/dialog_image_view_notification_icon_width_min"
                 android:layout_height="@dimen/dialog_image_view_notification_icon_height_min"
-                android:contentDescription="@string/label_text_charging"
+                android:importantForAccessibility="no"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
@@ -33,6 +33,10 @@
                 style="@style/Theme.MaterialDialog.Message.IOS"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dialog_spacing_m"
+                android:layout_marginBottom="@dimen/dialog_spacing_s"
+                android:gravity="center"
+                android:textAlignment="center"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/imageViewIconLogoDialogProgress" />
