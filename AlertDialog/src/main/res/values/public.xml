@@ -50,6 +50,7 @@
     <public name="label_text_code_error" type="string" />
     <public name="label_text_unknown_input_type" type="string" />
     <public name="label_text_title_settings_dialog" type="string" />
+    <public name="label_text_open_settings" type="string" />
     <public name="label_text_rationale_ask" type="string" />
     <public name="label_text_rationale_ask_again" type="string" />
     <public name="button_positive_speakable_text_value" type="string" />

@@ -34,7 +34,7 @@ import com.github.leodan11.alertdialog.io.models.IconAlert
 import com.github.leodan11.alertdialog.io.models.IconTintAlert
 import com.github.leodan11.alertdialog.io.models.MessageAlert
 import com.github.leodan11.alertdialog.io.models.TitleAlert
-import com.github.leodan11.k_extensions.color.colorPrimary
+import com.github.leodan11.alertdialog.core.dialogPrimaryColor
 import com.github.leodan11.k_extensions.view.startAnimatedVectorDrawable
 import com.github.leodan11.k_extensions.view.startAnimatedVectorDrawableLoop
 import com.google.android.material.button.MaterialButton
@@ -89,7 +89,7 @@ abstract class ProgressVectorComponentBase(
                 message.toMessageView(textViewMessagesDialogProgress)
                 // Set Background Tint
                 val mBackgroundTint: ColorStateList =
-                    ColorStateList.valueOf(mContext.colorPrimary())
+                    ColorStateList.valueOf(mContext.dialogPrimaryColor())
                 // Set Timeout
                 mTimeout?.let { setTimeout(it) }
                 // Set Negative Button

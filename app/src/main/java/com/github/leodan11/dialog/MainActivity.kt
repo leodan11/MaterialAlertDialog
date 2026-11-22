@@ -17,6 +17,7 @@ import com.github.leodan11.alertdialog.MaterialAlertDialogVector
 import com.github.leodan11.alertdialog.MaterialAlertDialogVerificationCode
 import com.github.leodan11.alertdialog.ProgressAlertDialog
 import com.github.leodan11.alertdialog.ProgressVectorAlertDialog
+import com.github.leodan11.alertdialog.R as AlertDialogR
 import com.github.leodan11.alertdialog.SettingsAlertDialog
 import com.github.leodan11.alertdialog.api.chroma.ColorMode
 import com.github.leodan11.alertdialog.api.chroma.ColorSelectListener
@@ -208,8 +209,8 @@ class MainActivity : AppCompatActivity() {
                 SettingsAlertDialog.Builder(this@MainActivity)
                     .setLaunch(launchSettings)
                     .setCancelable(false)
-                    .setPositiveButton { dialog, _ -> dialog.dismiss() }
-                    .setNegativeButton { dialog, _ -> dialog.dismiss() }
+                    .setPositiveButton(AlertDialogR.string.label_text_open_settings) { dialog, _ -> dialog.dismiss() }
+                    .setNegativeButton(AlertDialogR.string.label_text_cancel) { dialog, _ -> dialog.dismiss() }
                     .create()
                     .show()
             }

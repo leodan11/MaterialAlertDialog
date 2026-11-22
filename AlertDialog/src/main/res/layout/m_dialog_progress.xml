@@ -29,12 +29,11 @@
 
             <TextView
                 android:id="@+id/text_view_title_dialog_progress"
-                style="@style/Theme.MaterialDialog.Title"
+                style="@style/Theme.MaterialDialog.Title.Header"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_centerInParent="true"
+                android:layout_centerVertical="true"
                 android:layout_marginStart="@dimen/margin_spacing"
-                android:layout_marginTop="0dp"
                 android:layout_toEndOf="@id/image_view_icon_progress_indicator" />
 
         </RelativeLayout>
@@ -69,7 +68,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonActionNegativeCircularProgressIndicator"
-            style="?attr/buttonBarPositiveButtonStyle"
+            style="?attr/buttonBarNegativeButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="end"

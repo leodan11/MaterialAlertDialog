@@ -41,7 +41,7 @@ import com.github.leodan11.alertdialog.io.models.IconTintAlert
 import com.github.leodan11.alertdialog.io.models.InputCodeExtra
 import com.github.leodan11.alertdialog.io.models.MessageAlert
 import com.github.leodan11.alertdialog.io.models.TitleAlert
-import com.github.leodan11.k_extensions.color.colorPrimary
+import com.github.leodan11.alertdialog.core.dialogPrimaryColor
 import com.github.leodan11.k_extensions.context.validateTextField
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
@@ -107,11 +107,11 @@ abstract class VerificationCodeComponentBase(
                 }
                 // Set Background Tint
                 val mBackgroundTint: ColorStateList =
-                    ColorStateList.valueOf(mContext.colorPrimary())
+                    ColorStateList.valueOf(mContext.dialogPrimaryColor())
                 // Set Inputs Layout
                 containerInputs.isVisible = mNeedReason || mInputsContentValue.isNotEmpty()
                 textInputLayoutCodeReason.isVisible = mNeedReason
-                textInputLayoutCodeReason.setColorList(mContext.colorPrimary())
+                textInputLayoutCodeReason.setColorList(mContext.dialogPrimaryColor())
                 setInputsInContent(binding)
                 // Set InputsLayout Box Corner Radius
                 setBoxCustomCornerRadius(
@@ -312,7 +312,7 @@ abstract class VerificationCodeComponentBase(
                                 textInputLayoutCodeDecimalNumber,
                                 textInputEditTextCodeDecimalNumber
                             )
-                            textInputLayoutCodeDecimalNumber.setColorList(mContext.colorPrimary())
+                            textInputLayoutCodeDecimalNumber.setColorList(mContext.dialogPrimaryColor())
                         }
                     }
 
@@ -324,7 +324,7 @@ abstract class VerificationCodeComponentBase(
                                 textInputEditTextCodeDecimalNumber,
                                 false
                             )
-                            textInputLayoutCodeDecimalNumber.setColorList(mContext.colorPrimary())
+                            textInputLayoutCodeDecimalNumber.setColorList(mContext.dialogPrimaryColor())
                         }
 
                         mInputsContentValue.last().let {
@@ -334,7 +334,7 @@ abstract class VerificationCodeComponentBase(
                                 textInputEditTextCodePercentage,
                                 false
                             )
-                            textInputLayoutCodePercentage.setColorList(mContext.colorPrimary())
+                            textInputLayoutCodePercentage.setColorList(mContext.dialogPrimaryColor())
                         }
 
                     }

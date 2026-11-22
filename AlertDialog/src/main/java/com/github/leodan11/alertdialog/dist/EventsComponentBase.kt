@@ -34,6 +34,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.NestedScrollView
 import com.github.leodan11.alertdialog.MaterialAlertDialogEvents
 import com.github.leodan11.alertdialog.R
+import com.github.leodan11.alertdialog.core.dialogPrimaryColor
 import com.github.leodan11.alertdialog.databinding.MAlertDialogBinding
 import com.github.leodan11.alertdialog.dist.base.AlertBuilder
 import com.github.leodan11.alertdialog.io.content.Alert
@@ -64,7 +65,6 @@ import com.github.leodan11.alertdialog.io.models.SpanLength
 import com.github.leodan11.alertdialog.io.models.TitleAlert
 import com.github.leodan11.customview.core.ReadMoreOption
 import com.github.leodan11.k_extensions.color.colorError
-import com.github.leodan11.k_extensions.color.colorPrimary
 import com.github.leodan11.k_extensions.color.colorSecondary
 import com.github.leodan11.k_extensions.context.createBitmap
 import com.google.android.material.button.MaterialButton
@@ -325,7 +325,7 @@ abstract class EventsComponentBase(
             Alert.State.DELETE -> getColorCallback(R.color.delete)
             Alert.State.ERROR -> mContext.colorError()
             Alert.State.HELP -> mContext.colorSecondary()
-            Alert.State.INFORMATION -> mContext.colorPrimary()
+            Alert.State.INFORMATION -> mContext.dialogPrimaryColor()
             Alert.State.SUCCESS -> getColorCallback(R.color.success)
             Alert.State.WARNING -> getColorCallback(R.color.warning)
             Alert.State.WITHOUT_INTERNET, Alert.State.WITHOUT_INTERNET_MOBILE, Alert.State.WITHOUT_INTERNET_WIFI -> getColorCallback(

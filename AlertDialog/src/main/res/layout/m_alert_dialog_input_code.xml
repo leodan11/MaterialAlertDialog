@@ -23,12 +23,11 @@
 
         <TextView
             android:id="@+id/text_view_title_dialog_code_alert"
-            style="@style/Theme.MaterialDialog.Title"
+            style="@style/Theme.MaterialDialog.Title.Header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_centerInParent="true"
+            android:layout_centerVertical="true"
             android:layout_marginStart="@dimen/margin_spacing_min"
-            android:layout_marginTop="0dp"
             android:layout_toEndOf="@id/image_view_icon_code_alert_dialog" />
 
     </RelativeLayout>
@@ -44,8 +43,6 @@
         style="@style/Theme.MaterialDialog.Title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingLeft="0dp"
-        android:paddingEnd="0dp"
         android:textSize="@dimen/text_message_code_size"
         tools:text="@string/label_text_enter_the_code" />
 

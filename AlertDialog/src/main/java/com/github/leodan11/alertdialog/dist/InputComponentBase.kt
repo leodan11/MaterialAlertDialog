@@ -42,7 +42,7 @@ import com.github.leodan11.alertdialog.io.models.MessageAlert
 import com.github.leodan11.alertdialog.io.models.TitleAlert
 import com.github.leodan11.customview.textfield.content.MaskedWatcher
 import com.github.leodan11.customview.textfield.model.MaskedFormatter
-import com.github.leodan11.k_extensions.color.colorPrimary
+import com.github.leodan11.alertdialog.core.dialogPrimaryColor
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputLayout
 
@@ -114,7 +114,7 @@ abstract class InputComponentBase(
                 }
                 // Set Background Tint
                 val mBackgroundTint: ColorStateList =
-                    ColorStateList.valueOf(mContext.colorPrimary())
+                    ColorStateList.valueOf(mContext.dialogPrimaryColor())
                 // Set Positive Button
                 inputActions.buttonActionPositiveAlertDialog.apply {
                     positiveButton.toButtonView(mContext, this, mBackgroundTint)

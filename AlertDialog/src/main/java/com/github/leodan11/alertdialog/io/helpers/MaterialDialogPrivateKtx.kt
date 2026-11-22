@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.NestedScrollView
 import com.github.leodan11.alertdialog.R
+import com.github.leodan11.alertdialog.core.dialogPrimaryColor
 import com.github.leodan11.alertdialog.io.content.Alert
 import com.github.leodan11.alertdialog.io.content.Config.DEFAULT_LAYOUT_PARAMS_HEIGHT
 import com.github.leodan11.alertdialog.io.content.Config.DEFAULT_LAYOUT_PARAMS_HEIGHT_LANDSCAPE
@@ -39,7 +40,6 @@ import com.github.leodan11.alertdialog.io.models.TitleAlert
 import com.github.leodan11.customview.core.ReadMoreOption
 import com.github.leodan11.customview.widget.PinView
 import com.github.leodan11.k_extensions.color.colorOnSurface
-import com.github.leodan11.k_extensions.color.colorPrimary
 import com.github.leodan11.k_extensions.color.colorSurface
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputLayout
@@ -248,7 +248,7 @@ internal fun Context.toInputSampleView(
     endIcon: IconInputDialog?
 ) {
     layout.apply {
-        setColorList(this@toInputSampleView.colorPrimary())
+        setColorList(this@toInputSampleView.dialogPrimaryColor())
         hint = hintText
         helper?.let { helperText = it }
         isHelperTextEnabled = !helper.isNullOrEmpty()
@@ -293,8 +293,8 @@ internal fun DetailsAlert<*>?.toDetailsView(context: Context, view: TextView, ma
         val readMoreOption: ReadMoreOption = ReadMoreOption.Builder(context)
             .textLength(maxLength)
             .textLengthType(ReadMoreOption.TYPE_CHARACTER)
-            .moreLabelColor(context.colorPrimary())
-            .lessLabelColor(context.colorPrimary())
+            .moreLabelColor(context.dialogPrimaryColor())
+            .lessLabelColor(context.dialogPrimaryColor())
             .labelUnderLine(true)
             .expandAnimation(true)
             .build()
@@ -314,7 +314,7 @@ internal fun DetailsAlert<*>?.toDetailsView(
         val readMoreOption: ReadMoreOption = ReadMoreOption.Builder(context)
             .textLength(maxLength)
             .textLengthType(ReadMoreOption.TYPE_CHARACTER)
-            .moreLabelColor(context.colorPrimary())
+            .moreLabelColor(context.dialogPrimaryColor())
             .onClickMoreListener {
                 val isTablet = context.isTablet()
                 val maxCharacters =
@@ -329,7 +329,7 @@ internal fun DetailsAlert<*>?.toDetailsView(
                         }
                     } else ViewGroup.LayoutParams.WRAP_CONTENT
             }
-            .lessLabelColor(context.colorPrimary())
+            .lessLabelColor(context.dialogPrimaryColor())
             .onClickLessListener {
                 view.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
             }

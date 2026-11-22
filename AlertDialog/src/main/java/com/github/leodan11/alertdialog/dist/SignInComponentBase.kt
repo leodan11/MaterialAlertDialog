@@ -35,7 +35,7 @@ import com.github.leodan11.alertdialog.io.models.ButtonIconAlert
 import com.github.leodan11.alertdialog.io.models.IconAlert
 import com.github.leodan11.alertdialog.io.models.IconTintAlert
 import com.github.leodan11.alertdialog.io.models.TitleAlert
-import com.github.leodan11.k_extensions.color.colorPrimary
+import com.github.leodan11.alertdialog.core.dialogPrimaryColor
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -88,13 +88,13 @@ abstract class SignInComponentBase(
                 title.toTitleView(textViewTitleDialogLogin)
                 // Set Background Tint
                 val mBackgroundTint: ColorStateList =
-                    ColorStateList.valueOf(mContext.colorPrimary())
+                    ColorStateList.valueOf(mContext.dialogPrimaryColor())
                 // Set content
                 setBoxCustomCornerRadius()
                 // Set text input layout username
-                mTextInputLayoutUsername.setColorList(mContext.colorPrimary())
+                mTextInputLayoutUsername.setColorList(mContext.dialogPrimaryColor())
                 // Set text input layout password
-                mTextInputLayoutPassword.setColorList(mContext.colorPrimary())
+                mTextInputLayoutPassword.setColorList(mContext.dialogPrimaryColor())
                 // Set Positive Button
                 loginActions.buttonActionPositiveAlertDialog.apply {
                     mPositiveButton.toButtonView(mContext, this, mBackgroundTint)

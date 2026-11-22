@@ -40,7 +40,7 @@ import com.github.leodan11.alertdialog.io.models.IconTintAlert
 import com.github.leodan11.alertdialog.io.models.MessageAlert
 import com.github.leodan11.alertdialog.io.models.TitleAlert
 import com.github.leodan11.customview.core.ReadMoreOption
-import com.github.leodan11.k_extensions.color.colorPrimary
+import com.github.leodan11.alertdialog.core.dialogPrimaryColor
 import com.google.android.material.button.MaterialButton
 
 abstract class AboutComponentBase protected constructor(
@@ -86,7 +86,7 @@ abstract class AboutComponentBase protected constructor(
                 imageViewApplicationVersion.isVisible = mIconStore
                 // Set Background Tint
                 val mBackgroundTint: ColorStateList =
-                    ColorStateList.valueOf(mContext.colorPrimary())
+                    ColorStateList.valueOf(mContext.dialogPrimaryColor())
                 // Set Title
                 title.toTitleView(textViewApplicationName)
                 // Set Message
@@ -119,7 +119,7 @@ abstract class AboutComponentBase protected constructor(
                     setOnClickListener {
                         mNeutralButton?.onClickListener?.onClick(
                             this@AboutComponentBase,
-                            DialogAlertInterface.UI.BUTTON_POSITIVE
+                            DialogAlertInterface.UI.BUTTON_NEUTRAL
                         )
                     }
                 }
@@ -129,7 +129,7 @@ abstract class AboutComponentBase protected constructor(
                     setOnClickListener {
                         mNegativeButton?.onClickListener?.onClick(
                             this@AboutComponentBase,
-                            DialogAlertInterface.UI.BUTTON_POSITIVE
+                            DialogAlertInterface.UI.BUTTON_NEGATIVE
                         )
                     }
                 }

@@ -5,6 +5,8 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import android.view.LayoutInflater
+import android.view.View
 import androidx.activity.result.ActivityResultLauncher
 import com.github.leodan11.alertdialog.dist.SettingsComponentBase
 import com.github.leodan11.alertdialog.io.models.ButtonAlertDialog
@@ -26,7 +28,7 @@ class SettingsAlertDialog private constructor(
     mNeutralButton: ButtonAlertDialog?,
     mNegativeButton: ButtonAlertDialog?,
 ) : SettingsComponentBase(
-    mContext = mContext,
+    context = mContext,
     icon = icon,
     title = title,
     message = message,
@@ -41,7 +43,9 @@ class SettingsAlertDialog private constructor(
     // Init Dialog
     init {
         val builder = MaterialAlertDialogBuilder(mContext)
-        setBuilderView(builder)
+        val inflater: LayoutInflater = LayoutInflater.from(mContext)
+        val dialogView: View = onCreateViewDialogContent(inflater)
+        builder.setView(dialogView)
         // Set Cancelable property
         builder.setCancelable(mCancelable)
         // Create and show dialog
@@ -49,14 +53,15 @@ class SettingsAlertDialog private constructor(
         mDialog?.window?.apply {
             mGravity?.let { setGravity(it) }
         }
+        mDialog?.setOnShowListener { playShowAnimation() }
     }
-
 
     override fun onClick(dialog: DialogInterface?, which: Int) {
         when (which) {
             DialogInterface.BUTTON_POSITIVE -> {
+                val context = getSafeContext() ?: return
                 val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                    data = Uri.fromParts("package", mContext.packageName, null)
+                    data = Uri.fromParts("package", context.packageName, null)
                     flags = if (openOnNewTask) Intent.FLAG_ACTIVITY_NEW_TASK else 0
                 }
                 launch.launch(intent)

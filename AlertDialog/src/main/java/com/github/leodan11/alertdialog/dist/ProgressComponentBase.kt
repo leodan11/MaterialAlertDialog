@@ -39,7 +39,7 @@ import com.github.leodan11.alertdialog.io.models.IconAlert
 import com.github.leodan11.alertdialog.io.models.IconTintAlert
 import com.github.leodan11.alertdialog.io.models.MessageAlert
 import com.github.leodan11.alertdialog.io.models.TitleAlert
-import com.github.leodan11.k_extensions.color.colorPrimary
+import com.github.leodan11.alertdialog.core.dialogPrimaryColor
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -106,7 +106,7 @@ abstract class ProgressComponentBase(
                     progressType == Alert.Progress.LINEAR
                 // Set Background Tint
                 val mBackgroundTint: ColorStateList =
-                    ColorStateList.valueOf(mContext.colorPrimary())
+                    ColorStateList.valueOf(mContext.dialogPrimaryColor())
                 // Set type
                 when (progressType) {
                     Alert.Progress.CIRCULAR -> {
@@ -114,7 +114,7 @@ abstract class ProgressComponentBase(
                         message.toMessageView(textViewMessagesDialogCircularProgressIndicator)
                         // Set Progress
                         mProgressCircular.apply {
-                            setIndicatorColor(mContext.colorPrimary())
+                            setIndicatorColor(mContext.dialogPrimaryColor())
                             isIndeterminate = mIndeterminate
                         }
                     }
@@ -127,7 +127,7 @@ abstract class ProgressComponentBase(
                             if (mMax != 0) {
                                 this@ProgressComponentBase.setMax(mMax)
                             }
-                            setIndicatorColor(mContext.colorPrimary())
+                            setIndicatorColor(mContext.dialogPrimaryColor())
                             isIndeterminate = mIndeterminate
                             textViewProgressDialogLinearIndicator.isVisible = !mIndeterminate
                             textViewNumberDialogLinearIndicator.isVisible =

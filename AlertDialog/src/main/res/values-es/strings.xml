@@ -57,4 +57,5 @@
     <string name="label_text_rationale_ask">❖ La aplicación puede no funcionar correctamente sin los permisos solicitados.</string>
     <string name="label_text_rationale_ask_again">❖ La aplicación puede no funcionar correctamente sin los permisos solicitados.\n❖ Abre la configuración de la aplicación para modificar los permisos.</string>
     <string name="label_text_title_settings_dialog">Permisos necesarios</string>
+    <string name="label_text_open_settings">Abrir configuración</string>
 </resources>

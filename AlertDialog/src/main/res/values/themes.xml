@@ -37,6 +37,12 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <!-- Theme for Dialog Title inside a header row (icon + title) -->
+    <style name="Theme.MaterialDialog.Title.Header" parent="Theme.MaterialDialog.Title">
+        <item name="android:gravity">start</item>
+        <item name="android:layout_marginTop">@dimen/dimen_0</item>
+    </style>
+
     <!-- Theme for Dialog Title IOS -->
     <style name="Theme.MaterialDialog.Title.IOS" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:gravity">center</item>

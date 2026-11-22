@@ -58,9 +58,34 @@ New style attributes are available:
 | `materialDialogBackgroundColor` | Background color used by `BaseDialog`/`ComponentBase` helpers |
 | `materialDialogFontStyle` | Default font style (`SYSTEM`, `MONTSERRATT`, `HELVETICA`, `ROBOTO`, `SECULAR_ONE`, `CUSTOM_RESOURCE`) |
 
-The existing v1.x.x components keep their current resource-based styling. These
-attributes are consumed by the optional `BaseDialog`/`ComponentBase` helpers, so
-new dialogs can share the same theme configuration.
+The existing v1.x.x components keep their current resource-based typography and
+layouts. The accent attribute is honored by all built-in dialogs for buttons,
+input outlines and progress indicators, while background and font attributes
+are consumed by the optional `BaseDialog`/`ComponentBase` helpers. New dialogs
+can share the same theme configuration.
+
+### 3.1 SettingsAlertDialog refresh
+
+`SettingsAlertDialog` now uses its own library-native layout
+(`m_settings_dialog.xml`) and adopts the v2.0.0 core helpers:
+
+- Circular icon badge tinted from `materialDialogPrimaryColor`.
+- Title and message use the official `materialDialogFontStyle`.
+- The Material dialog surface keeps its native rounded corners and shadows.
+- Entrance animation provided by `AnimatorUtils`.
+- Default icon changed to the settings shield and the default title is centered.
+- The positive button keeps opening the app settings screen; custom button
+  listeners are invoked as well.
+- New public string `label_text_open_settings` for the positive action.
+
+```kotlin
+SettingsAlertDialog.Builder(context)
+    .setLaunch(launchSettings)
+    .setPositiveButton(R.string.label_text_open_settings) { dialog, _ -> dialog.dismiss() }
+    .setNegativeButton(R.string.label_text_cancel) { dialog, _ -> dialog.dismiss() }
+    .create()
+    .show()
+```
 
 Apply the recommended DayNight theme in your app:
 

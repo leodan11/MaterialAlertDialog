@@ -1,31 +1,40 @@
 package com.github.leodan11.alertdialog.dist
 
-import android.app.Dialog
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.text.Spanned
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import androidx.activity.result.ActivityResultLauncher
 import androidx.annotation.DrawableRes
 import androidx.annotation.RestrictTo
 import androidx.annotation.StringRes
-import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import com.github.leodan11.alertdialog.R
 import com.github.leodan11.alertdialog.SettingsAlertDialog
+import com.github.leodan11.alertdialog.core.ComponentBase
+import com.github.leodan11.alertdialog.databinding.MSettingsDialogBinding
 import com.github.leodan11.alertdialog.dist.base.AlertBuilder
 import com.github.leodan11.alertdialog.io.content.Alert
 import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
 import com.github.leodan11.alertdialog.io.content.Config.MATERIAL_ALERT_DIALOG_UI_NOT_ICON
+import com.github.leodan11.alertdialog.io.helpers.toButtonView
+import com.github.leodan11.alertdialog.io.helpers.toImageView
+import com.github.leodan11.alertdialog.io.helpers.toMessageView
+import com.github.leodan11.alertdialog.io.helpers.toTitleView
 import com.github.leodan11.alertdialog.io.models.ButtonAlertDialog
 import com.github.leodan11.alertdialog.io.models.ButtonIconAlert
 import com.github.leodan11.alertdialog.io.models.IconAlert
 import com.github.leodan11.alertdialog.io.models.MessageAlert
 import com.github.leodan11.alertdialog.io.models.TitleAlert
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 abstract class SettingsComponentBase(
-    protected open var mContext: Context,
+    context: Context,
     protected open var icon: IconAlert,
     protected open var title: TitleAlert,
     protected open var message: MessageAlert<*>,
@@ -35,52 +44,109 @@ abstract class SettingsComponentBase(
     protected open var mPositiveButton: ButtonAlertDialog?,
     protected open var mNeutralButton: ButtonAlertDialog?,
     protected open var mNegativeButton: ButtonAlertDialog?,
-) : DialogInterface.OnClickListener {
+) : ComponentBase<SettingsComponentBase>(), DialogAlertInterface, DialogInterface.OnClickListener {
 
-    protected open var mDialog: Dialog? = null
+    private lateinit var binding: MSettingsDialogBinding
+
+    init {
+        mContext = context
+    }
 
     /**
-     * Start the dialog and display it on screen.
-     * The window is placed in the application layer and opaque.
-     * Note that you should not override this method to do initialization when the dialog is shown.
-     *
+     * Inflates the custom settings layout and applies the library theme
+     * colors, fonts and button configuration.
      */
-    fun show() {
-        if (mDialog != null) mDialog?.show()
-        else throwNullDialog()
-    }
-
     @RestrictTo(RestrictTo.Scope.LIBRARY)
-    protected open fun setBuilderView(builder: MaterialAlertDialogBuilder) {
-        icon.drawable?.let { builder.setIcon(it) }
-        icon.drawableResId?.let { builder.setIcon(it) }
-        title.let { builder.setTitle(it.title) }
-        message.let { builder.setMessage(it.getText()) }
-        mPositiveButton?.let {
-            builder.setPositiveButton(it.title, this)
-            if (it.iconAlert.icon != MATERIAL_ALERT_DIALOG_UI_NOT_ICON) {
-                val drawable = ContextCompat.getDrawable(mContext, it.iconAlert.icon)
-                builder.setPositiveButtonIcon(drawable)
+    protected open fun onCreateViewDialogContent(
+        layoutInflater: LayoutInflater,
+        container: ViewGroup? = null
+    ): View {
+        binding = MSettingsDialogBinding.inflate(layoutInflater, container, false)
+        val context = requireNotNull(mContext) { "Context is not available" }
+        val primaryColor = getColorPrimary()
+        val primaryTint = ColorStateList.valueOf(primaryColor)
+
+        with(binding) {
+            // Icon badge
+            cardIconSettingsDialog.setCardBackgroundColor(
+                ColorStateList.valueOf(
+                    ColorUtils.setAlphaComponent(primaryColor, ICON_BADGE_ALPHA)
+                )
+            )
+            icon.toImageView(imageViewIconSettingsDialog)
+            // Tint vector/resource icons; full-color drawables keep their own colors
+            if (icon.drawable == null) {
+                imageViewIconSettingsDialog.imageTintList = primaryTint
+            }
+
+            // Title and message
+            title.toTitleView(textViewTitleSettingsDialog)
+            message.toMessageView(textViewMessageSettingsDialog)
+
+            // Triple font system
+            applyFontTo(textViewTitleSettingsDialog)
+            textViewTitleSettingsDialog.setTypeface(
+                textViewTitleSettingsDialog.typeface,
+                Typeface.BOLD
+            )
+            applyFontTo(textViewMessageSettingsDialog)
+
+            // Actions
+            settingsActions.buttonActionPositiveAlertDialog.apply {
+                mPositiveButton.toButtonView(context, this, primaryTint)
+                applyFontTo(this)
+                setOnClickListener {
+                    mPositiveButton?.onClickListener?.onClick(
+                        this@SettingsComponentBase,
+                        DialogAlertInterface.UI.BUTTON_POSITIVE
+                    )
+                    // Keep the original settings-intent behavior
+                    onClick(null, DialogInterface.BUTTON_POSITIVE)
+                }
+            }
+            settingsActions.buttonActionNegativeAlertDialog.apply {
+                mNegativeButton.toButtonView(context, this, primaryTint)
+                applyFontTo(this)
+                setOnClickListener {
+                    val listener = mNegativeButton?.onClickListener
+                    if (listener != null) {
+                        listener.onClick(
+                            this@SettingsComponentBase,
+                            DialogAlertInterface.UI.BUTTON_NEGATIVE
+                        )
+                    } else {
+                        onClick(null, DialogInterface.BUTTON_NEGATIVE)
+                    }
+                }
+            }
+            settingsActions.buttonActionNeutralAlertDialog.apply {
+                mNeutralButton.toButtonView(context, this, primaryTint)
+                applyFontTo(this)
+                setOnClickListener {
+                    val listener = mNeutralButton?.onClickListener
+                    if (listener != null) {
+                        listener.onClick(
+                            this@SettingsComponentBase,
+                            DialogAlertInterface.UI.BUTTON_NEUTRAL
+                        )
+                    } else {
+                        onClick(null, DialogInterface.BUTTON_NEUTRAL)
+                    }
+                }
             }
         }
-        mNegativeButton?.let {
-            builder.setNegativeButton(it.title, this)
-            if (it.iconAlert.icon != MATERIAL_ALERT_DIALOG_UI_NOT_ICON) {
-                val drawable = ContextCompat.getDrawable(mContext, it.iconAlert.icon)
-                builder.setNegativeButtonIcon(drawable)
-            }
-        }
-        mNeutralButton?.let {
-            builder.setNeutralButton(it.title, this)
-            if (it.iconAlert.icon != MATERIAL_ALERT_DIALOG_UI_NOT_ICON) {
-                val drawable = ContextCompat.getDrawable(mContext, it.iconAlert.icon)
-                builder.setNeutralButtonIcon(drawable)
-            }
-        }
+
+        return binding.root
     }
 
-    private fun throwNullDialog() {
-        throw NullPointerException("Called method on null Dialog. Create dialog using `Builder` before calling on Dialog")
+    /**
+     * Plays the entrance animation once the dialog is visible.
+     */
+    @RestrictTo(RestrictTo.Scope.LIBRARY)
+    protected open fun playShowAnimation() {
+        if (!::binding.isInitialized) return
+        fadeIn(binding.root)
+        slideInFromBottom(binding.settingsActions.root)
     }
 
     /**
@@ -95,10 +161,10 @@ abstract class SettingsComponentBase(
     abstract class Builder<D : SettingsComponentBase>(protected val context: Context) :
         AlertBuilder() {
 
-        protected open var icon: IconAlert = IconAlert(context.applicationInfo.icon)
+        protected open var icon: IconAlert = IconAlert(R.drawable.ic_baseline_shield_key)
         protected open var title: TitleAlert = TitleAlert(
             context.getString(R.string.label_text_title_settings_dialog),
-            Alert.TextAlignment.START
+            Alert.TextAlignment.CENTER
         )
         protected open var message: MessageAlert<*> = MessageAlert.text(
             text = context.getString(R.string.label_text_rationale_ask_again),
@@ -708,6 +774,13 @@ abstract class SettingsComponentBase(
          */
         abstract fun create(): D
 
+    }
+
+    companion object {
+        /**
+         * Alpha applied to the primary color used as the icon badge background.
+         */
+        private const val ICON_BADGE_ALPHA = 0x1F
     }
 
 }
