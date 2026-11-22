@@ -67,16 +67,16 @@ class MaterialAlertDialogSignIn private constructor(
         override fun createDialog(): MaterialAlertDialogSignIn {
             return MaterialAlertDialogSignIn(
                 mContext = context,
-                icon = icon,
+                icon = requireNotNull(configuration.icon),
                 tintColor = tintColor,
-                title = title,
+                title = configuration.title,
                 mBoxCornerRadius = boxCornerRadius,
                 mCountDownTimer = countDownTimer,
-                mCancelable = isCancelable,
+                mCancelable = configuration.cancelable,
                 mShowIcon = isShowIcon,
-                mGravity = gravity,
-                mPositiveButton = positiveButton,
-                mNegativeButton = negativeButton
+                mGravity = configuration.gravity,
+                mPositiveButton = configuration.positiveButton,
+                mNegativeButton = configuration.negativeButton
             )
         }
 

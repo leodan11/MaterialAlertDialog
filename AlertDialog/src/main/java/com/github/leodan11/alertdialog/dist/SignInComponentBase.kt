@@ -280,16 +280,15 @@ abstract class SignInComponentBase(
     abstract class Builder<D : SignInComponentBase>(protected open val context: Context) :
         DialogBuilder<Builder<D>>() {
 
-        protected open var icon: IconAlert = IconAlert(context.applicationInfo.icon)
         protected open var tintColor: IconTintAlert? = null
-        protected open var title: TitleAlert? = null
         protected open var boxCornerRadius: BoxCornerRadiusTextField? = null
         protected open var countDownTimer: ButtonCountDownTimer? = null
-        protected open var isCancelable: Boolean = false
         protected open var isShowIcon: Boolean = true
-        protected open var gravity: Int? = null
-        protected open var positiveButton: ButtonAlertDialog? = null
-        protected open var negativeButton: ButtonAlertDialog? = null
+
+        init {
+            configuration.icon = IconAlert(context.applicationInfo.icon)
+            configuration.cancelable = false
+        }
 
         /**
          * Set the [Drawable] to be used in the title.
@@ -300,7 +299,7 @@ abstract class SignInComponentBase(
          *
          */
         fun setIcon(icon: Drawable): Builder<D> {
-            this.icon = IconAlert(icon)
+            configuration.icon = IconAlert(icon)
             return this
         }
 
@@ -314,7 +313,7 @@ abstract class SignInComponentBase(
          *
          */
         fun setIcon(@DrawableRes icon: Int): Builder<D> {
-            this.icon = IconAlert(icon)
+            configuration.icon = IconAlert(icon)
             return this
         }
 
@@ -500,7 +499,7 @@ abstract class SignInComponentBase(
          *
          */
         fun setTitle(title: String, alignment: Alert.TextAlignment): Builder<D> {
-            this.title = TitleAlert(title, alignment)
+            configuration.title = TitleAlert(title, alignment)
             return this
         }
 
@@ -517,7 +516,7 @@ abstract class SignInComponentBase(
          *
          */
         fun setTitle(@StringRes title: Int, alignment: Alert.TextAlignment): Builder<D> {
-            this.title = TitleAlert(context.getString(title), alignment)
+            configuration.title = TitleAlert(context.getString(title), alignment)
             return this
         }
 
@@ -559,7 +558,7 @@ abstract class SignInComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setCancelable(isCancelable: Boolean): Builder<D> {
-            this.isCancelable = isCancelable
+            configuration.cancelable = isCancelable
             return this
         }
 
@@ -571,7 +570,7 @@ abstract class SignInComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setGravity(gravity: Int): Builder<D> {
-            this.gravity = gravity
+            configuration.gravity = gravity
             return this
         }
 
@@ -679,7 +678,7 @@ abstract class SignInComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.negativeButton = initNegativeButton(text, icon, onClickListener)
+            configuration.negativeButton = initNegativeButton(text, icon, onClickListener)
             return this
         }
 
@@ -699,7 +698,7 @@ abstract class SignInComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.negativeButton = initNegativeButton(context.getString(text), icon, onClickListener)
+            configuration.negativeButton = initNegativeButton(context.getString(text), icon, onClickListener)
             return this
         }
 
@@ -775,7 +774,7 @@ abstract class SignInComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickSignInListener
         ): Builder<D> {
-            this.positiveButton = initPositiveButton(text, icon, signInListener = onClickListener)
+            configuration.positiveButton = initPositiveButton(text, icon, signInListener = onClickListener)
             return this
         }
 
@@ -816,7 +815,7 @@ abstract class SignInComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickSignInListener
         ): Builder<D> {
-            this.positiveButton =
+            configuration.positiveButton =
                 initPositiveButton(context.getString(text), icon, signInListener = onClickListener)
             return this
         }
