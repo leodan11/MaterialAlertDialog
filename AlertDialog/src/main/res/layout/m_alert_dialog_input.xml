@@ -1,86 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
 
-    <RelativeLayout
-        android:id="@+id/layout_content_header_input_alert_dialog"
-        android:layout_width="@dimen/dimen_0"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/dimen_24"
-        android:layout_marginTop="@dimen/dimen_24"
-        android:layout_marginEnd="@dimen/dimen_24"
-        android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:visibility="visible">
+    <androidx.core.widget.NestedScrollView
+        style="@style/Widget.MaterialDialog.ScrollContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
 
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/image_view_icon_input_alert_dialog"
-            android:layout_width="@dimen/app_icon_size_medium"
-            android:layout_height="@dimen/app_icon_size_medium"
-            android:layout_alignParentStart="true"
-            android:layout_centerInParent="true"
-            app:srcCompat="@drawable/ic_baseline_shield_key"
-            tools:ignore="ImageContrastCheck" />
-
-        <TextView
-            android:id="@+id/text_view_title_dialog_input_alert"
-            style="@style/Theme.MaterialDialog.Title.Header"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
-            android:layout_marginStart="@dimen/margin_spacing_min"
-            android:layout_toEndOf="@id/image_view_icon_input_alert_dialog" />
+            android:orientation="vertical">
 
-    </RelativeLayout>
+            <RelativeLayout
+                android:id="@+id/layout_content_header_input_alert_dialog"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/dialog_padding_horizontal"
+                android:layout_marginTop="@dimen/dialog_padding_top"
+                android:layout_marginEnd="@dimen/dialog_padding_horizontal"
+                android:visibility="gone"
+                tools:visibility="visible">
 
-    <TextView
-        android:id="@+id/text_view_message_dialog_input_alert"
-        style="@style/Theme.MaterialDialog.Message"
-        android:layout_width="@dimen/dimen_0"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/dimen_24"
-        android:layout_marginTop="@dimen/dimen_24"
-        android:layout_marginEnd="@dimen/dimen_24"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/layout_content_header_input_alert_dialog" />
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/image_view_icon_input_alert_dialog"
+                    android:layout_width="@dimen/app_icon_size_medium"
+                    android:layout_height="@dimen/app_icon_size_medium"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerInParent="true"
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ic_baseline_shield_key"
+                    tools:ignore="ImageContrastCheck" />
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/text_input_layout_alert"
-        android:layout_width="@dimen/dimen_0"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/dimen_24"
-        android:layout_marginTop="@dimen/dimen_18"
-        android:layout_marginEnd="@dimen/dimen_24"
-        app:boxCornerRadiusBottomEnd="@dimen/dimen_10"
-        app:boxCornerRadiusBottomStart="@dimen/dimen_10"
-        app:boxCornerRadiusTopEnd="@dimen/dimen_10"
-        app:boxCornerRadiusTopStart="@dimen/dimen_10"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/text_view_message_dialog_input_alert">
+                <TextView
+                    android:id="@+id/text_view_title_dialog_input_alert"
+                    style="@style/Theme.MaterialDialog.Title.Header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="@dimen/dialog_spacing_s"
+                    android:layout_toEndOf="@id/image_view_icon_input_alert_dialog" />
 
-        <com.github.leodan11.customview.textfield.InputMaskedEditText
-            android:id="@+id/text_input_edit_text_alert"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:imeOptions="actionDone" />
+            </RelativeLayout>
 
-    </com.google.android.material.textfield.TextInputLayout>
+            <TextView
+                android:id="@+id/text_view_message_dialog_input_alert"
+                style="@style/Theme.MaterialDialog.Message"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/dialog_padding_horizontal"
+                android:layout_marginTop="@dimen/dialog_padding_top"
+                android:layout_marginEnd="@dimen/dialog_padding_horizontal" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/text_input_layout_alert"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/dialog_padding_horizontal"
+                android:layout_marginTop="@dimen/dialog_spacing_l"
+                android:layout_marginEnd="@dimen/dialog_padding_horizontal"
+                android:layout_marginBottom="@dimen/dialog_spacing_s"
+                app:boxCornerRadiusBottomEnd="@dimen/dialog_field_corner_radius"
+                app:boxCornerRadiusBottomStart="@dimen/dialog_field_corner_radius"
+                app:boxCornerRadiusTopEnd="@dimen/dialog_field_corner_radius"
+                app:boxCornerRadiusTopStart="@dimen/dialog_field_corner_radius">
+
+                <com.github.leodan11.customview.textfield.InputMaskedEditText
+                    android:id="@+id/text_input_edit_text_alert"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionDone" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+        </LinearLayout>
+
+    </androidx.core.widget.NestedScrollView>
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
-        android:layout_width="@dimen/dimen_0"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/dimen_8"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/text_input_layout_alert">
+        android:layout_marginTop="@dimen/dialog_spacing_s">
 
         <include
             android:id="@+id/input_actions"
@@ -90,4 +94,4 @@
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

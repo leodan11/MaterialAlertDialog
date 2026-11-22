@@ -3,6 +3,8 @@ package com.github.leodan11.alertdialog
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
+import com.github.leodan11.alertdialog.core.applyDialogResponsiveWidth
+import com.github.leodan11.alertdialog.core.applyKeyboardResize
 import com.github.leodan11.alertdialog.dist.SignInComponentBase
 import com.github.leodan11.alertdialog.io.models.BoxCornerRadiusTextField
 import com.github.leodan11.alertdialog.io.models.ButtonAlertDialog
@@ -47,6 +49,8 @@ class MaterialAlertDialogSignIn private constructor(
         builder.setCancelable(mCancelable)
         // Create and show dialog
         mDialog = builder.create()
+        mDialog?.applyDialogResponsiveWidth()
+        mDialog?.applyKeyboardResize()
         mDialog?.window?.apply {
             mGravity?.let { setGravity(it) }
         }

@@ -30,3 +30,13 @@ internal fun Dialog.applyDialogResponsiveWidth(
         WindowManager.LayoutParams.WRAP_CONTENT
     )
 }
+
+/**
+ * Keeps text fields visible while the software keyboard is open by letting
+ * the dialog window shrink and its scrollable content move the focus into view.
+ */
+@Suppress("DEPRECATION")
+@RestrictTo(RestrictTo.Scope.LIBRARY)
+internal fun Dialog.applyKeyboardResize() {
+    window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+}

@@ -127,9 +127,9 @@ com.github.leodan11.alertdialog
 | `AboutAlertDialog` | `m_about_dialog.xml` | `AboutComponentBase` | Información de app | **Lote B:** M3 + responsive | Revisar acción neutral y contraste final |
 | `MaterialAlertDialogCentered` | `m_alert_dialog_centered.xml` | `CenteredComponentBase` | Alerta centrada | **Lote B:** M3 + responsive | Validar imagen en landscape |
 | `MaterialAlertDialogEvents` | `m_alert_dialog.xml` | `EventsComponentBase` | Alertas con eventos | **Lote B:** M3 + responsive | Revisar estados y contraste final |
-| `MaterialAlertDialogInput` | `m_alert_dialog_input.xml` | `InputComponentBase` | Entrada de texto | Acento + botones v2 | Revisar campos, errores y accesibilidad |
-| `MaterialAlertDialogSignIn` | `m_alert_dialog_login.xml` | `SignInComponentBase` | Login | Acento + botones v2 | Revisar formulario y estados |
-| `MaterialAlertDialogVerificationCode` | `m_alert_dialog_input_code.xml` (+ `sw600dp`) | `VerificationCodeComponentBase` | Código OTP | Acento aplicado | Revisar OTP, foco y tablets |
+| `MaterialAlertDialogInput` | `m_alert_dialog_input.xml` | `InputComponentBase` | Entrada de texto | **Lote C:** M3 + teclado | Validar visualmente con fuente ampliada |
+| `MaterialAlertDialogSignIn` | `m_alert_dialog_login.xml` | `SignInComponentBase` | Login | **Lote C:** M3 + teclado | Validar visualmente con fuente ampliada |
+| `MaterialAlertDialogVerificationCode` | `m_alert_dialog_input_code.xml` (+ `sw600dp`) | `VerificationCodeComponentBase` | Código OTP | **Lote C:** OTP adaptable | Validar OTP y rotación en dispositivo |
 | `ProgressAlertDialog` | `m_dialog_progress_bar.xml` | `ProgressComponentBase` | Progreso determinado | Acento + estilo corregido | Revisar botones y contraste |
 | `ProgressVectorAlertDialog` | `m_dialog_progress.xml` | `ProgressVectorComponentBase` | Progreso con icono | Acento aplicado | Revisar icono y jerarquía |
 | `MaterialAlertDialogVector` | `m_dialog_progress_small.xml` | `VectorComponentBase` | Carga compacta | Acento aplicado | Revisar tamaño y mensaje |
@@ -191,6 +191,16 @@ com.github.leodan11.alertdialog
 - [x] Events: espaciados tokenizados y scroll de detalles con el estilo compartido.
 - [x] Altura de imagen grande reducida a 100 dp en landscape mediante `values-land/dimens.xml`.
 - [x] `:AlertDialog:compileDebugKotlin` y `:AlertDialog:lintDebug` correctos (0 errores).
+
+### 4.5 Lote C — Formularios (completado)
+
+- [x] Input, SignIn y VerificationCode usan ancho máximo responsive y `SOFT_INPUT_ADJUST_RESIZE`.
+- [x] Formularios desplazables con acciones fijas para teclado, mensajes de error y fuente ampliada.
+- [x] Radio de los campos unificado mediante `dialog_field_corner_radius`.
+- [x] OTP adaptable: 40 dp en compacto, 52 dp en `sw600dp`, padding propio y desplazamiento horizontal para códigos largos.
+- [x] Variante `sw600dp` alineada con scroll, tokens M3, accesibilidad y botones de 48 dp; conserva campos auxiliares en fila.
+- [x] Iconos decorativos excluidos de TalkBack; OTP etiquetado para lector de pantalla.
+- [x] `:AlertDialog:compileDebugKotlin`, `:AlertDialog:lintDebug` y `:app:assembleDebug` correctos.
 
 ---
 
@@ -358,7 +368,8 @@ Cada lote debe: editar → compilar → lint → commit. Los lotes visuales incl
   - Completado: barra única, estilos corregidos, tokens de espaciado/tipografía, scroll compartido, ancho máximo responsive y piloto en Settings.
 - [x] **Lote B — Alertas:** About, Centered y Events con acabado Material 3 y scroll general.
   - Completado: max-width responsive, tokens M3, tipografía About, scroll de detalles y altura landscape.
-- [ ] **Lote C — Formularios:** Input, SignIn y VerificationCode con campos M3, teclado, insets y OTP adaptable.
+- [x] **Lote C — Formularios:** Input, SignIn y VerificationCode con campos M3, teclado, insets y OTP adaptable.
+  - Completado: scroll con acciones fijas, resize ante teclado, radio de campos tokenizado, OTP adaptable y variante tablet alineada.
 - [ ] **Lote D — Progreso y animación:** Progress, ProgressVector, Vector y Lottie con jerarquía y alturas adaptables.
 - [ ] **Lote E — iOS:** IOSAlertDialog e IOSProgressDialog con contraste, ancho máximo y botones apilables sin perder Helvetica.
 - [ ] **Lote F — Chroma y tablet:** adaptar Chroma, extender `sw600dp`, límites de ancho y validación en landscape.
@@ -420,3 +431,4 @@ Este archivo se elimina cuando se cumpla todo lo siguiente:
 | 2026-11-21 | — | Ampliación con la guía visual Material 3 y la matriz responsive por diálogo |
 | 2026-11-21 | — | Lote A completado: barra de acciones única, tokens M3, scroll y ancho máximo responsive |
 | 2026-11-21 | — | Lote B completado: About, Centered y Events con M3, max-width y ajustes landscape |
+| 2026-11-21 | — | Lote C completado: formularios M3, teclado, OTP adaptable y layout tablet responsive |

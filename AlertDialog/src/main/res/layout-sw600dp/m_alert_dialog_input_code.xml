@@ -4,86 +4,107 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="@dimen/paddingTop">
+    android:orientation="vertical">
 
-    <RelativeLayout
-        android:id="@+id/layout_content_header_code_alert_dialog"
+    <androidx.core.widget.NestedScrollView
+        style="@style/Widget.MaterialDialog.ScrollContent"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:fillViewport="true">
 
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/image_view_icon_code_alert_dialog"
-            android:layout_width="@dimen/app_icon_size_medium"
-            android:layout_height="@dimen/app_icon_size_medium"
-            android:layout_alignParentStart="true"
-            android:layout_centerInParent="true"
-            app:srcCompat="@drawable/ic_baseline_shield_key"
-            tools:ignore="ImageContrastCheck" />
-
-        <TextView
-            android:id="@+id/text_view_title_dialog_code_alert"
-            style="@style/Theme.MaterialDialog.Title"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_centerInParent="true"
-            android:layout_marginStart="@dimen/margin_spacing_min"
-            android:layout_marginTop="0dp"
-            android:layout_toEndOf="@id/image_view_icon_code_alert_dialog" />
+            android:orientation="vertical"
+            android:paddingStart="@dimen/dialog_padding_horizontal"
+            android:paddingTop="@dimen/dialog_padding_top"
+            android:paddingEnd="@dimen/dialog_padding_horizontal">
 
-    </RelativeLayout>
+            <RelativeLayout
+                android:id="@+id/layout_content_header_code_alert_dialog"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
-    <TextView
-        android:id="@+id/text_view_message_dialog_code_alert"
-        style="@style/Theme.MaterialDialog.Message"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/image_view_icon_code_alert_dialog"
+                    android:layout_width="@dimen/app_icon_size_medium"
+                    android:layout_height="@dimen/app_icon_size_medium"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerInParent="true"
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ic_baseline_shield_key"
+                    tools:ignore="ImageContrastCheck" />
 
-    <TextView
-        android:id="@+id/text_view_title_code_dialog_code_alert"
-        style="@style/Theme.MaterialDialog.Title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingLeft="0dp"
-        android:paddingEnd="0dp"
-        android:textSize="@dimen/text_message_code_size"
-        tools:text="@string/label_text_enter_the_code" />
+                <TextView
+                    android:id="@+id/text_view_title_dialog_code_alert"
+                    style="@style/Theme.MaterialDialog.Title.Header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="@dimen/dialog_spacing_s"
+                    android:layout_toEndOf="@id/image_view_icon_code_alert_dialog" />
 
-    <com.github.leodan11.customview.widget.PinView
-        android:id="@+id/otpTextView"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginTop="@dimen/radiusTop"
-        android:layout_marginBottom="@dimen/radiusTop"
-        android:gravity="center"
-        android:textStyle="bold"
-        app:pinPadding="@dimen/dimen_4" />
+            </RelativeLayout>
 
-    <LinearLayout
-        android:id="@+id/container_inputs"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margin_spacing_min"
-        android:layout_marginBottom="@dimen/margin_spacing_min"
-        android:orientation="vertical">
+            <TextView
+                android:id="@+id/text_view_message_dialog_code_alert"
+                style="@style/Theme.MaterialDialog.Message"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dialog_spacing_m" />
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/dimen_18">
+            <TextView
+                android:id="@+id/text_view_title_code_dialog_code_alert"
+                style="@style/Theme.MaterialDialog.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dialog_spacing_l"
+                android:textSize="@dimen/text_message_code_size"
+                tools:text="@string/label_text_enter_the_code" />
 
-            <com.google.android.material.textfield.TextInputLayout
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dialog_spacing_l"
+                android:layout_marginBottom="@dimen/dialog_spacing_l"
+                android:fillViewport="true"
+                android:scrollbars="none">
+
+                <com.github.leodan11.customview.widget.PinView
+                    android:id="@+id/otpTextView"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/label_text_enter_the_code"
+                    android:gravity="center"
+                    android:textStyle="bold"
+                    app:pinPadding="@dimen/dialog_otp_pin_padding" />
+
+            </HorizontalScrollView>
+
+            <LinearLayout
+                android:id="@+id/container_inputs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dialog_spacing_s"
+                android:layout_marginBottom="@dimen/dialog_spacing_s"
+                android:orientation="vertical">
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/dialog_spacing_l">
+
+                    <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/text_input_layout_code_decimal_number"
                 android:layout_width="@dimen/dimen_0"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/dimen_8"
-                android:layout_marginEnd="@dimen/dimen_8"
+                android:layout_marginEnd="@dimen/dialog_spacing_s"
                 android:visibility="gone"
-                app:boxCornerRadiusBottomEnd="@dimen/dimen_10"
-                app:boxCornerRadiusBottomStart="@dimen/dimen_10"
-                app:boxCornerRadiusTopEnd="@dimen/dimen_10"
-                app:boxCornerRadiusTopStart="@dimen/dimen_10"
+                app:boxCornerRadiusBottomEnd="@dimen/dialog_field_corner_radius"
+                app:boxCornerRadiusBottomStart="@dimen/dialog_field_corner_radius"
+                app:boxCornerRadiusTopEnd="@dimen/dialog_field_corner_radius"
+                app:boxCornerRadiusTopStart="@dimen/dialog_field_corner_radius"
                 app:endIconMode="clear_text"
                 app:errorEnabled="true"
                 app:layout_constraintEnd_toStartOf="@id/text_input_layout_code_percentage"
@@ -97,19 +118,18 @@
                     android:imeOptions="actionDone"
                     tools:ignore="TextContrastCheck" />
 
-            </com.google.android.material.textfield.TextInputLayout>
+                    </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
+                    <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/text_input_layout_code_percentage"
                 android:layout_width="@dimen/dimen_0"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/dimen_8"
-                android:layout_marginEnd="@dimen/dimen_8"
+                android:layout_marginStart="@dimen/dialog_spacing_s"
                 android:visibility="gone"
-                app:boxCornerRadiusBottomEnd="@dimen/dimen_10"
-                app:boxCornerRadiusBottomStart="@dimen/dimen_10"
-                app:boxCornerRadiusTopEnd="@dimen/dimen_10"
-                app:boxCornerRadiusTopStart="@dimen/dimen_10"
+                app:boxCornerRadiusBottomEnd="@dimen/dialog_field_corner_radius"
+                app:boxCornerRadiusBottomStart="@dimen/dialog_field_corner_radius"
+                app:boxCornerRadiusTopEnd="@dimen/dialog_field_corner_radius"
+                app:boxCornerRadiusTopStart="@dimen/dialog_field_corner_radius"
                 app:endIconMode="clear_text"
                 app:errorEnabled="true"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -123,19 +143,19 @@
                     android:imeOptions="actionDone"
                     tools:ignore="TextContrastCheck" />
 
-            </com.google.android.material.textfield.TextInputLayout>
+                    </com.google.android.material.textfield.TextInputLayout>
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
+                <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/text_input_layout_code_reason"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/label_text_reason_hint"
-            app:boxCornerRadiusBottomEnd="@dimen/dimen_10"
-            app:boxCornerRadiusBottomStart="@dimen/dimen_10"
-            app:boxCornerRadiusTopEnd="@dimen/dimen_10"
-            app:boxCornerRadiusTopStart="@dimen/dimen_10"
+            app:boxCornerRadiusBottomEnd="@dimen/dialog_field_corner_radius"
+            app:boxCornerRadiusBottomStart="@dimen/dialog_field_corner_radius"
+            app:boxCornerRadiusTopEnd="@dimen/dialog_field_corner_radius"
+            app:boxCornerRadiusTopStart="@dimen/dialog_field_corner_radius"
             app:endIconMode="clear_text"
             app:errorEnabled="true"
             app:helperText="@string/label_text_reason_helper">
@@ -148,18 +168,19 @@
                 android:inputType="textMultiLine"
                 tools:ignore="TextContrastCheck,VisualLintTextFieldSize,SpeakableTextPresentCheck,TouchTargetSizeCheck" />
 
-        </com.google.android.material.textfield.TextInputLayout>
+                </com.google.android.material.textfield.TextInputLayout>
 
-    </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
     <com.github.leodan11.customview.layout.ButtonBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="bottom"
         android:layoutDirection="locale"
+        android:gravity="bottom"
         android:orientation="horizontal"
-        android:paddingTop="@dimen/dimen_10"
-        android:paddingBottom="@dimen/dimen_4">
+        android:padding="@dimen/dialog_actions_padding">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_action_negative_alert_dialog_code"
@@ -167,11 +188,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:contentDescription="@string/button_negative_speakable_text_value"
-            android:fontFamily="@font/montserrat_semi_bold" />
+            android:fontFamily="@font/montserrat_semi_bold"
+            android:minHeight="@dimen/dialog_button_min_height" />
 
         <Space
-            android:layout_width="@dimen/dimen_0"
-            android:layout_height="@dimen/dimen_0"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
             android:layout_weight="1" />
 
         <com.google.android.material.button.MaterialButton
@@ -180,7 +202,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:contentDescription="@string/button_positive_speakable_text_value"
-            android:fontFamily="@font/montserrat_semi_bold" />
+            android:fontFamily="@font/montserrat_semi_bold"
+            android:minHeight="@dimen/dialog_button_min_height" />
 
     </com.github.leodan11.customview.layout.ButtonBarLayout>
 
