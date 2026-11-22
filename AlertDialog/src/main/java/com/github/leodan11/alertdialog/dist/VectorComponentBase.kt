@@ -173,15 +173,14 @@ abstract class VectorComponentBase(
     abstract class Builder<D : VectorComponentBase>(protected open val context: Context) :
         DialogBuilder<Builder<D>>() {
 
-        protected open var icon: IconAlert =
-            IconAlert(R.drawable.ic_baseline_animated_morphing_animals)
         protected open var isAnimatedVectorDrawable: Boolean = true
         protected open var isAnimatedVectorDrawableLoop: Boolean = false
-        protected open var message: MessageAlert<*>? = null
         protected open var messageTextSize: Float? = null
-        protected open var isCancelable: Boolean = true
-        protected open var gravity: Int? = null
         protected open var onTimeout: Long? = null
+
+        init {
+            configuration.icon = IconAlert(R.drawable.ic_baseline_animated_morphing_animals)
+        }
 
         /**
          * Set the [Drawable] to be used in the title.
@@ -192,7 +191,7 @@ abstract class VectorComponentBase(
          *
          */
         fun setIcon(icon: Drawable): Builder<D> {
-            this.icon = IconAlert(icon)
+            configuration.icon = IconAlert(icon)
             return this
         }
 
@@ -206,7 +205,7 @@ abstract class VectorComponentBase(
          *
          */
         fun setIcon(@DrawableRes icon: Int): Builder<D> {
-            this.icon = IconAlert(icon)
+            configuration.icon = IconAlert(icon)
             return this
         }
 
@@ -271,7 +270,7 @@ abstract class VectorComponentBase(
          *
          */
         fun setMessage(message: String, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.text(message, alignment)
+            configuration.message = MessageAlert.text(message, alignment)
             return this
         }
 
@@ -288,7 +287,7 @@ abstract class VectorComponentBase(
          *
          */
         fun setMessage(@StringRes message: Int, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.text(context.getString(message), alignment)
+            configuration.message = MessageAlert.text(context.getString(message), alignment)
             return this
         }
 
@@ -317,7 +316,7 @@ abstract class VectorComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setMessage(message: Spanned, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.spanned(text = message, alignment = alignment)
+            configuration.message = MessageAlert.spanned(text = message, alignment = alignment)
             return this
         }
 
@@ -344,7 +343,7 @@ abstract class VectorComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setCancelable(isCancelable: Boolean): Builder<D> {
-            this.isCancelable = isCancelable
+            configuration.cancelable = isCancelable
             return this
         }
 
@@ -356,7 +355,7 @@ abstract class VectorComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setGravity(gravity: Int): Builder<D> {
-            this.gravity = gravity
+            configuration.gravity = gravity
             return this
         }
 

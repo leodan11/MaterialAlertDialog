@@ -58,13 +58,13 @@ class MaterialAlertDialogVector private constructor(
         override fun createDialog(): MaterialAlertDialogVector {
             return MaterialAlertDialogVector(
                 mContext = context,
-                icon = icon,
+                icon = requireNotNull(configuration.icon),
                 mAnimatedVectorDrawable = isAnimatedVectorDrawable,
                 mAnimatedVectorDrawableLoop = isAnimatedVectorDrawableLoop,
-                message = message,
+                message = configuration.message,
                 mTextSize = messageTextSize,
-                mCancelable = isCancelable,
-                mGravity = gravity,
+                mCancelable = configuration.cancelable,
+                mGravity = configuration.gravity,
                 mTimeout = onTimeout,
             )
         }
