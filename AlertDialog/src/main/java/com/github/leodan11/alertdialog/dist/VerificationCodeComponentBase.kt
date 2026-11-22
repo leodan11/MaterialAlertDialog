@@ -358,24 +358,22 @@ abstract class VerificationCodeComponentBase(
     abstract class Builder<D : VerificationCodeComponentBase>(protected open val context: Context) :
         DialogBuilder<Builder<D>>() {
 
-        protected open var icon: IconAlert = IconAlert(context.applicationInfo.icon)
         protected open var tintColor: IconTintAlert? = null
-        protected open var title: TitleAlert? = null
-        protected open var message: MessageAlert<*>? = null
         protected open var messageXcode: MessageAlert<*> = MessageAlert.text(context.getString(R.string.label_text_enter_the_code), Alert.TextAlignment.CENTER)
         protected open var boxCornerRadius: BoxCornerRadiusTextField? = null
         protected open var countDownTimer: ButtonCountDownTimer? = null
         protected open var isNeedReason: Boolean = true
-        protected open var isCancelable: Boolean = false
         protected open var isShowIcon: Boolean = true
         protected open var isShowInputCode: Boolean = true
         protected open var isShowMessageCode: Boolean = true
-        protected open var gravity: Int? = null
         protected open var inputCodeLength: Int = 4
         protected open var inputCodeMask: String = DEFAULT_MASKED
         protected open var mInputsContentValue: List<InputCodeExtra> = arrayListOf()
-        protected open var positiveButton: ButtonAlertDialog? = null
-        protected open var negativeButton: ButtonAlertDialog? = null
+
+        init {
+            configuration.icon = IconAlert(context.applicationInfo.icon)
+            configuration.cancelable = false
+        }
 
         /**
          * Set the [Drawable] to be used in the title.
@@ -386,7 +384,7 @@ abstract class VerificationCodeComponentBase(
          *
          */
         fun setIcon(icon: Drawable): Builder<D> {
-            this.icon = IconAlert(icon)
+            configuration.icon = IconAlert(icon)
             return this
         }
 
@@ -400,7 +398,7 @@ abstract class VerificationCodeComponentBase(
          *
          */
         fun setIcon(@DrawableRes icon: Int): Builder<D> {
-            this.icon = IconAlert(icon)
+            configuration.icon = IconAlert(icon)
             return this
         }
 
@@ -512,7 +510,7 @@ abstract class VerificationCodeComponentBase(
          *
          */
         fun setTitle(title: String, alignment: Alert.TextAlignment): Builder<D> {
-            this.title = TitleAlert(title, alignment)
+            configuration.title = TitleAlert(title, alignment)
             return this
         }
 
@@ -529,7 +527,7 @@ abstract class VerificationCodeComponentBase(
          *
          */
         fun setTitle(@StringRes title: Int, alignment: Alert.TextAlignment): Builder<D> {
-            this.title = TitleAlert(context.getString(title), alignment)
+            configuration.title = TitleAlert(context.getString(title), alignment)
             return this
         }
 
@@ -571,7 +569,7 @@ abstract class VerificationCodeComponentBase(
          *
          */
         fun setMessage(message: String, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.text(message, alignment)
+            configuration.message = MessageAlert.text(message, alignment)
             return this
         }
 
@@ -588,7 +586,7 @@ abstract class VerificationCodeComponentBase(
          *
          */
         fun setMessage(@StringRes message: Int, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.text(context.getString(message), alignment)
+            configuration.message = MessageAlert.text(context.getString(message), alignment)
             return this
         }
 
@@ -617,7 +615,7 @@ abstract class VerificationCodeComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setMessage(message: Spanned, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.spanned(text = message, alignment = alignment)
+            configuration.message = MessageAlert.spanned(text = message, alignment = alignment)
             return this
         }
 
@@ -857,7 +855,7 @@ abstract class VerificationCodeComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setCancelable(isCancelable: Boolean): Builder<D> {
-            this.isCancelable = isCancelable
+            configuration.cancelable = isCancelable
             return this
         }
 
@@ -891,7 +889,7 @@ abstract class VerificationCodeComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setGravity(gravity: Int): Builder<D> {
-            this.gravity = gravity
+            configuration.gravity = gravity
             return this
         }
 
@@ -1022,7 +1020,7 @@ abstract class VerificationCodeComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.negativeButton = initNegativeButton(text, icon, onClickListener)
+            configuration.negativeButton = initNegativeButton(text, icon, onClickListener)
             return this
         }
 
@@ -1041,7 +1039,7 @@ abstract class VerificationCodeComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.negativeButton = initNegativeButton(context.getString(text), icon, onClickListener)
+            configuration.negativeButton = initNegativeButton(context.getString(text), icon, onClickListener)
             return this
         }
 
@@ -1123,7 +1121,7 @@ abstract class VerificationCodeComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickVerificationCodeListener
         ): Builder<D> {
-            this.positiveButton =
+            configuration.positiveButton =
                 initPositiveButton(text, icon, verificationCodeListener = onClickListener)
             return this
         }
@@ -1165,7 +1163,7 @@ abstract class VerificationCodeComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickVerificationCodeListener
         ): Builder<D> {
-            this.positiveButton = initPositiveButton(
+            configuration.positiveButton = initPositiveButton(
                 context.getString(text),
                 icon,
                 verificationCodeListener = onClickListener

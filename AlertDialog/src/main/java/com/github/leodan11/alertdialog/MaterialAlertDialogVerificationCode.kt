@@ -85,24 +85,24 @@ class MaterialAlertDialogVerificationCode private constructor(
         override fun createDialog(): MaterialAlertDialogVerificationCode {
             return MaterialAlertDialogVerificationCode(
                 mContext = context,
-                icon = icon,
+                icon = requireNotNull(configuration.icon),
                 tintColor = tintColor,
-                title = title,
-                message = message,
+                title = configuration.title,
+                message = configuration.message,
                 messageXcode = messageXcode,
                 mNeedReason = isNeedReason,
                 mBoxCornerRadius = boxCornerRadius,
                 mCountDownTimer = countDownTimer,
-                mCancelable = isCancelable,
-                mGravity = gravity,
+                mCancelable = configuration.cancelable,
+                mGravity = configuration.gravity,
                 mInputsContentValue = mInputsContentValue,
                 mShowInputCode = isShowInputCode,
                 mShowMessageCode = isShowMessageCode,
                 mShowIcon = isShowIcon,
                 mInputCodeLength = inputCodeLength,
                 mInputCodeMask = inputCodeMask,
-                mPositiveButton = positiveButton,
-                mNegativeButton = negativeButton
+                mPositiveButton = configuration.positiveButton,
+                mNegativeButton = configuration.negativeButton
             )
         }
 
