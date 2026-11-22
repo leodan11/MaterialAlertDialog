@@ -371,7 +371,7 @@ abstract class CenteredComponentBase(
          * @param button [DialogAlertInterface.UI] `AlertDialog.UI.BUTTON_POSITIVE`, `AlertDialog.UI.BUTTON_NEGATIVE` or `AlertDialog.UI.BUTTON_NEUTRAL`
          * @param millis [Long] time in milliseconds.
          *
-         * @return [AlertBuilder] object to allow for chaining of calls to set methods
+         * @return [Builder] object to allow for chaining of calls to set methods
          *
          */
         fun setCountDownTimer(button: DialogAlertInterface.UI, millis: Long): Builder<D> {
