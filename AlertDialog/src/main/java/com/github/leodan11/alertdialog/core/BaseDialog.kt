@@ -4,7 +4,6 @@ import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
 import android.util.TypedValue
-import android.view.WindowManager
 import android.widget.TextView
 import androidx.annotation.AttrRes
 import androidx.annotation.DimenRes
@@ -80,16 +79,7 @@ abstract class BaseDialog<T : BaseDialog<T>> {
         @DimenRes maxWidthRes: Int = R.dimen.dialog_max_width,
         @DimenRes horizontalMarginRes: Int = R.dimen.dialog_padding_horizontal,
     ) {
-        val target = dialog ?: return
-        val context = target.context
-        val maxWidth = context.resources.getDimensionPixelSize(maxWidthRes)
-        val margin = context.resources.getDimensionPixelSize(horizontalMarginRes)
-        val availableWidth = context.resources.displayMetrics.widthPixels - margin * 2
-        if (availableWidth <= 0) return
-        target.window?.setLayout(
-            minOf(availableWidth, maxWidth),
-            WindowManager.LayoutParams.WRAP_CONTENT
-        )
+        dialog?.applyDialogResponsiveWidth(maxWidthRes, horizontalMarginRes)
     }
 
     // endregion

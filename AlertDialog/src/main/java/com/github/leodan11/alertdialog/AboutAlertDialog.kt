@@ -3,6 +3,7 @@ package com.github.leodan11.alertdialog
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
+import com.github.leodan11.alertdialog.core.applyDialogResponsiveWidth
 import com.github.leodan11.alertdialog.dist.AboutComponentBase
 import com.github.leodan11.alertdialog.io.models.ButtonAlertDialog
 import com.github.leodan11.alertdialog.io.models.ButtonCountDownTimer
@@ -59,6 +60,7 @@ class AboutAlertDialog private constructor(
         builder.setCancelable(mCancelable)
         // Create and show dialog
         mDialog = builder.create()
+        mDialog?.applyDialogResponsiveWidth()
         mDialog?.window?.apply {
             mGravity?.let { setGravity(it) }
         }

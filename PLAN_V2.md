@@ -124,9 +124,9 @@ com.github.leodan11.alertdialog
 | Diálogo | Layout | Componente base | Identidad | Estado v2 | Siguiente paso |
 |---|---|---|---|---|---|
 | `SettingsAlertDialog` | `m_settings_dialog.xml` | `SettingsComponentBase` | Ajustes de permisos | **Piloto v2 completo** | Validar en tema oscuro y tamaños grandes |
-| `AboutAlertDialog` | `m_about_dialog.xml` | `AboutComponentBase` | Información de app | Acento y callbacks corregidos | Revisar jerarquía, icono y acción neutral |
-| `MaterialAlertDialogCentered` | `m_alert_dialog_centered.xml` | `CenteredComponentBase` | Alerta centrada | Acento aplicado | Revisar espaciados y tipografía |
-| `MaterialAlertDialogEvents` | `m_alert_dialog.xml` | `EventsComponentBase` | Alertas con eventos | Acento aplicado | Revisar layout genérico y barra de acciones |
+| `AboutAlertDialog` | `m_about_dialog.xml` | `AboutComponentBase` | Información de app | **Lote B:** M3 + responsive | Revisar acción neutral y contraste final |
+| `MaterialAlertDialogCentered` | `m_alert_dialog_centered.xml` | `CenteredComponentBase` | Alerta centrada | **Lote B:** M3 + responsive | Validar imagen en landscape |
+| `MaterialAlertDialogEvents` | `m_alert_dialog.xml` | `EventsComponentBase` | Alertas con eventos | **Lote B:** M3 + responsive | Revisar estados y contraste final |
 | `MaterialAlertDialogInput` | `m_alert_dialog_input.xml` | `InputComponentBase` | Entrada de texto | Acento + botones v2 | Revisar campos, errores y accesibilidad |
 | `MaterialAlertDialogSignIn` | `m_alert_dialog_login.xml` | `SignInComponentBase` | Login | Acento + botones v2 | Revisar formulario y estados |
 | `MaterialAlertDialogVerificationCode` | `m_alert_dialog_input_code.xml` (+ `sw600dp`) | `VerificationCodeComponentBase` | Código OTP | Acento aplicado | Revisar OTP, foco y tablets |
@@ -180,6 +180,17 @@ com.github.leodan11.alertdialog
 - [x] Settings usa el patrón piloto: scroll de contenido, ancho máximo responsive y barra de acciones fija.
 - [x] Icono decorativo de Settings marcado como no accesible para TalkBack.
 - [x] `:AlertDialog:lintDebug` (0 errores), `:AlertDialog:assembleRelease` y `:app:assembleDebug` correctos.
+
+### 4.4 Lote B — Alertas (completado)
+
+- [x] `applyDialogResponsiveWidth()` extraído a `core/DialogWindowUtils.kt` para reutilizarlo sin heredar de `BaseDialog`.
+- [x] Ancho máximo responsive aplicado a About, Centered y Events.
+- [x] About: tipografía compartida (`Theme.MaterialDialog.Text.*`), espaciados tokenizados, iconos decorativos fuera de TalkBack.
+- [x] About: detalles con `Widget.MaterialDialog.ScrollContent` y cuerpo M3.
+- [x] Centered: espaciados M3, icono decorativo accesible y `adjustViewBounds` en imagen/Lottie.
+- [x] Events: espaciados tokenizados y scroll de detalles con el estilo compartido.
+- [x] Altura de imagen grande reducida a 100 dp en landscape mediante `values-land/dimens.xml`.
+- [x] `:AlertDialog:compileDebugKotlin` y `:AlertDialog:lintDebug` correctos (0 errores).
 
 ---
 
@@ -345,7 +356,8 @@ Cada lote debe: editar → compilar → lint → commit. Los lotes visuales incl
 
 - [x] **Lote A — Base compartida:** consolidar barras de acciones, corregir estilos invertidos, crear tokens M3 de color/espaciado/tipografía y sentar el patrón de scroll + ancho máximo.
   - Completado: barra única, estilos corregidos, tokens de espaciado/tipografía, scroll compartido, ancho máximo responsive y piloto en Settings.
-- [ ] **Lote B — Alertas:** About, Centered y Events con acabado Material 3 y scroll general.
+- [x] **Lote B — Alertas:** About, Centered y Events con acabado Material 3 y scroll general.
+  - Completado: max-width responsive, tokens M3, tipografía About, scroll de detalles y altura landscape.
 - [ ] **Lote C — Formularios:** Input, SignIn y VerificationCode con campos M3, teclado, insets y OTP adaptable.
 - [ ] **Lote D — Progreso y animación:** Progress, ProgressVector, Vector y Lottie con jerarquía y alturas adaptables.
 - [ ] **Lote E — iOS:** IOSAlertDialog e IOSProgressDialog con contraste, ancho máximo y botones apilables sin perder Helvetica.
@@ -407,3 +419,4 @@ Este archivo se elimina cuando se cumpla todo lo siguiente:
 | 2026-11-21 | — | Creación de este plan de trabajo |
 | 2026-11-21 | — | Ampliación con la guía visual Material 3 y la matriz responsive por diálogo |
 | 2026-11-21 | — | Lote A completado: barra de acciones única, tokens M3, scroll y ancho máximo responsive |
+| 2026-11-21 | — | Lote B completado: About, Centered y Events con M3, max-width y ajustes landscape |
