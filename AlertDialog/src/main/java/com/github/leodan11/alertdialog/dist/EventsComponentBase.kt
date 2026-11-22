@@ -358,16 +358,12 @@ abstract class EventsComponentBase(
             .lessLabelColor(getColor())
             .labelUnderLine(true)
             .expandAnimation(true)
-            .build()
-        readMoreOption.addReadMoreTo(mDetailsView, detailsText)
-        mDetailsViewContainer.apply {
-            isVisible = true
-            readMoreOption.addMoreClickListener {
+            .onClickMoreListener {
                 val isTablet = mContext.isTablet()
                 val maxCharacters =
                     if (isTablet) MAX_CHART_SEQUENCE_LENGTH_TABLET else MAX_CHART_SEQUENCE_LENGTH
                 val orientation = mContext.resources.configuration.orientation
-                layoutParams.height =
+                mDetailsViewContainer.layoutParams.height =
                     if (detailsText.length >= maxCharacters) {
                         if (isTablet) {
                             if (orientation == Configuration.ORIENTATION_LANDSCAPE) DEFAULT_LAYOUT_PARAMS_HEIGHT_TABLET_LANDSCAPE else DEFAULT_LAYOUT_PARAMS_HEIGHT_TABLET
@@ -375,10 +371,16 @@ abstract class EventsComponentBase(
                             if (orientation == Configuration.ORIENTATION_LANDSCAPE) DEFAULT_LAYOUT_PARAMS_HEIGHT_LANDSCAPE else DEFAULT_LAYOUT_PARAMS_HEIGHT
                         }
                     } else ViewGroup.LayoutParams.WRAP_CONTENT
+                mDetailsViewContainer.requestLayout()
             }
-            readMoreOption.addLessClickListener {
-                layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+            .onClickLessListener {
+                mDetailsViewContainer.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                mDetailsViewContainer.requestLayout()
             }
+            .build()
+        readMoreOption.addReadMoreTo(mDetailsView, detailsText)
+        mDetailsViewContainer.apply {
+            isVisible = true
         }
     }
 

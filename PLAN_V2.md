@@ -335,6 +335,10 @@ com.github.leodan11.alertdialog
 
 ### 5.4 Recomendadas
 
+0. **Corrección visual de About y Events** — Completado
+   - About sigue la jerarquía de `AboutDialog` de Flutter: icono de aplicación centrado, nombre, versión, legalese, detalles desplazables y acciones fijas.
+   - Events tiene un contenedor de contenido desplazable independiente de la barra de acciones, por lo que las acciones apiladas permanecen visibles.
+   - La acción ReadMore/ReadLess de los detalles actualiza la altura del contenedor y solicita relayout para conservar las acciones visibles.
 1. **Migración de componentes a la base compartida** — Completado
    - Los `dist/*ComponentBase` heredan de `ComponentBase`, conservando builders, callbacks y comportamiento particular.
    - El ciclo de vida, `mDialog`, `isShowing`, resolución de tema y tipografía quedan centralizados; los bindings y la composición visual siguen siendo locales.
@@ -451,3 +455,4 @@ Este archivo se elimina cuando se cumpla todo lo siguiente:
 | 2026-11-21 | — | Añadido Lote C.5: migración a base compartida y cambio de fuente en diálogos visibles |
 | 2026-11-21 | — | Lote C.5 completado: ComponentBase unificado, fuentes dinámicas, pruebas y documentación |
 | 2026-11-21 | — | Lote D completado: progreso y Lottie con M3, ancho responsive y altura landscape |
+| 2026-11-21 | — | Corregidos About y Events: jerarquía responsive, acciones fijas y cierre compatible |

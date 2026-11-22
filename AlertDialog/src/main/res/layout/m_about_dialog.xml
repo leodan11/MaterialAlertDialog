@@ -1,99 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <androidx.core.widget.NestedScrollView
+        style="@style/Widget.MaterialDialog.ScrollContent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:fillViewport="true">
 
-        <RelativeLayout
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/dialog_padding_horizontal"
-            android:layout_marginTop="@dimen/dialog_padding_top"
-            android:layout_marginEnd="@dimen/dialog_padding_horizontal">
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/dialog_padding_horizontal"
+            android:paddingTop="@dimen/dialog_padding_top"
+            android:paddingEnd="@dimen/dialog_padding_horizontal">
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/imageViewApplicationIcon"
                 android:layout_width="@dimen/dialog_image_view_notification_icon_width"
                 android:layout_height="@dimen/dialog_image_view_notification_icon_height"
-                android:layout_alignParentStart="true"
-                android:layout_centerInParent="true"
-                android:layout_marginStart="@dimen/dialog_spacing_s"
-                android:layout_marginTop="@dimen/dialog_spacing_s"
-                android:layout_marginEnd="@dimen/dialog_spacing_s"
-                android:layout_marginBottom="@dimen/dialog_spacing_s"
                 android:importantForAccessibility="no" />
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/textViewApplicationName"
+                style="@style/Theme.MaterialDialog.Text.Title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_centerInParent="true"
-                android:layout_toEndOf="@id/imageViewApplicationIcon"
-                android:orientation="vertical"
-                android:padding="@dimen/dialog_spacing_m">
+                android:layout_marginTop="@dimen/dialog_spacing_l"
+                android:gravity="center"
+                android:textAlignment="center" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dialog_spacing_s"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/imageViewApplicationVersion"
+                    android:layout_width="@dimen/app_icon_size_min"
+                    android:layout_height="@dimen/app_icon_size_min"
+                    android:importantForAccessibility="no" />
 
                 <TextView
-                    android:id="@+id/textViewApplicationName"
-                    style="@style/Theme.MaterialDialog.Text.Title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
+                    android:id="@+id/textViewApplicationVersion"
+                    style="@style/Theme.MaterialDialog.Text.Label"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/dialog_spacing_s">
-
-                    <com.google.android.material.imageview.ShapeableImageView
-                        android:id="@+id/imageViewApplicationVersion"
-                        android:layout_width="@dimen/app_icon_size_medium"
-                        android:layout_height="@dimen/app_icon_size_medium"
-                        android:layout_alignParentStart="true"
-                        android:layout_centerInParent="true"
-                        android:importantForAccessibility="no" />
-
-                    <TextView
-                        android:id="@+id/textViewApplicationVersion"
-                        style="@style/Theme.MaterialDialog.Text.Label"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_centerInParent="true"
-                        android:layout_marginStart="@dimen/dialog_spacing_m"
-                        android:layout_toEndOf="@id/imageViewApplicationVersion" />
-
-                </RelativeLayout>
-
-                <TextView
-                    android:id="@+id/textViewApplicationLegalese"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/dialog_spacing_l"
-                    android:textAppearance="@style/TextAppearance.Material3.LabelMedium" />
+                    android:layout_marginStart="@dimen/dialog_spacing_s" />
 
             </LinearLayout>
 
-        </RelativeLayout>
-
-        <androidx.core.widget.NestedScrollView
-            android:id="@+id/nestedScrollViewContainerDetails"
-            style="@style/Widget.MaterialDialog.ScrollContent"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/dialog_padding_horizontal"
-            android:layout_marginTop="@dimen/dialog_spacing_m"
-            android:layout_marginEnd="@dimen/dialog_padding_horizontal"
-            android:layout_marginBottom="@dimen/dialog_spacing_s"
-            android:contentDescription="@string/label_text_information"
-            android:visibility="gone"
-            tools:visibility="visible">
-
-            <LinearLayout
+            <TextView
+                android:id="@+id/textViewApplicationLegalese"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_marginTop="@dimen/dialog_spacing_l"
+                android:gravity="center"
+                android:textAlignment="center"
+                android:textAppearance="@style/TextAppearance.Material3.LabelMedium" />
+
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/nestedScrollViewContainerDetails"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dialog_spacing_xl"
+                android:contentDescription="@string/label_text_information"
+                android:visibility="gone"
+                tools:visibility="visible">
 
                 <TextView
                     android:id="@+id/textViewDetailsAlertDialog"
@@ -101,22 +81,16 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 
-            </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
 
-        </androidx.core.widget.NestedScrollView>
+        </LinearLayout>
 
-        <androidx.coordinatorlayout.widget.CoordinatorLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+    </androidx.core.widget.NestedScrollView>
 
-            <include
-                android:id="@+id/about_actions"
-                layout="@layout/m_alert_dialog_actions"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+    <include
+        android:id="@+id/about_actions"
+        layout="@layout/m_alert_dialog_actions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 
-        </androidx.coordinatorlayout.widget.CoordinatorLayout>
-
-    </LinearLayout>
-
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+</LinearLayout>
