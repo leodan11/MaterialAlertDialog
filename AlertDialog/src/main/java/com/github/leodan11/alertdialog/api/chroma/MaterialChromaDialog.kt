@@ -96,12 +96,19 @@ class MaterialChromaDialog : DialogFragment() {
             setOnShowListener {
                 val width: Int
                 val height: Int
+                val horizontalMargin =
+                    resources.getDimensionPixelSize(R.dimen.dialog_padding_horizontal)
+                val availableWidth =
+                    screenDimensions(context).widthPixels - horizontalMargin * 2
                 if (orientation(context) == ORIENTATION_LANDSCAPE) {
                     height = resources.getDimensionPixelSize(R.dimen.chroma_dialog_height)
-                    width = 80 percentOf screenDimensions(context).widthPixels
+                    width = minOf(80 percentOf screenDimensions(context).widthPixels, availableWidth)
                 } else {
                     height = WindowManager.LayoutParams.WRAP_CONTENT
-                    width = resources.getDimensionPixelSize(R.dimen.chroma_dialog_width)
+                    width = minOf(
+                        resources.getDimensionPixelSize(R.dimen.chroma_dialog_width),
+                        availableWidth
+                    )
                 }
                 window?.setLayout(width, height)
             }

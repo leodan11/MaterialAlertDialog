@@ -136,7 +136,7 @@ com.github.leodan11.alertdialog
 | `IOSAlertDialog` | `ios_alert_dialog.xml` | `IOSComponentBase` | Estilo iOS | **Lote E:** responsive | Mantener Helvetica; validar visualmente mensajes largos |
 | `IOSProgressDialog` | `ios_progress_alert_dialog.xml` | `ProgressIOSComponentBase` | Progreso iOS | **Lote E:** responsive | Mantener identidad iOS |
 | `LottieAlertDialog` | `m_alert_dialog_lottie.xml` | `LottieComponentBase` | Animación Lottie | **Lote D:** límite responsive | Validar visualmente el fallback |
-| `MaterialChromaDialog` | `m_chroma_view.xml` | API propia | Selector de color | No migrado | Evaluar integración visual/tema |
+| `MaterialChromaDialog` | `m_chroma_view.xml` | API propia | Selector de color | **Lote F:** responsive | Validar interacción visual en tablet |
 
 ---
 
@@ -396,7 +396,8 @@ Cada lote debe: editar → compilar → lint → commit. Los lotes visuales incl
   - Completado: ancho responsive, espaciados M3, objetivos táctiles, semántica TalkBack y altura Lottie adaptable.
 - [x] **Lote E — iOS:** IOSAlertDialog e IOSProgressDialog con contraste, ancho máximo y botones apilables sin perder Helvetica.
   - Completado: ancho responsive, tarjetas con superficie coherente, mensajes centrados, acciones con objetivo táctil de 48 dp y animación decorativa fuera de TalkBack.
-- [ ] **Lote F — Chroma y tablet:** adaptar Chroma, extender `sw600dp`, límites de ancho y validación en landscape.
+- [x] **Lote F — Chroma y tablet:** adaptar Chroma, extender `sw600dp`, límites de ancho y validación en landscape.
+  - Completado: ancho disponible con márgenes en portrait/landscape y espaciados tokenizados en Chroma.
 - [ ] **Lote G — Documentación y pruebas:** README, migración, tests y matriz de smoke test visual/responsive.
 
 > Antes de iniciar cada lote visual se presenta el alcance y se espera aprobación.

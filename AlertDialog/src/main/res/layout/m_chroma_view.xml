@@ -15,7 +15,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@id/color_view"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="@dimen/dialog_spacing_s"
         android:orientation="vertical" />
 
     <include
@@ -25,8 +25,8 @@
         android:layout_height="wrap_content"
         android:layout_below="@id/channel_container"
         android:layout_alignParentRight="true"
-        android:layout_marginRight="8dp"
-        android:layout_marginBottom="8dp"
+        android:layout_marginEnd="@dimen/dialog_spacing_s"
+        android:layout_marginBottom="@dimen/dialog_spacing_s"
         android:visibility="gone" />
 
 </RelativeLayout>
