@@ -27,10 +27,10 @@
 
 - No añadir dependencias externas nuevas; usar solo Android SDK/AndroidX y las dependencias ya existentes.
 - Mantener la compilación y la preparación para JitPack en todo momento.
-- No romper la API pública sin justificarlo y documentar la migración.
+- La versión 2.0.0 es una ruptura mayor: eliminar APIs, builders, atributos y capas legacy; documentar la migración obligatoria.
 - Mantener intactas las clases `DialogFragment` (`AlertDialogFragment`, `BottomSheetDialogFragment`, `FullScreenDialogFragment`).
 - Conservar la personalidad visual de cada diálogo; compartir lenguaje visual, no clonar layouts.
-- Los atributos oficiales son `materialDialogPrimaryColor`, `materialDialogBackgroundColor` y `materialDialogFontStyle`; los `material_dialog_*` quedan como compatibilidad.
+- Los únicos atributos soportados son `materialDialogPrimaryColor`, `materialDialogBackgroundColor` y `materialDialogFontStyle`.
 - Los temas deben seguir namespaced: `Theme.MaterialAlertDialog.DayNight`, `.Light`, `.Dark`, `.Alert`, `.Progress`.
 - Cada cambio debe compilar y pasar lint antes de commitear.
 - Commits convencionales y acotados; excluir siempre `.idea/compiler.xml`, `.idea/deploymentTargetSelector.xml` y `.idea/misc.xml`.
@@ -148,7 +148,7 @@ com.github.leodan11.alertdialog
 - [x] Sistema de fuentes triple (`SYSTEM`, `MONTSERRATT`, `HELVETICA`, `ROBOTO`, `SECULAR_ONE`, `CUSTOM_RESOURCE`).
 - [x] Atributos oficiales `materialDialogPrimaryColor`, `materialDialogBackgroundColor`, `materialDialogFontStyle`.
 - [x] Temas namespaced DayNight/Light/Dark/Alert/Progress.
-- [x] Compatibilidad con atributos legacy `material_dialog_*`.
+- [ ] Eliminar atributos legacy `material_dialog_*` y sus rutas de compatibilidad antes de publicar 2.0.0.
 - [x] Reparación de APIs de los `ComponentBase` restauradas.
 - [x] Versión `2.0.0` y publicación release con sources/javadoc.
 
@@ -342,6 +342,10 @@ com.github.leodan11.alertdialog
 0.1 **AboutDialog inspirado en Flutter** — Completado
    - About adopta una cabecera compacta con icono, nombre y versión; legalese; contenido informativo desplazable y acciones al pie.
    - Conserva la API y los datos actuales sin dependencias nuevas.
+0.2 **Base de Builders v2** — Pendiente, alta prioridad
+   - Sustituir `AlertBuilder` por un `DialogBuilder` tipado como única fuente de configuración común previa a `create()`.
+   - Centralizar fuente inicial/personalizada, cancelabilidad, gravedad, botones y configuración visual compartida; los builders concretos conservan únicamente propiedades específicas.
+   - Eliminar builders, atributos XML y APIs legacy sin adaptadores de compatibilidad. Documentar la migración desde v1.x.
 1. **Migración de componentes a la base compartida** — Completado
    - Los `dist/*ComponentBase` heredan de `ComponentBase`, conservando builders, callbacks y comportamiento particular.
    - El ciclo de vida, `mDialog`, `isShowing`, resolución de tema y tipografía quedan centralizados; los bindings y la composición visual siguen siendo locales.
@@ -398,6 +402,10 @@ Cada lote debe: editar → compilar → lint → commit. Los lotes visuales incl
   - Completado: ancho responsive, tarjetas con superficie coherente, mensajes centrados, acciones con objetivo táctil de 48 dp y animación decorativa fuera de TalkBack.
 - [x] **Lote F — Chroma y tablet:** adaptar Chroma, extender `sw600dp`, límites de ancho y validación en landscape.
   - Completado: ancho disponible con márgenes en portrait/landscape y espaciados tokenizados en Chroma.
+- [ ] **Lote G — API base v2 y ruptura legacy:** crear `DialogBuilder` tipado, migrar builders concretos y retirar APIs/atributos de v1.x.
+  - Configuración global única antes de `create()` y aplicación consistente al diálogo creado.
+  - Sin adaptadores de compatibilidad; guía de migración obligatoria para consumidores v1.x.
+- [ ] **Lote H — Documentación y pruebas:** README, migración, tests y matriz de smoke test visual/responsive.
 - [ ] **Lote G — Documentación y pruebas:** README, migración, tests y matriz de smoke test visual/responsive.
 
 > Antes de iniciar cada lote visual se presenta el alcance y se espera aprobación.
@@ -426,7 +434,7 @@ Este archivo se elimina cuando se cumpla todo lo siguiente:
 4. La revisión visual Material 3 está aplicada sin perder la identidad de cada diálogo.
 5. La matriz responsive está validada: compacto/tablet, portrait/landscape, teclado abierto y fuente al 200 %.
 6. La documentación pública está actualizada.
-7. La API pública y la compatibilidad legacy están revisadas.
+7. La API pública v2 está revisada y las capas legacy de v1.x fueron eliminadas.
 8. El AAR release se genera correctamente para JitPack.
 
 ---

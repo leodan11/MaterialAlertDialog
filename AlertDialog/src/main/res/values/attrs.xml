@@ -3,8 +3,7 @@
     <!--
         Official v2.0.0 attributes.
 
-        The declare-styleable is kept so existing v1.x.x code that references
-        R.styleable.MaterialDialog keeps compiling.
+        The declare-styleable defines the supported v2 API.
     -->
     <declare-styleable name="MaterialDialog">
         <!-- Triple Font System Styles -->
@@ -21,15 +20,5 @@
         <attr name="materialDialogPrimaryColor" format="color|reference" />
         <attr name="materialDialogBackgroundColor" format="color|reference" />
 
-        <!-- Legacy support (v1.x.x - kept for compatibility) -->
-        <attr name="material_dialog_background" format="color|reference" />
-        <attr name="material_dialog_title_text_color" format="color|reference" />
-        <attr name="material_dialog_message_text_color" format="color|reference" />
-        <attr name="material_dialog_details_text_color" format="color|reference" />
-        <attr name="material_dialog_positive_button_text_color" format="color|reference" />
-        <attr name="material_dialog_positive_button_color" format="color|reference" />
-        <attr name="material_dialog_negative_button_text_color" format="color|reference" />
-        <attr name="material_dialog_progress_circular" format="color|reference" />
-        <attr name="material_dialog_color_primary_dark" format="color|reference" />
     </declare-styleable>
 </resources>
