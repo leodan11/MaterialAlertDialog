@@ -339,6 +339,9 @@ com.github.leodan11.alertdialog
    - About sigue la jerarquía de `AboutDialog` de Flutter: icono de aplicación centrado, nombre, versión, legalese, detalles desplazables y acciones fijas.
    - Events tiene un contenedor de contenido desplazable independiente de la barra de acciones, por lo que las acciones apiladas permanecen visibles.
    - La acción ReadMore/ReadLess de los detalles actualiza la altura del contenedor y solicita relayout para conservar las acciones visibles.
+0.1 **AboutDialog inspirado en Flutter** — Completado
+   - About adopta una cabecera compacta con icono, nombre y versión; legalese; contenido informativo desplazable y acciones al pie.
+   - Conserva la API y los datos actuales sin dependencias nuevas.
 1. **Migración de componentes a la base compartida** — Completado
    - Los `dist/*ComponentBase` heredan de `ComponentBase`, conservando builders, callbacks y comportamiento particular.
    - El ciclo de vida, `mDialog`, `isShowing`, resolución de tema y tipografía quedan centralizados; los bindings y la composición visual siguen siendo locales.

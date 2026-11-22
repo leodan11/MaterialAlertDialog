@@ -20,40 +20,54 @@
             android:paddingTop="@dimen/dialog_padding_top"
             android:paddingEnd="@dimen/dialog_padding_horizontal">
 
-            <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/imageViewApplicationIcon"
-                android:layout_width="@dimen/dialog_image_view_notification_icon_width"
-                android:layout_height="@dimen/dialog_image_view_notification_icon_height"
-                android:importantForAccessibility="no" />
-
-            <TextView
-                android:id="@+id/textViewApplicationName"
-                style="@style/Theme.MaterialDialog.Text.Title"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/dialog_spacing_l"
-                android:gravity="center"
-                android:textAlignment="center" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/dialog_spacing_s"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <com.google.android.material.imageview.ShapeableImageView
-                    android:id="@+id/imageViewApplicationVersion"
-                    android:layout_width="@dimen/app_icon_size_min"
-                    android:layout_height="@dimen/app_icon_size_min"
+                    android:id="@+id/imageViewApplicationIcon"
+                    android:layout_width="@dimen/app_icon_size"
+                    android:layout_height="@dimen/app_icon_size"
                     android:importantForAccessibility="no" />
 
-                <TextView
-                    android:id="@+id/textViewApplicationVersion"
-                    style="@style/Theme.MaterialDialog.Text.Label"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/dialog_spacing_s" />
+                    android:layout_marginStart="@dimen/dialog_spacing_m"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/textViewApplicationName"
+                        style="@style/Theme.MaterialDialog.Text.Title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/dialog_spacing_xs"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.imageview.ShapeableImageView
+                            android:id="@+id/imageViewApplicationVersion"
+                            android:layout_width="@dimen/app_icon_size_min"
+                            android:layout_height="@dimen/app_icon_size_min"
+                            android:importantForAccessibility="no" />
+
+                        <TextView
+                            android:id="@+id/textViewApplicationVersion"
+                            style="@style/Theme.MaterialDialog.Text.Label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/dialog_spacing_s" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
 
             </LinearLayout>
 
@@ -62,8 +76,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/dialog_spacing_l"
-                android:gravity="center"
-                android:textAlignment="center"
                 android:textAppearance="@style/TextAppearance.Material3.LabelMedium" />
 
             <androidx.core.widget.NestedScrollView
