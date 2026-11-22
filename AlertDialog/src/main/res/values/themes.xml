@@ -27,6 +27,27 @@
         <item name="materialDialogFontStyle">MONTSERRATT</item>
     </style>
 
+    <!-- Shared Material 3 typography tokens -->
+    <style name="Theme.MaterialDialog.Text.Title" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/montserrat_bold</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Theme.MaterialDialog.Text.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/montserrat_regular</item>
+    </style>
+
+    <style name="Theme.MaterialDialog.Text.Label" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/montserrat_semi_bold</item>
+    </style>
+
+    <!-- Shared scroll container for dialog content -->
+    <style name="Widget.MaterialDialog.ScrollContent" parent="">
+        <item name="android:fillViewport">true</item>
+        <item name="android:scrollbars">none</item>
+        <item name="android:clipToPadding">false</item>
+    </style>
+
     <!-- ===== LEGACY THEMES (v1.x.x compatibility) ===== -->
 
     <!-- Theme for Dialog Title -->

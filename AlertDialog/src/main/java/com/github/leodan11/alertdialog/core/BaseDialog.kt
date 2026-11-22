@@ -4,8 +4,10 @@ import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
 import android.util.TypedValue
+import android.view.WindowManager
 import android.widget.TextView
 import androidx.annotation.AttrRes
+import androidx.annotation.DimenRes
 import androidx.appcompat.R as AppCompatR
 import androidx.core.content.ContextCompat
 import com.github.leodan11.alertdialog.R
@@ -61,6 +63,33 @@ abstract class BaseDialog<T : BaseDialog<T>> {
      */
     open fun cancel() {
         mDialog?.cancel()
+    }
+
+    /**
+     * Constrains the dialog window to a responsive width.
+     *
+     * The window uses the available screen width minus the configured horizontal
+     * margin, capped at [maxWidthRes] so dialogs do not stretch across tablets.
+     *
+     * @param dialog            Dialog to configure. Defaults to the current dialog.
+     * @param maxWidthRes       Maximum dialog width.
+     * @param horizontalMarginRes Margin kept free on each side of the dialog.
+     */
+    protected open fun applyResponsiveMaxWidth(
+        dialog: Dialog? = mDialog,
+        @DimenRes maxWidthRes: Int = R.dimen.dialog_max_width,
+        @DimenRes horizontalMarginRes: Int = R.dimen.dialog_padding_horizontal,
+    ) {
+        val target = dialog ?: return
+        val context = target.context
+        val maxWidth = context.resources.getDimensionPixelSize(maxWidthRes)
+        val margin = context.resources.getDimensionPixelSize(horizontalMarginRes)
+        val availableWidth = context.resources.displayMetrics.widthPixels - margin * 2
+        if (availableWidth <= 0) return
+        target.window?.setLayout(
+            minOf(availableWidth, maxWidth),
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
     }
 
     // endregion

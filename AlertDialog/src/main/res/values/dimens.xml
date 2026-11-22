@@ -38,4 +38,16 @@
     <dimen name="text_title_size">16sp</dimen>
     <dimen name="text_message_size">14sp</dimen>
     <dimen name="text_message_code_size">12sp</dimen>
+
+    <!-- Material 3 shared dialog tokens -->
+    <dimen name="dialog_spacing_xs">4dp</dimen>
+    <dimen name="dialog_spacing_s">8dp</dimen>
+    <dimen name="dialog_spacing_m">12dp</dimen>
+    <dimen name="dialog_spacing_l">16dp</dimen>
+    <dimen name="dialog_spacing_xl">24dp</dimen>
+    <dimen name="dialog_padding_horizontal">24dp</dimen>
+    <dimen name="dialog_padding_top">24dp</dimen>
+    <dimen name="dialog_actions_padding">12dp</dimen>
+    <dimen name="dialog_button_min_height">48dp</dimen>
+    <dimen name="dialog_max_width">560dp</dimen>
 </resources>

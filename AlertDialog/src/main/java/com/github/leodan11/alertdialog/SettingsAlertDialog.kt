@@ -50,6 +50,7 @@ class SettingsAlertDialog private constructor(
         builder.setCancelable(mCancelable)
         // Create and show dialog
         mDialog = builder.create()
+        applyResponsiveMaxWidth()
         mDialog?.window?.apply {
             mGravity?.let { setGravity(it) }
         }

@@ -84,7 +84,7 @@
 
         <include
             android:id="@+id/input_actions"
-            layout="@layout/m_alert_dialog_actions_v2"
+            layout="@layout/m_alert_dialog_actions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 

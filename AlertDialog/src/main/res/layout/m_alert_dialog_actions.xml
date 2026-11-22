@@ -13,14 +13,15 @@
         android:gravity="bottom"
         android:layoutDirection="locale"
         android:orientation="horizontal"
-        android:padding="@dimen/dimen_12">
+        android:padding="@dimen/dialog_actions_padding">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonActionNegativeAlertDialog"
-            style="?attr/buttonBarNeutralButtonStyle"
+            style="?attr/buttonBarNegativeButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="@string/button_negative_speakable_text_value" />
+            android:contentDescription="@string/button_negative_speakable_text_value"
+            android:minHeight="@dimen/dialog_button_min_height" />
 
         <Space
             android:id="@+id/spacer"
@@ -30,17 +31,20 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonActionNeutralAlertDialog"
-            style="?attr/buttonBarNegativeButtonStyle"
+            style="?attr/buttonBarNeutralButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="@string/button_neutral_speakable_text_value" />
+            android:contentDescription="@string/button_neutral_speakable_text_value"
+            android:minHeight="@dimen/dialog_button_min_height"
+            android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonActionPositiveAlertDialog"
             style="?attr/buttonBarPositiveButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="@string/button_positive_speakable_text_value" />
+            android:contentDescription="@string/button_positive_speakable_text_value"
+            android:minHeight="@dimen/dialog_button_min_height" />
 
     </com.github.leodan11.customview.layout.ButtonBarLayout>
 
