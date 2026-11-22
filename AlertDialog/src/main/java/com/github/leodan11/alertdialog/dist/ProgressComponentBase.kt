@@ -1,5 +1,7 @@
 package com.github.leodan11.alertdialog.dist
 
+import com.github.leodan11.alertdialog.core.ComponentBase
+
 import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
@@ -58,9 +60,9 @@ abstract class ProgressComponentBase(
     protected open var mIndeterminate: Boolean,
     protected open var mMax: Int,
     protected open var mNegativeButton: ButtonAlertDialog?,
-) : DialogAlertInterface {
+) : ComponentBase<ProgressComponentBase>(), DialogAlertInterface {
 
-    open val isShowing: Boolean get() = mDialog?.isShowing ?: false
+    override open val isShowing: Boolean get() = mDialog?.isShowing ?: false
     private lateinit var binding: MDialogProgressBarBinding
     private val mProgressPercentFormat: NumberFormat by lazy {
         NumberFormat.getPercentInstance().apply {
@@ -69,7 +71,6 @@ abstract class ProgressComponentBase(
     }
     private var mViewUpdateHandler: Handler? = null
     private val mProgressNumberFormat: String = "%1d/%2d"
-    protected open var mDialog: Dialog? = null
     protected open lateinit var mProgressCircular: CircularProgressIndicator
     protected open lateinit var mProgressLinear: LinearProgressIndicator
     protected open lateinit var mTextViewLinear: TextView
@@ -176,7 +177,7 @@ abstract class ProgressComponentBase(
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        return binding.root
+        return binding.root.also { registerDialogContent(mContext, it) }
     }
 
     /**
@@ -207,7 +208,7 @@ abstract class ProgressComponentBase(
      * Note that you should not override this method to do initialization when the dialog is shown.
      *
      */
-    open fun show() {
+    override open fun show() {
         if (mDialog != null) mDialog?.show()
         else throwNullDialog()
     }
@@ -327,9 +328,6 @@ abstract class ProgressComponentBase(
         mOnShowListener?.onShow(this)
     }
 
-    private fun throwNullDialog() {
-        throw NullPointerException("Called method on null Dialog. Create dialog using `Builder` before calling on Dialog")
-    }
 
     /**
      * Creates a builder for an alert dialog that uses the default alert dialog theme.

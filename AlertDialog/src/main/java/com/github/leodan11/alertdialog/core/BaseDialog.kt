@@ -30,9 +30,9 @@ abstract class BaseDialog<T : BaseDialog<T>> {
 
     // region Lifecycle
 
-    /** Context reference. Subclasses may override to expose their own context. */
+    /** Context reference used by shared dialog services. */
     @Volatile
-    protected open var mContext: Context? = null
+    protected open var dialogContext: Context? = null
 
     /** Dialog reference. Subclasses may override to expose their own dialog. */
     @Volatile
@@ -89,13 +89,13 @@ abstract class BaseDialog<T : BaseDialog<T>> {
     /**
      * Returns the context used by this dialog, if any.
      */
-    open fun getSafeContext(): Context? = mContext
+    open fun getSafeContext(): Context? = dialogContext
 
     /**
      * Checks whether the current configuration is in night (dark) mode.
      */
     open fun isNightModeActive(): Boolean {
-        return FontUtils.isNightModeActive(mContext)
+        return FontUtils.isNightModeActive(dialogContext)
     }
 
     /**
@@ -138,7 +138,7 @@ abstract class BaseDialog<T : BaseDialog<T>> {
      *         attribute is not declared.
      */
     open fun getDialogFontStyle(): FontStyle {
-        val context = mContext ?: return FontStyle.MONTSERRATT
+        val context = dialogContext ?: return FontStyle.MONTSERRATT
         val value = TypedValue()
         if (!context.theme.resolveAttribute(R.attr.materialDialogFontStyle, value, true)) {
             return FontStyle.MONTSERRATT
@@ -168,7 +168,7 @@ abstract class BaseDialog<T : BaseDialog<T>> {
      * Resolves a theme attribute into a color integer, or null when it is not declared.
      */
     protected open fun resolveThemeColorOrNull(@AttrRes attr: Int): Int? {
-        val context = mContext ?: return null
+        val context = dialogContext ?: return null
         val value = TypedValue()
         if (!context.theme.resolveAttribute(attr, value, true)) return null
         return if (value.resourceId != 0) {
@@ -189,7 +189,7 @@ abstract class BaseDialog<T : BaseDialog<T>> {
      * @param fontStyle Font style to apply.
      */
     open fun applyFontTo(view: TextView, fontStyle: FontStyle? = null) {
-        FontUtils.applyFontTo(view, mContext, fontStyle ?: getDialogFontStyle())
+        FontUtils.applyFontTo(view, dialogContext, fontStyle ?: getDialogFontStyle())
     }
 
     // endregion

@@ -48,6 +48,22 @@ FontUtils.applyFontTo(textView, context, FontStyle.CUSTOM_RESOURCE, R.font.my_fo
 val typeface = FontUtils.getTypeface(context, FontStyle.HELVETICA)
 ```
 
+### 2.1 Runtime font overrides
+
+All built-in dialogs now inherit the shared `ComponentBase` typography API.
+After `create()`, callers can update a visible dialog without recreating it:
+
+```kotlin
+dialog.setFontStyle(FontStyle.ROBOTO)
+dialog.setCustomFont(R.font.my_font)
+dialog.clearFontStyleOverride()
+```
+
+`setCustomFont` accepts a `font` resource and safely restores the theme font
+when the supplied resource is invalid. `clearFontStyleOverride` also restores
+the value from `materialDialogFontStyle`. iOS dialogs retain Helvetica until a
+runtime override is explicitly selected.
+
 ### 3. Auto light/dark theming
 
 New style attributes are available:

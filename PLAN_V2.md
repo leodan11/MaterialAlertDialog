@@ -327,16 +327,21 @@ com.github.leodan11.alertdialog
 
 ### 5.4 Recomendadas
 
-1. **Reducir duplicación en `dist/`**
-   - Extraer helpers internos para vincular la barra de acciones y aplicar título/mensaje/fuentes.
-   - No crear jerarquías nuevas si no reducen complejidad real.
-2. **Animaciones**
+1. **Migración de componentes a la base compartida** — Completado
+   - Los `dist/*ComponentBase` heredan de `ComponentBase`, conservando builders, callbacks y comportamiento particular.
+   - El ciclo de vida, `mDialog`, `isShowing`, resolución de tema y tipografía quedan centralizados; los bindings y la composición visual siguen siendo locales.
+2. **Cambio de fuente en tiempo de ejecución** — Completado
+   - Cada diálogo expone `setFontStyle(FontStyle)`, `setCustomFont(@FontRes Int)` y `clearFontStyleOverride()` mediante la base compartida.
+   - El cambio actualiza de inmediato los `TextView` de la vista activa, conserva el override para el binding y restaura la fuente de tema ante un recurso inválido o al limpiar el override.
+   - iOS conserva Helvetica hasta que el consumidor establezca explícitamente una sustitución.
+   - La API está documentada y cubierta por pruebas instrumentadas compilables.
+3. **Animaciones**
    - Unificar duración/easing de entrada y salida.
    - Respetar configuraciones de accesibilidad (reducir movimiento cuando aplique).
-3. **Robustez**
+4. **Robustez**
    - Evitar dobles aperturas y diálogos huérfanos por cambios de ciclo de vida.
    - Revisar uso de contexto/Activity y referencias estáticas.
-4. **Tablets**
+5. **Tablets**
    - Extender variantes `sw600dp` donde aporte valor real, no por duplicar layouts.
 
 ### 5.5 Opcionales
@@ -370,6 +375,8 @@ Cada lote debe: editar → compilar → lint → commit. Los lotes visuales incl
   - Completado: max-width responsive, tokens M3, tipografía About, scroll de detalles y altura landscape.
 - [x] **Lote C — Formularios:** Input, SignIn y VerificationCode con campos M3, teclado, insets y OTP adaptable.
   - Completado: scroll con acciones fijas, resize ante teclado, radio de campos tokenizado, OTP adaptable y variante tablet alineada.
+- [x] **Lote C.5 — Base compartida y fuentes dinámicas:** componentes `dist/` migrados a `ComponentBase` y cambio de fuente habilitado sobre diálogos visibles.
+  - Completado: ciclo de vida y tipografía centralizados, contrato público de fuentes dinámicas, pruebas instrumentadas compilables y documentación.
 - [ ] **Lote D — Progreso y animación:** Progress, ProgressVector, Vector y Lottie con jerarquía y alturas adaptables.
 - [ ] **Lote E — iOS:** IOSAlertDialog e IOSProgressDialog con contraste, ancho máximo y botones apilables sin perder Helvetica.
 - [ ] **Lote F — Chroma y tablet:** adaptar Chroma, extender `sw600dp`, límites de ancho y validación en landscape.
@@ -432,3 +439,5 @@ Este archivo se elimina cuando se cumpla todo lo siguiente:
 | 2026-11-21 | — | Lote A completado: barra de acciones única, tokens M3, scroll y ancho máximo responsive |
 | 2026-11-21 | — | Lote B completado: About, Centered y Events con M3, max-width y ajustes landscape |
 | 2026-11-21 | — | Lote C completado: formularios M3, teclado, OTP adaptable y layout tablet responsive |
+| 2026-11-21 | — | Añadido Lote C.5: migración a base compartida y cambio de fuente en diálogos visibles |
+| 2026-11-21 | — | Lote C.5 completado: ComponentBase unificado, fuentes dinámicas, pruebas y documentación |

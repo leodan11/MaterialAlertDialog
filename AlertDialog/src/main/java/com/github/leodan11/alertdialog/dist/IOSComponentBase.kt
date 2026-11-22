@@ -1,5 +1,7 @@
 package com.github.leodan11.alertdialog.dist
 
+import com.github.leodan11.alertdialog.core.ComponentBase
+
 import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
@@ -42,12 +44,11 @@ abstract class IOSComponentBase(
     protected open var mPositiveButton: ButtonAlertDialog?,
     protected open var mNeutralButton: ButtonAlertDialog?,
     protected open var mNegativeButton: ButtonAlertDialog?,
-) : DialogAlertInterface {
+) : ComponentBase<IOSComponentBase>(), DialogAlertInterface {
 
-    open val isShowing: Boolean get() = mDialog?.isShowing ?: false
+    override open val isShowing: Boolean get() = mDialog?.isShowing ?: false
     private lateinit var binding: IosAlertDialogBinding
     private var mCountDownTimer: CountDownTimer? = null
-    protected open var mDialog: Dialog? = null
     protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null
     protected open var mOnCancelListener: DialogAlertInterface.OnCancelListener? = null
     protected open var mOnShowListener: DialogAlertInterface.OnShowListener? = null
@@ -149,7 +150,7 @@ abstract class IOSComponentBase(
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        return binding.root
+        return binding.root.also { registerDialogContent(mContext, it) }
     }
 
     /**
@@ -184,7 +185,7 @@ abstract class IOSComponentBase(
      * Note that you should not override this method to do initialization when the dialog is shown.
      *
      */
-    open fun show() {
+    override open fun show() {
         if (mDialog != null) {
             mDialog?.show()
             mCountDownTimer?.start()
@@ -259,9 +260,6 @@ abstract class IOSComponentBase(
         mOnShowListener?.onShow(this)
     }
 
-    private fun throwNullDialog() {
-        throw NullPointerException("Called method on null Dialog. Create dialog using `Builder` before calling on Dialog")
-    }
 
     /**
      * Creates a builder for an alert dialog that uses the default alert dialog theme.

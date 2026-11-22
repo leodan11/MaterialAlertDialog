@@ -1,5 +1,7 @@
 package com.github.leodan11.alertdialog.dist
 
+import com.github.leodan11.alertdialog.core.ComponentBase
+
 import android.app.Dialog
 import android.content.Context
 import android.os.Handler
@@ -23,12 +25,11 @@ abstract class LottieComponentBase protected constructor(
     protected open var mCancelable: Boolean,
     protected open var mLayoutHeight: Int? = null,
     protected open var mTimeout: Long? = null,
-) : DialogAlertInterface {
+) : ComponentBase<LottieComponentBase>(), DialogAlertInterface {
 
-    open val isShowing: Boolean get() = mDialog?.isShowing ?: false
+    override open val isShowing: Boolean get() = mDialog?.isShowing ?: false
     private lateinit var animationView: LottieAnimationView
     private lateinit var binding: MAlertDialogLottieBinding
-    protected open var mDialog: Dialog? = null
     protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null
     protected open var mOnCancelListener: DialogAlertInterface.OnCancelListener? = null
     protected open var mOnShowListener: DialogAlertInterface.OnShowListener? = null
@@ -55,7 +56,7 @@ abstract class LottieComponentBase protected constructor(
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        return binding.root
+        return binding.root.also { registerDialogContent(mContext, it) }
     }
 
 
@@ -91,7 +92,7 @@ abstract class LottieComponentBase protected constructor(
      * Note that you should not override this method to do initialization when the dialog is shown.
      *
      */
-    open fun show() {
+    override open fun show() {
         if (mDialog != null) {
             mDialog?.show()
         } else throwNullDialog()
@@ -152,9 +153,6 @@ abstract class LottieComponentBase protected constructor(
         mOnShowListener?.onShow(this)
     }
 
-    private fun throwNullDialog() {
-        throw NullPointerException("Called method on null Dialog. Create dialog using `Builder` before calling on Dialog")
-    }
 
     /**
      * Creates a builder for an alert dialog that uses the default alert dialog theme.

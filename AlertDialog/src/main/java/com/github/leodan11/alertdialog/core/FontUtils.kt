@@ -95,6 +95,18 @@ object FontUtils {
     }
 
     /**
+     * Checks whether [fontRes] identifies a font resource in [context].
+     */
+    fun isFontResource(context: Context?, @FontRes fontRes: Int): Boolean {
+        if (context == null || fontRes == 0) return false
+        return try {
+            context.resources.getResourceTypeName(fontRes) == "font"
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /**
      * Checks whether the given context is currently in night (dark) mode.
      *
      * @param context Context to inspect. May be null.

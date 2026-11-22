@@ -49,7 +49,7 @@ abstract class SettingsComponentBase(
     private lateinit var binding: MSettingsDialogBinding
 
     init {
-        mContext = context
+        dialogContext = context
     }
 
     /**
@@ -62,7 +62,7 @@ abstract class SettingsComponentBase(
         container: ViewGroup? = null
     ): View {
         binding = MSettingsDialogBinding.inflate(layoutInflater, container, false)
-        val context = requireNotNull(mContext) { "Context is not available" }
+        val context = requireNotNull(dialogContext) { "Context is not available" }
         val primaryColor = getColorPrimary()
         val primaryTint = ColorStateList.valueOf(primaryColor)
 
@@ -136,7 +136,7 @@ abstract class SettingsComponentBase(
             }
         }
 
-        return binding.root
+        return binding.root.also { registerDialogContent(context, it) }
     }
 
     /**

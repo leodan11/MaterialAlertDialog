@@ -1,13 +1,16 @@
 package com.github.leodan11.alertdialog.core
 
+import android.content.Context
 import android.graphics.Typeface
 import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
+import androidx.annotation.FontRes
 
 /**
  * Core ComponentBase that inherits from BaseDialog.
- * Provides reusable helpers for dialogs: typeface application and
- * native animations.
+ * Provides reusable helpers for dialogs: lifecycle, typeface application,
+ * runtime font overrides and native animations.
  *
  * This class is optional. Existing dialog components in `dist/` keep their
  * own implementations and public API; new components can extend this class
@@ -20,6 +23,60 @@ import android.widget.TextView
  */
 abstract class ComponentBase<T : ComponentBase<T>> : BaseDialog<T>() {
 
+    private var fontStyleOverride: FontStyle? = null
+
+    @FontRes
+    private var customFontOverride: Int? = null
+
+    private var contentView: View? = null
+
+    /**
+     * Registers the dialog context and its active content view.
+     *
+     * Components should call this after inflating their ViewBinding so shared
+     * services can apply theme and font changes without recreating the dialog.
+     */
+    protected fun registerDialogContent(context: Context, view: View) {
+        dialogContext = context
+        contentView = view
+        applyActiveFontOverride()
+    }
+
+    /**
+     * Changes the dialog font immediately, including when it is already visible.
+     */
+    open fun setFontStyle(fontStyle: FontStyle) {
+        fontStyleOverride = fontStyle
+        if (fontStyle != FontStyle.CUSTOM_RESOURCE) {
+            customFontOverride = null
+        }
+        applyActiveFontOverride()
+    }
+
+    /**
+     * Changes the dialog font to an application font resource immediately.
+     * Invalid resources safely fall back to the font defined by the dialog theme.
+     */
+    open fun setCustomFont(@FontRes fontRes: Int) {
+        if (FontUtils.isFontResource(dialogContext, fontRes)) {
+            fontStyleOverride = FontStyle.CUSTOM_RESOURCE
+            customFontOverride = fontRes
+        } else {
+            fontStyleOverride = null
+            customFontOverride = null
+        }
+        applyActiveFontOverride()
+    }
+
+    /**
+     * Clears a runtime font override and restores the font defined by the theme.
+     */
+    open fun clearFontStyleOverride() {
+        fontStyleOverride = null
+        customFontOverride = null
+        applyActiveFontOverride()
+    }
+
     /**
      * Applies a font style to a [TextView].
      *
@@ -27,7 +84,15 @@ abstract class ComponentBase<T : ComponentBase<T>> : BaseDialog<T>() {
      * @param fontStyle Font style to apply.
      */
     override fun applyFontTo(view: TextView, fontStyle: FontStyle?) {
-        FontUtils.applyFontTo(view, mContext, fontStyle ?: getDialogFontStyle())
+        val textStyle = view.typeface?.style ?: Typeface.NORMAL
+        view.typeface = Typeface.create(
+            FontUtils.getTypeface(
+                dialogContext,
+                fontStyle ?: fontStyleOverride ?: getDialogFontStyle(),
+                customFontOverride
+            ),
+            textStyle
+        )
     }
 
     /**
@@ -46,7 +111,26 @@ abstract class ComponentBase<T : ComponentBase<T>> : BaseDialog<T>() {
      * Resolves the [Typeface] for the given style using this dialog context.
      */
     open fun resolveTypeface(fontStyle: FontStyle? = null): Typeface {
-        return FontUtils.getTypeface(mContext, fontStyle ?: getDialogFontStyle())
+        return FontUtils.getTypeface(
+            dialogContext,
+            fontStyle ?: fontStyleOverride ?: getDialogFontStyle(),
+            customFontOverride
+        )
+    }
+
+    private fun applyActiveFontOverride() {
+        contentView?.let(::applyFontRecursively)
+    }
+
+    private fun applyFontRecursively(view: View) {
+        if (view is TextView) {
+            applyFontTo(view)
+        }
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) {
+                applyFontRecursively(view.getChildAt(index))
+            }
+        }
     }
 
     // region Animation helpers

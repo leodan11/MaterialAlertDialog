@@ -74,6 +74,22 @@ dependencies {
 A beautiful, fluid, and extensible dialogs API for Kotlin & Android.
 See the [documentation](https://github.com/leodan11/MaterialAlertDialog/wiki) for examples and general usage of this library.
 
+### Runtime font changes
+
+Every built-in dialog can update its typography after creation, including while
+it is visible. The theme's `materialDialogFontStyle` remains the default.
+
+```kotlin
+val dialog = MaterialAlertDialogInput.Builder(context)
+    .setInputHint("Name")
+    .create()
+
+dialog.show()
+dialog.setFontStyle(FontStyle.ROBOTO)
+dialog.setCustomFont(R.font.my_font)
+dialog.clearFontStyleOverride()
+```
+
 License
 -------
 
