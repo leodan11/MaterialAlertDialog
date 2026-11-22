@@ -8,33 +8,30 @@ import com.github.leodan11.alertdialog.core.FontStyle
  * Shared v2 builder infrastructure.
  *
  * Concrete builders keep only dialog-specific options. Cross-cutting
- * configuration is stored here and applied exactly once by [create].
+ * configuration is stored here and applied exactly once by `create`.
  */
 abstract class DialogBuilder<SELF : DialogBuilder<SELF>> : AlertBuilder() {
 
-    private var fontStyle: FontStyle? = null
-
-    @FontRes
-    private var customFontRes: Int? = null
+    protected val configuration = DialogConfiguration()
 
     @Suppress("UNCHECKED_CAST")
     private fun self(): SELF = this as SELF
 
     fun setFontStyle(fontStyle: FontStyle): SELF {
-        this.fontStyle = fontStyle
-        customFontRes = null
+        configuration.fontStyle = fontStyle
+        configuration.customFontRes = null
         return self()
     }
 
     fun setCustomFont(@FontRes fontRes: Int): SELF {
-        customFontRes = fontRes
-        fontStyle = FontStyle.CUSTOM_RESOURCE
+        configuration.customFontRes = fontRes
+        configuration.fontStyle = FontStyle.CUSTOM_RESOURCE
         return self()
     }
 
     protected fun <D : ComponentBase<*>> applyCommonConfiguration(dialog: D): D {
-        customFontRes?.let(dialog::setCustomFont)
-            ?: fontStyle?.let(dialog::setFontStyle)
+        configuration.customFontRes?.let(dialog::setCustomFont)
+            ?: configuration.fontStyle?.let(dialog::setFontStyle)
         return dialog
     }
 }

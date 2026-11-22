@@ -344,7 +344,8 @@ com.github.leodan11.alertdialog
    - Conserva la API y los datos actuales sin dependencias nuevas.
 0.2 **Base de Builders v2** — Pendiente, alta prioridad
    - Sustituir `AlertBuilder` por un `DialogBuilder` tipado como única fuente de configuración común previa a `create()`.
-   - Centralizar fuente inicial/personalizada, cancelabilidad, gravedad, botones y configuración visual compartida; los builders concretos conservan únicamente propiedades específicas.
+   - Centralizar en `DialogConfiguration` icono, tint, título, mensaje, botones, cancelabilidad, gravedad y fuente inicial/personalizada; los builders concretos conservan únicamente propiedades específicas.
+   - Migrar por familias los campos repetidos y eliminar sus copias locales una vez que consuman la configuración común.
    - Eliminar builders, atributos XML y APIs legacy sin adaptadores de compatibilidad. Documentar la migración desde v1.x.
 0.3 **Enlaces y error de servidor seguro** — Pendiente
    - Permitir enlaces HTTPS en legalese/detalles de About y acciones explícitas que los abran mediante `ACTION_VIEW`.
