@@ -69,18 +69,18 @@ class MaterialAlertDialogCentered private constructor(
         override fun createDialog(): MaterialAlertDialogCentered {
             return MaterialAlertDialogCentered(
                 mContext = context,
-                icon = icon,
+                icon = configuration.icon,
                 image = bitmap,
                 jsonAnimation = jsonAnimation,
                 backgroundColorTint = iconTint,
-                title = title,
-                message = message,
+                title = configuration.title,
+                message = configuration.message,
                 mCountDownTimer = countDownTimer,
-                mCancelable = isCancelable,
-                mGravity = gravity,
-                mPositiveButton = positiveButton,
-                mNeutralButton = neutralButton,
-                mNegativeButton = negativeButton
+                mCancelable = configuration.cancelable,
+                mGravity = configuration.gravity,
+                mPositiveButton = configuration.positiveButton,
+                mNeutralButton = configuration.neutralButton,
+                mNegativeButton = configuration.negativeButton
             )
         }
     }

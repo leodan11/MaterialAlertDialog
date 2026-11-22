@@ -241,18 +241,10 @@ abstract class CenteredComponentBase(
     abstract class Builder<D : CenteredComponentBase>(protected open val context: Context) :
         DialogBuilder<Builder<D>>() {
 
-        protected open var icon: IconAlert? = null
         protected open var iconTint: IconTintAlert? = null
         protected open var bitmap: IconAlert? = null
         protected open var jsonAnimation: RawAlertDialog? = null
         protected open var countDownTimer: ButtonCountDownTimer? = null
-        protected open var title: TitleAlert? = null
-        protected open var message: MessageAlert<*>? = null
-        protected open var isCancelable: Boolean = true
-        protected open var gravity: Int? = null
-        protected open var positiveButton: ButtonAlertDialog? = null
-        protected open var neutralButton: ButtonAlertDialog? = null
-        protected open var negativeButton: ButtonAlertDialog? = null
 
         /**
          * Set the [Drawable] to be used in the title.
@@ -263,7 +255,7 @@ abstract class CenteredComponentBase(
          *
          */
         fun setIcon(icon: Drawable): Builder<D> {
-            this.icon = IconAlert(icon)
+            configuration.icon = IconAlert(icon)
             return this
         }
 
@@ -277,7 +269,7 @@ abstract class CenteredComponentBase(
          *
          */
         fun setIcon(@DrawableRes icon: Int): Builder<D> {
-            this.icon = IconAlert(icon)
+            configuration.icon = IconAlert(icon)
             return this
         }
 
@@ -466,7 +458,7 @@ abstract class CenteredComponentBase(
          *
          */
         fun setTitle(title: String, alignment: Alert.TextAlignment): Builder<D> {
-            this.title = TitleAlert(title, alignment)
+            configuration.title = TitleAlert(title, alignment)
             return this
         }
 
@@ -483,7 +475,7 @@ abstract class CenteredComponentBase(
          *
          */
         fun setTitle(@StringRes title: Int, alignment: Alert.TextAlignment): Builder<D> {
-            this.title = TitleAlert(context.getString(title), alignment)
+            configuration.title = TitleAlert(context.getString(title), alignment)
             return this
         }
 
@@ -525,7 +517,7 @@ abstract class CenteredComponentBase(
          *
          */
         fun setMessage(message: String, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.text(message, alignment)
+            configuration.message = MessageAlert.text(message, alignment)
             return this
         }
 
@@ -542,7 +534,7 @@ abstract class CenteredComponentBase(
          *
          */
         fun setMessage(@StringRes message: Int, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.text(context.getString(message), alignment)
+            configuration.message = MessageAlert.text(context.getString(message), alignment)
             return this
         }
 
@@ -571,7 +563,7 @@ abstract class CenteredComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setMessage(message: Spanned, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.spanned(text = message, alignment = alignment)
+            configuration.message = MessageAlert.spanned(text = message, alignment = alignment)
             return this
         }
 
@@ -582,7 +574,7 @@ abstract class CenteredComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setCancelable(isCancelable: Boolean): Builder<D> {
-            this.isCancelable = isCancelable
+            configuration.cancelable = isCancelable
             return this
         }
 
@@ -594,7 +586,7 @@ abstract class CenteredComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setGravity(gravity: Int): Builder<D> {
-            this.gravity = gravity
+            configuration.gravity = gravity
             return this
         }
 
@@ -691,7 +683,7 @@ abstract class CenteredComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.negativeButton = initNegativeButton(text, icon, onClickListener)
+            configuration.negativeButton = initNegativeButton(text, icon, onClickListener)
             return this
         }
 
@@ -711,7 +703,7 @@ abstract class CenteredComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.negativeButton = initNegativeButton(context.getString(text), icon, onClickListener)
+            configuration.negativeButton = initNegativeButton(context.getString(text), icon, onClickListener)
             return this
         }
 
@@ -788,7 +780,7 @@ abstract class CenteredComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.neutralButton = initNeutralButton(text, icon, onClickListener)
+            configuration.neutralButton = initNeutralButton(text, icon, onClickListener)
             return this
         }
 
@@ -828,7 +820,7 @@ abstract class CenteredComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.neutralButton = initNeutralButton(context.getString(text), icon, onClickListener)
+            configuration.neutralButton = initNeutralButton(context.getString(text), icon, onClickListener)
             return this
         }
 
@@ -906,7 +898,7 @@ abstract class CenteredComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.positiveButton = initPositiveButton(text, icon, onClickListener)
+            configuration.positiveButton = initPositiveButton(text, icon, onClickListener)
             return this
         }
 
@@ -947,7 +939,7 @@ abstract class CenteredComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.positiveButton = initPositiveButton(context.getString(text), icon, onClickListener)
+            configuration.positiveButton = initPositiveButton(context.getString(text), icon, onClickListener)
             return this
         }
 
