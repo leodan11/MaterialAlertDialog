@@ -51,5 +51,6 @@
     <dimen name="dialog_button_min_height">48dp</dimen>
     <dimen name="dialog_field_corner_radius">10dp</dimen>
     <dimen name="dialog_otp_pin_padding">2dp</dimen>
+    <dimen name="dialog_lottie_max_height">280dp</dimen>
     <dimen name="dialog_max_width">560dp</dimen>
 </resources>

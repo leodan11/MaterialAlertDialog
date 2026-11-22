@@ -130,12 +130,12 @@ com.github.leodan11.alertdialog
 | `MaterialAlertDialogInput` | `m_alert_dialog_input.xml` | `InputComponentBase` | Entrada de texto | **Lote C:** M3 + teclado | Validar visualmente con fuente ampliada |
 | `MaterialAlertDialogSignIn` | `m_alert_dialog_login.xml` | `SignInComponentBase` | Login | **Lote C:** M3 + teclado | Validar visualmente con fuente ampliada |
 | `MaterialAlertDialogVerificationCode` | `m_alert_dialog_input_code.xml` (+ `sw600dp`) | `VerificationCodeComponentBase` | Código OTP | **Lote C:** OTP adaptable | Validar OTP y rotación en dispositivo |
-| `ProgressAlertDialog` | `m_dialog_progress_bar.xml` | `ProgressComponentBase` | Progreso determinado | Acento + estilo corregido | Revisar botones y contraste |
-| `ProgressVectorAlertDialog` | `m_dialog_progress.xml` | `ProgressVectorComponentBase` | Progreso con icono | Acento aplicado | Revisar icono y jerarquía |
-| `MaterialAlertDialogVector` | `m_dialog_progress_small.xml` | `VectorComponentBase` | Carga compacta | Acento aplicado | Revisar tamaño y mensaje |
+| `ProgressAlertDialog` | `m_dialog_progress_bar.xml` | `ProgressComponentBase` | Progreso determinado | **Lote D:** M3 + responsive | Validar visualmente con mensajes extensos |
+| `ProgressVectorAlertDialog` | `m_dialog_progress.xml` | `ProgressVectorComponentBase` | Progreso con icono | **Lote D:** M3 + responsive | Validar visualmente con mensajes extensos |
+| `MaterialAlertDialogVector` | `m_dialog_progress_small.xml` | `VectorComponentBase` | Carga compacta | **Lote D:** M3 + responsive | Validar fuente ampliada |
 | `IOSAlertDialog` | `ios_alert_dialog.xml` | `IOSComponentBase` | Estilo iOS | Acento aplicado | Mantener Helvetica; revisar contraste |
 | `IOSProgressDialog` | `ios_progress_alert_dialog.xml` | `ProgressIOSComponentBase` | Progreso iOS | Acento aplicado | Mantener identidad iOS |
-| `LottieAlertDialog` | `m_alert_dialog_lottie.xml` | `LottieComponentBase` | Animación Lottie | Base v2 | Revisar tamaño, tema y fallback |
+| `LottieAlertDialog` | `m_alert_dialog_lottie.xml` | `LottieComponentBase` | Animación Lottie | **Lote D:** límite responsive | Validar visualmente el fallback |
 | `MaterialChromaDialog` | `m_chroma_view.xml` | API propia | Selector de color | No migrado | Evaluar integración visual/tema |
 
 ---
@@ -201,6 +201,14 @@ com.github.leodan11.alertdialog
 - [x] Variante `sw600dp` alineada con scroll, tokens M3, accesibilidad y botones de 48 dp; conserva campos auxiliares en fila.
 - [x] Iconos decorativos excluidos de TalkBack; OTP etiquetado para lector de pantalla.
 - [x] `:AlertDialog:compileDebugKotlin`, `:AlertDialog:lintDebug` y `:app:assembleDebug` correctos.
+
+### 4.6 Lote D — Progreso y animación (completado)
+
+- [x] Ancho máximo responsive aplicado a Progress, ProgressVector, Vector y Lottie.
+- [x] Progreso: jerarquía y espaciados M3, iconos decorativos excluidos de TalkBack y botón cancelar con objetivo táctil de 48 dp.
+- [x] Vector compacto: superficie y espaciados refinados; la animación no duplica el mensaje para TalkBack.
+- [x] Lottie: altura máxima de 280 dp, reducida a 160 dp en landscape; animación decorativa fuera de TalkBack.
+- [x] `:AlertDialog:lintDebug`, `:AlertDialog:assembleRelease` y `:app:assembleDebug` correctos.
 
 ---
 
@@ -377,7 +385,8 @@ Cada lote debe: editar → compilar → lint → commit. Los lotes visuales incl
   - Completado: scroll con acciones fijas, resize ante teclado, radio de campos tokenizado, OTP adaptable y variante tablet alineada.
 - [x] **Lote C.5 — Base compartida y fuentes dinámicas:** componentes `dist/` migrados a `ComponentBase` y cambio de fuente habilitado sobre diálogos visibles.
   - Completado: ciclo de vida y tipografía centralizados, contrato público de fuentes dinámicas, pruebas instrumentadas compilables y documentación.
-- [ ] **Lote D — Progreso y animación:** Progress, ProgressVector, Vector y Lottie con jerarquía y alturas adaptables.
+- [x] **Lote D — Progreso y animación:** Progress, ProgressVector, Vector y Lottie con jerarquía y alturas adaptables.
+  - Completado: ancho responsive, espaciados M3, objetivos táctiles, semántica TalkBack y altura Lottie adaptable.
 - [ ] **Lote E — iOS:** IOSAlertDialog e IOSProgressDialog con contraste, ancho máximo y botones apilables sin perder Helvetica.
 - [ ] **Lote F — Chroma y tablet:** adaptar Chroma, extender `sw600dp`, límites de ancho y validación en landscape.
 - [ ] **Lote G — Documentación y pruebas:** README, migración, tests y matriz de smoke test visual/responsive.
@@ -441,3 +450,4 @@ Este archivo se elimina cuando se cumpla todo lo siguiente:
 | 2026-11-21 | — | Lote C completado: formularios M3, teclado, OTP adaptable y layout tablet responsive |
 | 2026-11-21 | — | Añadido Lote C.5: migración a base compartida y cambio de fuente en diálogos visibles |
 | 2026-11-21 | — | Lote C.5 completado: ComponentBase unificado, fuentes dinámicas, pruebas y documentación |
+| 2026-11-21 | — | Lote D completado: progreso y Lottie con M3, ancho responsive y altura landscape |

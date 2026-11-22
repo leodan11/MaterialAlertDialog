@@ -3,4 +3,5 @@
     <!-- Keep large hero images usable in landscape without covering the dialog content. -->
     <dimen name="dialog_image_view_notification_icon_height_large">100dp</dimen>
     <dimen name="dialog_image_view_notification_icon_width_large">100dp</dimen>
+    <dimen name="dialog_lottie_max_height">160dp</dimen>
 </resources>

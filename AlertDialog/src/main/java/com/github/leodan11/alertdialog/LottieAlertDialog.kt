@@ -3,6 +3,7 @@ package com.github.leodan11.alertdialog
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
+import com.github.leodan11.alertdialog.core.applyDialogResponsiveWidth
 import com.github.leodan11.alertdialog.dist.LottieComponentBase
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
@@ -39,6 +40,7 @@ class LottieAlertDialog private constructor(
         builder.setCancelable(mCancelable)
         // Create and show dialog
         mDialog = builder.create()
+        mDialog?.applyDialogResponsiveWidth()
         // Set Background Color
         mDialog?.window?.apply {
             mGravity?.let { setGravity(it) }

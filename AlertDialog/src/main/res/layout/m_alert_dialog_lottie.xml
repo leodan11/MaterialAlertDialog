@@ -4,6 +4,8 @@
     android:id="@+id/lottie_animation_view"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="@dimen/dimen_18"
+    android:layout_margin="@dimen/dialog_spacing_l"
+    android:maxHeight="@dimen/dialog_lottie_max_height"
+    android:importantForAccessibility="no"
     app:lottie_autoPlay="true"
     app:lottie_loop="true" />
