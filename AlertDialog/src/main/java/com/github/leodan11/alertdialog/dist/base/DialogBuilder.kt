@@ -3,6 +3,9 @@ package com.github.leodan11.alertdialog.dist.base
 import androidx.annotation.FontRes
 import com.github.leodan11.alertdialog.core.ComponentBase
 import com.github.leodan11.alertdialog.core.FontStyle
+import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
+import com.github.leodan11.alertdialog.io.models.ButtonAlertDialog
+import com.github.leodan11.alertdialog.io.models.ButtonIconAlert
 
 /**
  * Shared v2 builder infrastructure.
@@ -10,7 +13,7 @@ import com.github.leodan11.alertdialog.core.FontStyle
  * Concrete builders keep only dialog-specific options. Cross-cutting
  * configuration is stored here and applied exactly once by `create`.
  */
-abstract class DialogBuilder<SELF : DialogBuilder<SELF>> : AlertBuilder() {
+abstract class DialogBuilder<SELF : DialogBuilder<SELF>> {
 
     protected val configuration = DialogConfiguration()
 
@@ -34,4 +37,32 @@ abstract class DialogBuilder<SELF : DialogBuilder<SELF>> : AlertBuilder() {
             ?: configuration.fontStyle?.let(dialog::setFontStyle)
         return dialog
     }
+
+    protected fun initNegativeButton(
+        title: String,
+        icon: ButtonIconAlert,
+        voidListener: DialogAlertInterface.OnClickListener
+    ): ButtonAlertDialog = ButtonAlertDialog(title, icon, voidListener)
+
+    protected fun initNeutralButton(
+        title: String,
+        icon: ButtonIconAlert,
+        voidListener: DialogAlertInterface.OnClickListener
+    ): ButtonAlertDialog = ButtonAlertDialog(title, icon, voidListener)
+
+    protected fun initPositiveButton(
+        title: String,
+        icon: ButtonIconAlert,
+        voidListener: DialogAlertInterface.OnClickListener? = null,
+        contentValueListener: DialogAlertInterface.OnClickInputListener? = null,
+        verificationCodeListener: DialogAlertInterface.OnClickVerificationCodeListener? = null,
+        signInListener: DialogAlertInterface.OnClickSignInListener? = null
+    ): ButtonAlertDialog = ButtonAlertDialog(
+        title,
+        icon,
+        voidListener,
+        contentValueListener,
+        verificationCodeListener,
+        signInListener
+    )
 }
