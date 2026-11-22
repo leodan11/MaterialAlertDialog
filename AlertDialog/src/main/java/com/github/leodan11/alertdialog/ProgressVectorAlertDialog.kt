@@ -66,17 +66,17 @@ class ProgressVectorAlertDialog private constructor(
         override fun createDialog(): ProgressVectorAlertDialog {
             return ProgressVectorAlertDialog(
                 mContext = context,
-                icon = icon,
+                icon = configuration.icon,
                 tintColor = tintColor,
                 iconVectorDrawable = iconVectorDrawable,
                 mAnimatedVectorDrawable = isAnimatedVectorDrawable,
                 mAnimatedVectorDrawableLoop = isAnimatedVectorDrawableLoop,
-                title = title,
-                message = message,
-                mCancelable = isCancelable,
-                mGravity = gravity,
+                title = configuration.title,
+                message = configuration.message,
+                mCancelable = configuration.cancelable,
+                mGravity = configuration.gravity,
                 mTimeout = onTimeout,
-                mNegativeButton = negativeButton
+                mNegativeButton = configuration.negativeButton
             )
         }
 
