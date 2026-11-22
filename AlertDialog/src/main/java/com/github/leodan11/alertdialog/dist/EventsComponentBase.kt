@@ -443,7 +443,6 @@ abstract class EventsComponentBase(
     abstract class Builder<D : EventsComponentBase>(protected val context: Context) :
         DialogBuilder<Builder<D>>() {
 
-        protected open var icon: IconAlert = IconAlert(context.applicationInfo.icon)
         protected open var backgroundColorSpanInt: Int? = null
         protected open var backgroundColorSpan: Int? = null
         protected open var countDownTimer: ButtonCountDownTimer? = null
@@ -451,14 +450,11 @@ abstract class EventsComponentBase(
         protected open var detailsSpanLengthMax: SpanLength =
             SpanLength(DEFAULT_CHART_SEQUENCE_LENGTH_DETAILS, ReadMoreOption.TYPE_CHARACTER)
         protected open var type: Alert.State = Alert.State.CUSTOM
-        protected open var title: TitleAlert? = null
-        protected open var message: MessageAlert<*>? = null
         protected open var details: DetailsAlert<*>? = null
-        protected open var isCancelable: Boolean = true
-        protected open var gravity: Int? = null
-        protected open var positiveButton: ButtonAlertDialog? = null
-        protected open var neutralButton: ButtonAlertDialog? = null
-        protected open var negativeButton: ButtonAlertDialog? = null
+
+        init {
+            configuration.icon = IconAlert(context.applicationInfo.icon)
+        }
 
         /**
          * Set the [Drawable] to be used in the title.
@@ -469,7 +465,7 @@ abstract class EventsComponentBase(
          *
          */
         fun setIcon(icon: Drawable): Builder<D> {
-            this.icon = IconAlert(icon)
+            configuration.icon = IconAlert(icon)
             return this
         }
 
@@ -483,7 +479,7 @@ abstract class EventsComponentBase(
          *
          */
         fun setIcon(@DrawableRes icon: Int): Builder<D> {
-            this.icon = IconAlert(icon)
+            configuration.icon = IconAlert(icon)
             return this
         }
 
@@ -653,7 +649,7 @@ abstract class EventsComponentBase(
          *
          */
         fun setTitle(title: String, alignment: Alert.TextAlignment): Builder<D> {
-            this.title = TitleAlert(title, alignment)
+            configuration.title = TitleAlert(title, alignment)
             return this
         }
 
@@ -670,7 +666,7 @@ abstract class EventsComponentBase(
          *
          */
         fun setTitle(@StringRes title: Int, alignment: Alert.TextAlignment): Builder<D> {
-            this.title = TitleAlert(context.getString(title), alignment)
+            configuration.title = TitleAlert(context.getString(title), alignment)
             return this
         }
 
@@ -712,7 +708,7 @@ abstract class EventsComponentBase(
          *
          */
         fun setMessage(message: String, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.text(message, alignment)
+            configuration.message = MessageAlert.text(message, alignment)
             return this
         }
 
@@ -729,7 +725,7 @@ abstract class EventsComponentBase(
          *
          */
         fun setMessage(@StringRes message: Int, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.text(context.getString(message), alignment)
+            configuration.message = MessageAlert.text(context.getString(message), alignment)
             return this
         }
 
@@ -758,7 +754,7 @@ abstract class EventsComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setMessage(message: Spanned, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.spanned(text = message, alignment = alignment)
+            configuration.message = MessageAlert.spanned(text = message, alignment = alignment)
             return this
         }
 
@@ -841,7 +837,7 @@ abstract class EventsComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setCancelable(isCancelable: Boolean): Builder<D> {
-            this.isCancelable = isCancelable
+            configuration.cancelable = isCancelable
             return this
         }
 
@@ -853,7 +849,7 @@ abstract class EventsComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setGravity(gravity: Int): Builder<D> {
-            this.gravity = gravity
+            configuration.gravity = gravity
             return this
         }
 
@@ -950,7 +946,7 @@ abstract class EventsComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.negativeButton = initNegativeButton(text, icon, onClickListener)
+            configuration.negativeButton = initNegativeButton(text, icon, onClickListener)
             return this
         }
 
@@ -970,7 +966,7 @@ abstract class EventsComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.negativeButton = initNegativeButton(context.getString(text), icon, onClickListener)
+            configuration.negativeButton = initNegativeButton(context.getString(text), icon, onClickListener)
             return this
         }
 
@@ -1047,7 +1043,7 @@ abstract class EventsComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.neutralButton = initNeutralButton(text, icon, onClickListener)
+            configuration.neutralButton = initNeutralButton(text, icon, onClickListener)
             return this
         }
 
@@ -1087,7 +1083,7 @@ abstract class EventsComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.neutralButton = initNeutralButton(context.getString(text), icon, onClickListener)
+            configuration.neutralButton = initNeutralButton(context.getString(text), icon, onClickListener)
             return this
         }
 
@@ -1165,7 +1161,7 @@ abstract class EventsComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.positiveButton = initPositiveButton(text, icon, onClickListener)
+            configuration.positiveButton = initPositiveButton(text, icon, onClickListener)
             return this
         }
 
@@ -1206,7 +1202,7 @@ abstract class EventsComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.positiveButton = initPositiveButton(context.getString(text), icon, onClickListener)
+            configuration.positiveButton = initPositiveButton(context.getString(text), icon, onClickListener)
             return this
         }
 

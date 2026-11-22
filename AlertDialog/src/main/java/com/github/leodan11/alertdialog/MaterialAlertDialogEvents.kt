@@ -77,21 +77,21 @@ class MaterialAlertDialogEvents private constructor(
         override fun createDialog(): MaterialAlertDialogEvents {
             return MaterialAlertDialogEvents(
                 mContext = context,
-                icon = icon,
+                icon = requireNotNull(configuration.icon),
                 type = type,
                 backgroundColorSpanInt = backgroundColorSpanInt,
                 backgroundColorSpanResource = backgroundColorSpan,
                 mCountDownTimer = countDownTimer,
                 messageSpanLengthMax = messageSpanLengthMax,
-                title = title,
-                message = message,
+                title = configuration.title,
+                message = configuration.message,
                 details = details,
                 detailsSpanLengthMax = detailsSpanLengthMax,
-                mCancelable = isCancelable,
-                mGravity = gravity,
-                mPositiveButton = positiveButton,
-                mNeutralButton = neutralButton,
-                mNegativeButton = negativeButton
+                mCancelable = configuration.cancelable,
+                mGravity = configuration.gravity,
+                mPositiveButton = configuration.positiveButton,
+                mNeutralButton = configuration.neutralButton,
+                mNegativeButton = configuration.negativeButton
             )
         }
     }
