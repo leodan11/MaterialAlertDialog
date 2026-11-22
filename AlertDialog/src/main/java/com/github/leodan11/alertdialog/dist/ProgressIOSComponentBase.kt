@@ -143,9 +143,6 @@ abstract class ProgressIOSComponentBase(
     abstract class Builder<D : ProgressIOSComponentBase>(protected open val context: Context) :
         DialogBuilder<Builder<D>>() {
 
-        protected open var message: MessageAlert<*>? = null
-        protected open var isCancelable: Boolean = true
-        protected open var gravity: Int? = null
 
         /**
          * Sets the message to display.
@@ -185,7 +182,7 @@ abstract class ProgressIOSComponentBase(
          *
          */
         fun setMessage(message: String, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.text(message, alignment)
+            configuration.message = MessageAlert.text(message, alignment)
             return this
         }
 
@@ -202,7 +199,7 @@ abstract class ProgressIOSComponentBase(
          *
          */
         fun setMessage(@StringRes message: Int, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.text(context.getString(message), alignment)
+            configuration.message = MessageAlert.text(context.getString(message), alignment)
             return this
         }
 
@@ -231,7 +228,7 @@ abstract class ProgressIOSComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setMessage(message: Spanned, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.spanned(text = message, alignment = alignment)
+            configuration.message = MessageAlert.spanned(text = message, alignment = alignment)
             return this
         }
 
@@ -242,7 +239,7 @@ abstract class ProgressIOSComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setCancelable(isCancelable: Boolean): Builder<D> {
-            this.isCancelable = isCancelable
+            configuration.cancelable = isCancelable
             return this
         }
 
@@ -254,7 +251,7 @@ abstract class ProgressIOSComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setGravity(gravity: Int): Builder<D> {
-            this.gravity = gravity
+            configuration.gravity = gravity
             return this
         }
 

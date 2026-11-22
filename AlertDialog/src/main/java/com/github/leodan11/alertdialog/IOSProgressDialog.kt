@@ -48,9 +48,9 @@ class IOSProgressDialog private constructor(
         override fun createDialog(): IOSProgressDialog {
             return IOSProgressDialog(
                 mContext = context,
-                message = message,
-                mGravity = gravity,
-                mCancelable = isCancelable
+                message = configuration.message,
+                mGravity = configuration.gravity,
+                mCancelable = configuration.cancelable
             )
         }
 
