@@ -62,6 +62,7 @@
                 tools:text="@string/label_text_enter_the_code" />
 
             <HorizontalScrollView
+                android:id="@+id/otp_scroll_view"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/dialog_spacing_l"

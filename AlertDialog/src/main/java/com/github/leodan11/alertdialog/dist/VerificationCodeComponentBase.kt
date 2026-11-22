@@ -6,9 +6,11 @@ import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.os.CountDownTimer
 import android.text.Spanned
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
@@ -16,6 +18,7 @@ import androidx.annotation.IntRange
 import androidx.annotation.RestrictTo
 import androidx.annotation.StringRes
 import androidx.core.view.isVisible
+import androidx.core.view.doOnLayout
 import com.github.leodan11.alertdialog.MaterialAlertDialogVerificationCode
 import com.github.leodan11.alertdialog.R
 import com.github.leodan11.alertdialog.core.ComponentBase
@@ -103,6 +106,19 @@ abstract class VerificationCodeComponentBase(
                     setPinCount(mInputCodeLength)
                     setPinMask(mInputCodeMask)
                     setTextVisible(mShowInputCode)
+                }
+                otpScrollView.doOnLayout { scrollView ->
+                    val layoutParams = otpTextView.layoutParams as? FrameLayout.LayoutParams
+                        ?: return@doOnLayout
+                    val gravity = if (otpTextView.width > scrollView.width) {
+                        Gravity.START
+                    } else {
+                        Gravity.CENTER_HORIZONTAL
+                    }
+                    if (layoutParams.gravity != gravity) {
+                        layoutParams.gravity = gravity
+                        otpTextView.layoutParams = layoutParams
+                    }
                 }
                 // Set Background Tint
                 val mBackgroundTint: ColorStateList =

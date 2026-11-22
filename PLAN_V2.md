@@ -400,7 +400,7 @@ Cada lote debe: editar → compilar → lint → commit. Los lotes visuales incl
 - [x] **Lote B — Alertas:** About, Centered y Events con acabado Material 3 y scroll general.
   - Completado: max-width responsive, tokens M3, tipografía About, scroll de detalles y altura landscape.
 - [x] **Lote C — Formularios:** Input, SignIn y VerificationCode con campos M3, teclado, insets y OTP adaptable.
-  - Completado: scroll con acciones fijas, resize ante teclado, radio de campos tokenizado, OTP adaptable y variante tablet alineada.
+  - Completado: scroll con acciones fijas, resize ante teclado, radio de campos tokenizado, OTP adaptable y variante tablet alineada. El OTP se alinea al inicio y queda desplazable horizontalmente cuando sus casillas superan el ancho disponible.
 - [x] **Lote C.5 — Base compartida y fuentes dinámicas:** componentes `dist/` migrados a `ComponentBase` y cambio de fuente habilitado sobre diálogos visibles.
   - Completado: ciclo de vida y tipografía centralizados, contrato público de fuentes dinámicas, pruebas instrumentadas compilables y documentación.
 - [x] **Lote D — Progreso y animación:** Progress, ProgressVector, Vector y Lottie con jerarquía y alturas adaptables.
