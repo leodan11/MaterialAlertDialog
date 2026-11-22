@@ -64,14 +64,14 @@ class IOSAlertDialog private constructor(
             return IOSAlertDialog(
                 mContext = context,
                 mOrientationButton = orientationButton,
-                mTitle = title,
-                mMessage = message,
+                mTitle = configuration.title,
+                mMessage = configuration.message,
                 mCountDownTimer = countDownTimer,
-                mCancelable = isCancelable,
-                mGravity = gravity,
-                mPositiveButton = positiveButton,
-                mNeutralButton = neutralButton,
-                mNegativeButton = negativeButton
+                mCancelable = configuration.cancelable,
+                mGravity = configuration.gravity,
+                mPositiveButton = configuration.positiveButton,
+                mNeutralButton = configuration.neutralButton,
+                mNegativeButton = configuration.negativeButton
             )
         }
 
