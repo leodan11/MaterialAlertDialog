@@ -281,10 +281,7 @@ abstract class InputComponentBase(
     abstract class Builder<D : InputComponentBase>(protected val context: Context) :
         DialogBuilder<Builder<D>>() {
 
-        protected open var icon: IconAlert? = null
         protected open var iconTintColor: IconTintAlert? = null
-        protected open var title: TitleAlert? = null
-        protected open var message: MessageAlert<*>? = null
         protected open var maskedFormatter: String? = null
         protected open var boxCornerRadius: BoxCornerRadiusTextField? = null
         protected open var counterMaxLength: Int? = null
@@ -296,10 +293,10 @@ abstract class InputComponentBase(
         protected open var inputTextHelper: String? = null
         protected open var inputTextError: String? = null
         protected open var inputTextDefault: String? = null
-        protected open var isCancelable: Boolean = false
-        protected open var gravity: Int? = null
-        protected open var positiveButton: ButtonAlertDialog? = null
-        protected open var negativeButton: ButtonAlertDialog? = null
+
+        init {
+            configuration.cancelable = false
+        }
 
 
         /**
@@ -311,7 +308,7 @@ abstract class InputComponentBase(
          *
          */
         fun setIcon(icon: Drawable): Builder<D> {
-            this.icon = IconAlert(icon)
+            configuration.icon = IconAlert(icon)
             return this
         }
 
@@ -325,7 +322,7 @@ abstract class InputComponentBase(
          *
          */
         fun setIcon(@DrawableRes icon: Int): Builder<D> {
-            this.icon = IconAlert(icon)
+            configuration.icon = IconAlert(icon)
             return this
         }
 
@@ -439,7 +436,7 @@ abstract class InputComponentBase(
          *
          */
         fun setTitle(title: String, alignment: Alert.TextAlignment): Builder<D> {
-            this.title = TitleAlert(title, alignment)
+            configuration.title = TitleAlert(title, alignment)
             return this
         }
 
@@ -456,7 +453,7 @@ abstract class InputComponentBase(
          *
          */
         fun setTitle(@StringRes title: Int, alignment: Alert.TextAlignment): Builder<D> {
-            this.title = TitleAlert(context.getString(title), alignment)
+            configuration.title = TitleAlert(context.getString(title), alignment)
             return this
         }
 
@@ -498,7 +495,7 @@ abstract class InputComponentBase(
          *
          */
         fun setMessage(message: String, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.text(message, alignment)
+            configuration.message = MessageAlert.text(message, alignment)
             return this
         }
 
@@ -515,7 +512,7 @@ abstract class InputComponentBase(
          *
          */
         fun setMessage(@StringRes message: Int, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.text(context.getString(message), alignment)
+            configuration.message = MessageAlert.text(context.getString(message), alignment)
             return this
         }
 
@@ -544,7 +541,7 @@ abstract class InputComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setMessage(message: Spanned, alignment: Alert.TextAlignment): Builder<D> {
-            this.message = MessageAlert.spanned(text = message, alignment = alignment)
+            configuration.message = MessageAlert.spanned(text = message, alignment = alignment)
             return this
         }
 
@@ -727,7 +724,7 @@ abstract class InputComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setCancelable(isCancelable: Boolean): Builder<D> {
-            this.isCancelable = isCancelable
+            configuration.cancelable = isCancelable
             return this
         }
 
@@ -739,7 +736,7 @@ abstract class InputComponentBase(
          * @return [Builder] object to allow for chaining of calls to set methods
          */
         fun setGravity(gravity: Int): Builder<D> {
-            this.gravity = gravity
+            configuration.gravity = gravity
             return this
         }
 
@@ -943,7 +940,7 @@ abstract class InputComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.negativeButton = initNegativeButton(text, icon, onClickListener)
+            configuration.negativeButton = initNegativeButton(text, icon, onClickListener)
             return this
         }
 
@@ -963,7 +960,7 @@ abstract class InputComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickListener
         ): Builder<D> {
-            this.negativeButton = initNegativeButton(context.getString(text), icon, onClickListener)
+            configuration.negativeButton = initNegativeButton(context.getString(text), icon, onClickListener)
             return this
         }
 
@@ -1041,7 +1038,7 @@ abstract class InputComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickInputListener
         ): Builder<D> {
-            this.positiveButton =
+            configuration.positiveButton =
                 initPositiveButton(text, icon, contentValueListener = onClickListener)
             return this
         }
@@ -1083,7 +1080,7 @@ abstract class InputComponentBase(
             icon: ButtonIconAlert,
             onClickListener: DialogAlertInterface.OnClickInputListener
         ): Builder<D> {
-            this.positiveButton = initPositiveButton(
+            configuration.positiveButton = initPositiveButton(
                 context.getString(text),
                 icon,
                 contentValueListener = onClickListener

@@ -85,10 +85,10 @@ class MaterialAlertDialogInput private constructor(
         override fun createDialog(): MaterialAlertDialogInput {
             return MaterialAlertDialogInput(
                 mContext = context,
-                mIcon = icon,
+                mIcon = configuration.icon,
                 mTintColor = iconTintColor,
-                mTitle = title,
-                mMessage = message,
+                mTitle = configuration.title,
+                mMessage = configuration.message,
                 maskedFormatter = maskedFormatter,
                 mCountDownTimer = countDownTimer,
                 mCounterMaxLength = counterMaxLength,
@@ -99,10 +99,10 @@ class MaterialAlertDialogInput private constructor(
                 inputTextHelper = inputTextHelper,
                 inputTextError = inputTextError,
                 inputTextDefault = inputTextDefault,
-                mCancelable = isCancelable,
-                mGravity = gravity,
-                mPositiveButton = positiveButton,
-                mNegativeButton = negativeButton
+                mCancelable = configuration.cancelable,
+                mGravity = configuration.gravity,
+                mPositiveButton = configuration.positiveButton,
+                mNegativeButton = configuration.negativeButton
             )
         }
 
