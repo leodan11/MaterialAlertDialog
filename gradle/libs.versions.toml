@@ -1,7 +1,7 @@
 [versions]
 agp = "8.13.2"
-appcompat = "1.7.1"
-constraintlayout = "2.2.1"
+appcompat = "1.8.0"
+constraintlayout = "2.2.2"
 coreKtx = "1.18.0"
 customView = "5.0.2"
 espressoCore = "3.7.0"
@@ -26,7 +26,6 @@ junit = { module = "junit:junit", version.ref = "junit" }
 k-extensions-color = { module = "com.github.leodan11.KExtensions:color", version.ref = "kExtensions" }
 k-extensions-context = { module = "com.github.leodan11.KExtensions:context", version.ref = "kExtensions" }
 k-extensions-core = { module = "com.github.leodan11.KExtensions:core", version.ref = "kExtensions" }
-k-extensions-number = { module = "com.github.leodan11.KExtensions:number", version.ref = "kExtensions" }
 k-extensions-views = { module = "com.github.leodan11.KExtensions:views", version.ref = "kExtensions" }
 lottie = { module = "com.airbnb.android:lottie", version.ref = "lottie" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
