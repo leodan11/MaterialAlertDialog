@@ -17,7 +17,6 @@ import com.github.leodan11.alertdialog.MaterialAlertDialogVector
 import com.github.leodan11.alertdialog.MaterialAlertDialogVerificationCode
 import com.github.leodan11.alertdialog.ProgressAlertDialog
 import com.github.leodan11.alertdialog.ProgressVectorAlertDialog
-import com.github.leodan11.alertdialog.R as AlertDialogR
 import com.github.leodan11.alertdialog.SettingsAlertDialog
 import com.github.leodan11.alertdialog.api.chroma.ColorMode
 import com.github.leodan11.alertdialog.api.chroma.ColorSelectListener
@@ -27,6 +26,7 @@ import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
 import com.github.leodan11.alertdialog.io.content.materialAlertDialogSignIn
 import com.github.leodan11.alertdialog.io.models.ButtonIconAlert
 import com.github.leodan11.dialog.databinding.ActivityMainBinding
+import com.github.leodan11.alertdialog.R as AlertDialogR
 
 class MainActivity : AppCompatActivity() {
 
@@ -157,7 +157,7 @@ class MainActivity : AppCompatActivity() {
 
             buttonActionProgresLottie.setOnClickListener {
                 LottieAlertDialog.Builder(this@MainActivity)
-                    .setAnimation(com.github.leodan11.alertdialog.R.raw.animation_welcome)
+                    .setAnimation(AlertDialogR.raw.animation_welcome)
                     .setCancelable(false)
                     .setLayoutParams(200)
                     .setTimeout(10000)
@@ -167,7 +167,7 @@ class MainActivity : AppCompatActivity() {
 
             buttonActionProgressSmall.setOnClickListener {
                 MaterialAlertDialogVector.Builder(this@MainActivity)
-                    .setMessage(com.github.leodan11.alertdialog.R.string.label_text_charging_please)
+                    .setMessage(AlertDialogR.string.label_text_charging_please)
                     .create()
                     .show()
             }
