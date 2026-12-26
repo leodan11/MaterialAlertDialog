@@ -277,8 +277,8 @@ abstract class SignInComponentBase(
      * The default alert dialog theme is defined by [android.R.attr.alertDialogTheme] within the parent context's theme.
      * @param context – the parent context
      */
-    abstract class Builder<D : SignInComponentBase>(protected open val context: Context) :
-        DialogBuilder<Builder<D>>() {
+    abstract class Builder<D : SignInComponentBase>(context: Context) :
+        DialogBuilder<Builder<D>>(context) {
 
         protected open var tintColor: IconTintAlert? = null
         protected open var boxCornerRadius: BoxCornerRadiusTextField? = null
@@ -551,28 +551,7 @@ abstract class SignInComponentBase(
             return this
         }
 
-        /**
-         * Sets whether the dialog is cancelable or not.
-         *
-         * @param isCancelable is [Boolean] value. Default is false.
-         * @return [Builder] object to allow for chaining of calls to set methods
-         */
-        fun setCancelable(isCancelable: Boolean): Builder<D> {
-            configuration.cancelable = isCancelable
-            return this
-        }
 
-        /**
-         * Set gravity of the dialog
-         *
-         * @param gravity [Int] value
-         * @see [android.view.Gravity]
-         * @return [Builder] object to allow for chaining of calls to set methods
-         */
-        fun setGravity(gravity: Int): Builder<D> {
-            configuration.gravity = gravity
-            return this
-        }
 
         /**
          * Sets whether the dialog icon should be displayed.

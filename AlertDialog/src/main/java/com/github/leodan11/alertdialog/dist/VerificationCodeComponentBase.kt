@@ -371,8 +371,8 @@ abstract class VerificationCodeComponentBase(
      * The default alert dialog theme is defined by [android.R.attr.alertDialogTheme] within the parent context's theme.
      * @param context – the parent context
      */
-    abstract class Builder<D : VerificationCodeComponentBase>(protected open val context: Context) :
-        DialogBuilder<Builder<D>>() {
+    abstract class Builder<D : VerificationCodeComponentBase>(context: Context) :
+        DialogBuilder<Builder<D>>(context) {
 
         protected open var tintColor: IconTintAlert? = null
         protected open var messageXcode: MessageAlert<*> = MessageAlert.text(context.getString(R.string.label_text_enter_the_code), Alert.TextAlignment.CENTER)
@@ -864,16 +864,6 @@ abstract class VerificationCodeComponentBase(
             return this
         }
 
-        /**
-         * Sets whether the dialog is cancelable or not.
-         *
-         * @param isCancelable is [Boolean] value. Default is `false`.
-         * @return [Builder] object to allow for chaining of calls to set methods
-         */
-        fun setCancelable(isCancelable: Boolean): Builder<D> {
-            configuration.cancelable = isCancelable
-            return this
-        }
 
         /**
          * Sets whether text input code is visible or not.
@@ -897,17 +887,6 @@ abstract class VerificationCodeComponentBase(
             return this
         }
 
-        /**
-         * Set gravity of the dialog
-         *
-         * @param gravity [Int] value
-         * @see [android.view.Gravity]
-         * @return [Builder] object to allow for chaining of calls to set methods
-         */
-        fun setGravity(gravity: Int): Builder<D> {
-            configuration.gravity = gravity
-            return this
-        }
 
         /**
          * Set input code length. Default is 4.

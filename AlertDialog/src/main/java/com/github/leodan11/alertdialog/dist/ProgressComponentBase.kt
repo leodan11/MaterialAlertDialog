@@ -334,7 +334,7 @@ abstract class ProgressComponentBase(
      * @param context – the parent context
      *
      */
-    abstract class Builder<D : ProgressComponentBase>(protected open val context: Context) : DialogBuilder<Builder<D>>() {
+    abstract class Builder<D : ProgressComponentBase>(context: Context) : DialogBuilder<Builder<D>>(context) {
 
         protected open var iconTint: IconTintAlert? = null
         protected open var detailsLinearProgress: MessageAlert<*>? = null
@@ -635,30 +635,7 @@ abstract class ProgressComponentBase(
             return this
         }
 
-        /**
-         * Sets whether the dialog is cancelable or not.
-         *
-         * @param isCancelable is [Boolean] value. Default is true.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setCancelable(isCancelable: Boolean): Builder<D> {
-            configuration.cancelable = isCancelable
-            return this
-        }
 
-        /**
-         * Set gravity of the dialog
-         *
-         * @param gravity [Int] value
-         * @see [android.view.Gravity]
-         * @return [Builder] object to allow for chaining of calls to set methods
-         */
-        fun setGravity(gravity: Int): Builder<D> {
-            configuration.gravity = gravity
-            return this
-        }
 
         /**
          * Sets Indeterminable property of Material Dialog.

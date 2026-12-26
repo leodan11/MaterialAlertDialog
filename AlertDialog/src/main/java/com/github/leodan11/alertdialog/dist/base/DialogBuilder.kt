@@ -1,5 +1,7 @@
 package com.github.leodan11.alertdialog.dist.base
 
+import android.content.Context
+import androidx.annotation.RestrictTo
 import androidx.annotation.FontRes
 import com.github.leodan11.alertdialog.core.ComponentBase
 import com.github.leodan11.alertdialog.core.FontStyle
@@ -13,12 +15,32 @@ import com.github.leodan11.alertdialog.io.models.ButtonIconAlert
  * Concrete builders keep only dialog-specific options. Cross-cutting
  * configuration is stored here and applied exactly once by `create`.
  */
-abstract class DialogBuilder<SELF : DialogBuilder<SELF>> {
+abstract class DialogBuilder<SELF : DialogBuilder<SELF>>(
+    protected val context: Context,
+) : BuilderCapabilityOwner<SELF> {
 
     protected val configuration = DialogConfiguration()
 
     @Suppress("UNCHECKED_CAST")
-    private fun self(): SELF = this as SELF
+    final override fun builderSelf(): SELF = this as SELF
+
+    @get:RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+    final override val builderContext: Context
+        get() = context
+
+    @get:RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+    final override val builderConfiguration: DialogConfiguration
+        get() = configuration
+
+    fun setCancelable(cancelable: Boolean): SELF {
+        configuration.cancelable = cancelable
+        return builderSelf()
+    }
+
+    fun setGravity(gravity: Int): SELF {
+        configuration.gravity = gravity
+        return builderSelf()
+    }
 
     /**
      * Sets the font used when the dialog is created.
@@ -29,7 +51,7 @@ abstract class DialogBuilder<SELF : DialogBuilder<SELF>> {
     fun setFontStyle(fontStyle: FontStyle): SELF {
         configuration.fontStyle = fontStyle
         configuration.customFontRes = null
-        return self()
+        return builderSelf()
     }
 
     /**
@@ -41,7 +63,7 @@ abstract class DialogBuilder<SELF : DialogBuilder<SELF>> {
     fun setCustomFont(@FontRes fontRes: Int): SELF {
         configuration.customFontRes = fontRes
         configuration.fontStyle = FontStyle.CUSTOM_RESOURCE
-        return self()
+        return builderSelf()
     }
 
     protected fun <D : ComponentBase<*>> applyCommonConfiguration(dialog: D): D {

@@ -440,8 +440,8 @@ abstract class EventsComponentBase(
      * The default alert dialog theme is defined by [android.R.attr.alertDialogTheme] within the parent context's theme.
      * @param context – the parent context
      */
-    abstract class Builder<D : EventsComponentBase>(protected val context: Context) :
-        DialogBuilder<Builder<D>>() {
+    abstract class Builder<D : EventsComponentBase>(context: Context) :
+        DialogBuilder<Builder<D>>(context) {
 
         protected open var backgroundColorSpanInt: Int? = null
         protected open var backgroundColorSpan: Int? = null
@@ -830,28 +830,7 @@ abstract class EventsComponentBase(
         }
 
 
-        /**
-         * Sets whether the dialog is cancelable or not.
-         *
-         * @param isCancelable is [Boolean] value. Default is true.
-         * @return [Builder] object to allow for chaining of calls to set methods
-         */
-        fun setCancelable(isCancelable: Boolean): Builder<D> {
-            configuration.cancelable = isCancelable
-            return this
-        }
 
-        /**
-         * Set gravity of the dialog
-         *
-         * @param gravity [Int] value
-         * @see [android.view.Gravity]
-         * @return [Builder] object to allow for chaining of calls to set methods
-         */
-        fun setGravity(gravity: Int): Builder<D> {
-            configuration.gravity = gravity
-            return this
-        }
 
         /**
          * Set a listener to be invoked when the negative button of the dialog is pressed.

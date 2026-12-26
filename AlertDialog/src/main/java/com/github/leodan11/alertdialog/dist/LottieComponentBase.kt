@@ -158,8 +158,8 @@ abstract class LottieComponentBase protected constructor(
      * The default alert dialog theme is defined by [android.R.attr.alertDialogTheme] within the parent context's theme.
      * @param context – the parent context
      */
-    abstract class Builder<D : LottieComponentBase>(protected val context: Context) :
-        DialogBuilder<Builder<D>>() {
+    abstract class Builder<D : LottieComponentBase>(context: Context) :
+        DialogBuilder<Builder<D>>(context) {
 
         protected open var lottieAnimationAsset: String? = null
         protected open var lottieAnimationRaw: Int? = null
@@ -224,28 +224,7 @@ abstract class LottieComponentBase protected constructor(
             return this
         }
 
-        /**
-         * Sets whether the dialog is cancelable or not.
-         *
-         * @param isCancelable is [Boolean] value. Default is true.
-         * @return [Builder] object to allow for chaining of calls to set methods
-         */
-        fun setCancelable(isCancelable: Boolean): Builder<D> {
-            configuration.cancelable = isCancelable
-            return this
-        }
 
-        /**
-         * Set gravity of the dialog
-         *
-         * @param gravity [Int] value
-         * @see [android.view.Gravity]
-         * @return [Builder] object to allow for chaining of calls to set methods
-         */
-        fun setGravity(gravity: Int): Builder<D> {
-            configuration.gravity = gravity
-            return this
-        }
 
         /**
          * Sets the layout params for the dialog.

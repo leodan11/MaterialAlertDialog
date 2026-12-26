@@ -28,6 +28,7 @@ android {
     }
     kotlinOptions {
         jvmTarget = '11'
+        freeCompilerArgs += ['-Xjvm-default=all']
     }
     publishing {
         singleVariant('release') {
