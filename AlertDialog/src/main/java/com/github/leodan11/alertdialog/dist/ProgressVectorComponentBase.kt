@@ -22,6 +22,10 @@ import com.github.leodan11.alertdialog.core.ComponentBase
 import com.github.leodan11.alertdialog.core.dialogPrimaryColor
 import com.github.leodan11.alertdialog.databinding.MDialogProgressBinding
 import com.github.leodan11.alertdialog.dist.base.DialogBuilder
+import com.github.leodan11.alertdialog.dist.base.IconBuilder
+import com.github.leodan11.alertdialog.dist.base.MessageBuilder
+import com.github.leodan11.alertdialog.dist.base.NegativeButtonBuilder
+import com.github.leodan11.alertdialog.dist.base.TitleBuilder
 import com.github.leodan11.alertdialog.io.content.Alert
 import com.github.leodan11.alertdialog.io.content.Config.MATERIAL_ALERT_DIALOG_UI_NOT_ICON
 import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
@@ -220,7 +224,7 @@ abstract class ProgressVectorComponentBase(
      * @param context – the parent context
      */
     abstract class Builder<D : ProgressVectorComponentBase>(context: Context) :
-        DialogBuilder<Builder<D>>(context) {
+        DialogBuilder<Builder<D>>(context), IconBuilder<Builder<D>>, TitleBuilder<Builder<D>>, MessageBuilder<Builder<D>>, NegativeButtonBuilder<Builder<D>> {
 
         protected open var tintColor: IconTintAlert? = null
         protected open var iconVectorDrawable: IconAlert =
@@ -228,34 +232,6 @@ abstract class ProgressVectorComponentBase(
         protected open var isAnimatedVectorDrawable: Boolean = true
         protected open var isAnimatedVectorDrawableLoop: Boolean = false
         protected open var onTimeout: Long? = null
-
-        /**
-         * Set the [Drawable] to be used in the title.
-         *
-         * @param icon Drawable to use as the icon.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setIcon(icon: Drawable): Builder<D> {
-            configuration.icon = IconAlert(icon)
-            return this
-        }
-
-
-        /**
-         * Set the [DrawableRes] to be used in the title.
-         *
-         * @param icon Drawable to use as the icon.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setIcon(@DrawableRes icon: Int): Builder<D> {
-            configuration.icon = IconAlert(icon)
-            return this
-        }
-
 
         /**
          * Set icon tint.
@@ -362,156 +338,6 @@ abstract class ProgressVectorComponentBase(
         }
 
         /**
-         * Set the title displayed in the dialog.
-         *
-         * @param title The title to display in the dialog.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setTitle(title: String): Builder<D> {
-            return setTitle(title, Alert.TextAlignment.START)
-        }
-
-
-        /**
-         * Set the title displayed in the dialog.
-         *
-         * @param title The title to display in the dialog.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setTitle(@StringRes title: Int): Builder<D> {
-            return setTitle(title, Alert.TextAlignment.START)
-        }
-
-
-        /**
-         * Set the title displayed in the dialog. With text alignment.
-         *
-         * @see [Alert.TextAlignment]
-         *
-         * @param title The title to display in the dialog.
-         * @param alignment The message alignment.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setTitle(title: String, alignment: Alert.TextAlignment): Builder<D> {
-            configuration.title = TitleAlert(title, alignment)
-            return this
-        }
-
-
-        /**
-         * Set the title displayed in the dialog. With text alignment.
-         *
-         * @see [Alert.TextAlignment]
-         *
-         * @param title The title to display in the dialog.
-         * @param alignment The message alignment.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setTitle(@StringRes title: Int, alignment: Alert.TextAlignment): Builder<D> {
-            configuration.title = TitleAlert(context.getString(title), alignment)
-            return this
-        }
-
-
-        /**
-         * Sets the message to display.
-         *
-         * @param message The message to display in the dialog.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setMessage(message: String): Builder<D> {
-            return setMessage(message, Alert.TextAlignment.CENTER)
-        }
-
-
-        /**
-         * Sets the message to display.
-         *
-         * @param message The message to display in the dialog.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setMessage(@StringRes message: Int): Builder<D> {
-            return setMessage(message, Alert.TextAlignment.CENTER)
-        }
-
-
-        /**
-         * Sets the message to display. With text alignment.
-         *
-         * @see [Alert.TextAlignment]
-         *
-         * @param message The message to display in the dialog.
-         * @param alignment The message alignment.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setMessage(message: String, alignment: Alert.TextAlignment): Builder<D> {
-            configuration.message = MessageAlert.text(message, alignment)
-            return this
-        }
-
-
-        /**
-         * Sets the message to display. With text alignment.
-         *
-         * @see [Alert.TextAlignment]
-         *
-         * @param message The message to display in the dialog.
-         * @param alignment The message alignment.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setMessage(@StringRes message: Int, alignment: Alert.TextAlignment): Builder<D> {
-            configuration.message = MessageAlert.text(context.getString(message), alignment)
-            return this
-        }
-
-
-        /**
-         * Sets the message to display.
-         *
-         * @param message The message to display in the dialog.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setMessage(message: Spanned): Builder<D> {
-            return setMessage(message, Alert.TextAlignment.CENTER)
-        }
-
-
-        /**
-         * Sets the message to display. With text alignment.
-         *
-         * @see [Alert.TextAlignment]
-         *
-         * @param message The message to display in the dialog.
-         * @param alignment The message alignment.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         */
-        fun setMessage(message: Spanned, alignment: Alert.TextAlignment): Builder<D> {
-            configuration.message = MessageAlert.spanned(text = message, alignment = alignment)
-            return this
-        }
-
-
-
-        /**
          * Sets the timeout for the dialog.
          *
          * @param milliseconds the timeout in milliseconds
@@ -519,123 +345,6 @@ abstract class ProgressVectorComponentBase(
          */
         fun setTimeout(milliseconds: Long): Builder<D> {
             onTimeout = milliseconds
-            return this
-        }
-
-        /**
-         * Set a listener to be invoked when the negative button of the dialog is pressed.
-         *
-         * - Default button text is [R.string.label_text_cancel].
-         *
-         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
-         * @return [Builder] object to allow for chaining of calls to set methods
-         */
-        fun setNegativeButton(onClickListener: DialogAlertInterface.OnClickListener): Builder<D> {
-            return setNegativeButton(
-                R.string.label_text_cancel,
-                ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON),
-                onClickListener
-            )
-        }
-
-
-        /**
-         * Set a listener to be invoked when the negative button of the dialog is pressed.
-         *
-         * @param text        The text to display in negative button.
-         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setNegativeButton(
-            text: String,
-            onClickListener: DialogAlertInterface.OnClickListener
-        ): Builder<D> {
-            return setNegativeButton(
-                text,
-                ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON),
-                onClickListener
-            )
-        }
-
-
-        /**
-         * Set a listener to be invoked when the negative button of the dialog is pressed.
-         *
-         * - Default button text is [R.string.label_text_cancel].
-         *
-         * @param icon        The [ButtonIconAlert] to be set as an icon for the button.
-         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setNegativeButton(
-            icon: ButtonIconAlert,
-            onClickListener: DialogAlertInterface.OnClickListener
-        ): Builder<D> {
-            return setNegativeButton(R.string.label_text_cancel, icon, onClickListener)
-        }
-
-
-        /**
-         * Set a listener to be invoked when the negative button of the dialog is pressed.
-         *
-         * @param text        The text to display in negative button.
-         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setNegativeButton(
-            @StringRes text: Int,
-            onClickListener: DialogAlertInterface.OnClickListener
-        ): Builder<D> {
-            return setNegativeButton(
-                text,
-                ButtonIconAlert(MATERIAL_ALERT_DIALOG_UI_NOT_ICON),
-                onClickListener
-            )
-        }
-
-
-        /**
-         * Set a listener to be invoked when the negative button of the dialog is pressed.
-         *
-         * @param text        The text to display in negative button.
-         * @param icon        The [ButtonIconAlert] to be set as an icon for the button.
-         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setNegativeButton(
-            text: String,
-            icon: ButtonIconAlert,
-            onClickListener: DialogAlertInterface.OnClickListener
-        ): Builder<D> {
-            configuration.negativeButton = initNegativeButton(text, icon, onClickListener)
-            return this
-        }
-
-
-        /**
-         * Set a listener to be invoked when the negative button of the dialog is pressed.
-         *
-         * @param text        The text to display in negative button.
-         * @param icon        The [ButtonIconAlert] to be set as an icon for the button.
-         * @param onClickListener    The [DialogAlertInterface.OnClickListener] to use.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setNegativeButton(
-            @StringRes text: Int,
-            icon: ButtonIconAlert,
-            onClickListener: DialogAlertInterface.OnClickListener
-        ): Builder<D> {
-            configuration.negativeButton = initNegativeButton(context.getString(text), icon, onClickListener)
             return this
         }
 
