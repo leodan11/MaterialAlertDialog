@@ -16,6 +16,8 @@ import com.github.leodan11.alertdialog.R
 import com.github.leodan11.alertdialog.core.ComponentBase
 import com.github.leodan11.alertdialog.databinding.MDialogProgressSmallBinding
 import com.github.leodan11.alertdialog.dist.base.DialogBuilder
+import com.github.leodan11.alertdialog.dist.base.IconBuilder
+import com.github.leodan11.alertdialog.dist.base.MessageBuilder
 import com.github.leodan11.alertdialog.io.content.Alert
 import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
 import com.github.leodan11.alertdialog.io.helpers.toImageView
@@ -171,7 +173,7 @@ abstract class VectorComponentBase(
      * @param context – the parent context
      */
     abstract class Builder<D : VectorComponentBase>(context: Context) :
-        DialogBuilder<Builder<D>>(context) {
+        DialogBuilder<Builder<D>>(context), IconBuilder<Builder<D>>, MessageBuilder<Builder<D>> {
 
         protected open var isAnimatedVectorDrawable: Boolean = true
         protected open var isAnimatedVectorDrawableLoop: Boolean = false
@@ -181,34 +183,6 @@ abstract class VectorComponentBase(
         init {
             configuration.icon = IconAlert(R.drawable.ic_baseline_animated_morphing_animals)
         }
-
-        /**
-         * Set the [Drawable] to be used in the title.
-         *
-         * @param icon Drawable to use as the icon.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setIcon(icon: Drawable): Builder<D> {
-            configuration.icon = IconAlert(icon)
-            return this
-        }
-
-
-        /**
-         * Set the [DrawableRes] to be used in the title.
-         *
-         * @param icon Drawable to use as the icon.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setIcon(@DrawableRes icon: Int): Builder<D> {
-            configuration.icon = IconAlert(icon)
-            return this
-        }
-
 
         /**
          * Set animated vector [DrawableRes] to be used as progress.
@@ -231,95 +205,6 @@ abstract class VectorComponentBase(
             this.isAnimatedVectorDrawableLoop = isAnimatedLoop
             return this
         }
-
-        /**
-         * Sets the message to display.
-         *
-         * @param message The message to display in the dialog.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setMessage(message: String): Builder<D> {
-            return setMessage(message, Alert.TextAlignment.CENTER)
-        }
-
-
-        /**
-         * Sets the message to display.
-         *
-         * @param message The message to display in the dialog.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setMessage(@StringRes message: Int): Builder<D> {
-            return setMessage(message, Alert.TextAlignment.CENTER)
-        }
-
-
-        /**
-         * Sets the message to display. With text alignment.
-         *
-         * @see [Alert.TextAlignment]
-         *
-         * @param message The message to display in the dialog.
-         * @param alignment The message alignment.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setMessage(message: String, alignment: Alert.TextAlignment): Builder<D> {
-            configuration.message = MessageAlert.text(message, alignment)
-            return this
-        }
-
-
-        /**
-         * Sets the message to display. With text alignment.
-         *
-         * @see [Alert.TextAlignment]
-         *
-         * @param message The message to display in the dialog.
-         * @param alignment The message alignment.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setMessage(@StringRes message: Int, alignment: Alert.TextAlignment): Builder<D> {
-            configuration.message = MessageAlert.text(context.getString(message), alignment)
-            return this
-        }
-
-
-        /**
-         * Sets the message to display.
-         *
-         * @param message The message to display in the dialog.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         *
-         */
-        fun setMessage(message: Spanned): Builder<D> {
-            return setMessage(message, Alert.TextAlignment.CENTER)
-        }
-
-
-        /**
-         * Sets the message to display. With text alignment.
-         *
-         * @see [Alert.TextAlignment]
-         *
-         * @param message The message to display in the dialog.
-         * @param alignment The message alignment.
-         *
-         * @return [Builder] object to allow for chaining of calls to set methods
-         */
-        fun setMessage(message: Spanned, alignment: Alert.TextAlignment): Builder<D> {
-            configuration.message = MessageAlert.spanned(text = message, alignment = alignment)
-            return this
-        }
-
 
         /**
          * Set the text size of the message.
