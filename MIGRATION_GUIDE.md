@@ -177,6 +177,28 @@ ValidatorUtils.isValidUrl("https://example.com")  // true
    centralized internally in `DialogBuilder`; existing supported dialog builders
    continue to use `create()`.
 
+## Fluent builder API
+
+Version 2 centralizes the common builder API. Each built-in dialog exposes only
+the configuration that its UI supports, while preserving fluent chaining and
+the concrete builder return type:
+
+```kotlin
+val dialog = MaterialAlertDialogEvents.Builder(context)
+    .setTitle("Delete item")
+    .setMessage("This action cannot be undone.")
+    .setNegativeButton { dialog, _ -> dialog.dismiss() }
+    .setPositiveButton { dialog, _ -> dialog.dismiss() }
+    .setCancelable(false)
+    .create()
+```
+
+`setCancelable`, `setGravity`, `setFontStyle`, and `setCustomFont` are
+available on every built-in builder. Icon, title, message, and button methods
+are available only when the selected dialog renders that element. Dialogs with
+specialized actions, such as Input, SignIn, and VerificationCode, retain their
+typed positive-button listeners.
+
 ## Fonts before and after `create()`
 
 Every built-in builder accepts a font before creating the dialog:

@@ -13,6 +13,8 @@ All notable changes to MaterialAlertDialog are documented in this file.
 ### Changed
 
 - Centralized common builder configuration across every built-in dialog.
+- Extracted shared icon, title, message, and standard button setters into
+  capability-based fluent APIs; dialogs expose only the setters their UI supports.
 - Added builder-level `setFontStyle` and `setCustomFont` support before `create()`.
 - Retained runtime font changes through `ComponentBase` after dialog creation.
 - Refined responsive Material and iOS dialog layouts across the built-in families.

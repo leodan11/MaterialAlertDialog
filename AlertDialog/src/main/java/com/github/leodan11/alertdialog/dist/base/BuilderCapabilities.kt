@@ -28,6 +28,7 @@ interface BuilderCapabilityOwner<SELF> {
     fun builderSelf(): SELF
 }
 
+/** Adds icon configuration to dialogs that render a header icon. */
 interface IconBuilder<SELF> : BuilderCapabilityOwner<SELF> {
     fun setIcon(icon: Drawable): SELF {
         builderConfiguration.icon = IconAlert(icon)
@@ -40,6 +41,7 @@ interface IconBuilder<SELF> : BuilderCapabilityOwner<SELF> {
     }
 }
 
+/** Adds title configuration with an overridable default alignment. */
 interface TitleBuilder<SELF> : BuilderCapabilityOwner<SELF> {
     val defaultTitleAlignment: Alert.TextAlignment
         get() = Alert.TextAlignment.START
@@ -59,6 +61,7 @@ interface TitleBuilder<SELF> : BuilderCapabilityOwner<SELF> {
     }
 }
 
+/** Adds plain and spanned message configuration with an overridable default alignment. */
 interface MessageBuilder<SELF> : BuilderCapabilityOwner<SELF> {
     val defaultMessageAlignment: Alert.TextAlignment
         get() = Alert.TextAlignment.CENTER
@@ -85,6 +88,7 @@ interface MessageBuilder<SELF> : BuilderCapabilityOwner<SELF> {
     }
 }
 
+/** Adds standard negative-action button overloads. */
 interface NegativeButtonBuilder<SELF> : BuilderCapabilityOwner<SELF> {
     fun setNegativeButton(onClickListener: DialogAlertInterface.OnClickListener): SELF =
         setNegativeButton(
@@ -118,6 +122,7 @@ interface NegativeButtonBuilder<SELF> : BuilderCapabilityOwner<SELF> {
     ): SELF = setNegativeButton(builderContext.getString(text), icon, onClickListener)
 }
 
+/** Adds standard neutral-action button overloads. */
 interface NeutralButtonBuilder<SELF> : BuilderCapabilityOwner<SELF> {
     fun setNeutralButton(onClickListener: DialogAlertInterface.OnClickListener): SELF =
         setNeutralButton(
@@ -151,6 +156,7 @@ interface NeutralButtonBuilder<SELF> : BuilderCapabilityOwner<SELF> {
     ): SELF = setNeutralButton(builderContext.getString(text), icon, onClickListener)
 }
 
+/** Adds standard positive-action button overloads. */
 interface PositiveButtonBuilder<SELF> : BuilderCapabilityOwner<SELF> {
     fun setPositiveButton(onClickListener: DialogAlertInterface.OnClickListener): SELF =
         setPositiveButton(
