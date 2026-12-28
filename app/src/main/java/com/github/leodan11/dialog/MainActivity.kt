@@ -133,6 +133,23 @@ class MainActivity : AppCompatActivity() {
                 }.show()
             }
 
+            buttonActionServerErrorJson.setOnClickListener {
+                val payload = ServerErrorPayload.from(
+                    statusCode = 429,
+                    contentType = "application/json",
+                    body = """
+                        {
+                          "error": "rate_limit_exceeded",
+                          "retry_after_seconds": 60
+                        }
+                    """.trimIndent()
+                )
+                serverErrorAlertDialog {
+                    setPayload(payload)
+                    setMessage("Too many requests. Try again in one minute.")
+                }.show()
+            }
+
             buttonActionCode.setOnClickListener {
                 MaterialAlertDialogVerificationCode.Builder(this@MainActivity)
                     .setIcon(R.drawable.ic_baseline_light_mode)
