@@ -3,7 +3,7 @@ package com.github.leodan11.alertdialog.io.models
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import java.net.URI
 import java.net.URISyntaxException
 
@@ -29,7 +29,7 @@ internal class AboutLink(
             onClick.invoke(url)
             return true
         }
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url).normalizeScheme())
+        val intent = Intent(Intent.ACTION_VIEW, url.toUri().normalizeScheme())
             .addCategory(Intent.CATEGORY_BROWSABLE)
         return try {
             context.startActivity(intent)
