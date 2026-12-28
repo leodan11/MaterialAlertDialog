@@ -10,37 +10,44 @@
         android:layout_gravity="center"
         android:layout_margin="@dimen/dialog_spacing_s">
 
-        <LinearLayout
-            android:id="@+id/layout_content_body_dialog_progress"
+        <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/dialog_spacing_l"
-            android:layout_marginTop="@dimen/dialog_spacing_m"
-            android:layout_marginEnd="@dimen/dialog_spacing_l"
-            android:layout_marginBottom="@dimen/dialog_spacing_m"
-            android:orientation="vertical"
-            tools:ignore="UseCompoundDrawables">
+            android:scrollbars="vertical">
 
-            <ImageView
-                android:id="@+id/imageViewIconLogoDialogProgress"
-                android:layout_width="@dimen/dialog_image_view_notification_icon_width"
-                android:layout_height="@dimen/dialog_image_view_notification_icon_height"
-                android:layout_gravity="center"
-                android:layout_margin="@dimen/dialog_spacing_m"
-                android:importantForAccessibility="no"
-                tools:ignore="ImageContrastCheck"
-                tools:src="@drawable/ic_baseline_animated_morphing_animals" />
-
-            <TextView
-                android:id="@+id/text_view_messages_dialog_progress"
-                style="@style/Theme.MaterialDialog.Message"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/layout_content_body_dialog_progress"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:layout_marginTop="@dimen/dialog_spacing_xs"
-                android:textAlignment="center" />
+                android:layout_marginStart="@dimen/dialog_spacing_l"
+                android:layout_marginTop="@dimen/dialog_spacing_m"
+                android:layout_marginEnd="@dimen/dialog_spacing_l"
+                android:layout_marginBottom="@dimen/dialog_spacing_m"
+                android:orientation="vertical"
+                tools:ignore="UseCompoundDrawables">
 
-        </LinearLayout>
+                <ImageView
+                    android:id="@+id/imageViewIconLogoDialogProgress"
+                    android:layout_width="@dimen/dialog_image_view_notification_icon_width"
+                    android:layout_height="@dimen/dialog_image_view_notification_icon_height"
+                    android:layout_gravity="center"
+                    android:layout_margin="@dimen/dialog_spacing_m"
+                    android:importantForAccessibility="no"
+                    tools:ignore="ImageContrastCheck"
+                    tools:src="@drawable/ic_baseline_animated_morphing_animals" />
+
+                <TextView
+                    android:id="@+id/text_view_messages_dialog_progress"
+                    style="@style/Theme.MaterialDialog.Message"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="@dimen/dialog_spacing_xs"
+                    android:textAlignment="center" />
+
+            </LinearLayout>
+
+        </androidx.core.widget.NestedScrollView>
 
     </com.google.android.material.card.MaterialCardView>
 

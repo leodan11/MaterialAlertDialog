@@ -44,7 +44,7 @@
     <!-- Shared scroll container for dialog content -->
     <style name="Widget.MaterialDialog.ScrollContent" parent="">
         <item name="android:fillViewport">true</item>
-        <item name="android:scrollbars">none</item>
+        <item name="android:scrollbars">vertical</item>
         <item name="android:clipToPadding">false</item>
     </style>
 

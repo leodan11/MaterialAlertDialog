@@ -76,12 +76,9 @@ abstract class IOSComponentBase(
                     orientationButton == Orientation.HORIZONTAL
                 layoutContentVerticalButton.isVisible = orientationButton == Orientation.VERTICAL
                 // Set Background Tint
-                val mBackgroundTint: ColorStateList = ColorStateList.valueOf(
-                    if (mContext.isNightModeActive()) Color.rgb(
-                        10,
-                        132,
-                        255
-                    ) else Color.rgb(0, 122, 255)
+                val mBackgroundTint = ColorStateList.valueOf(
+                    if (mContext.isNightModeActive()) Color.rgb(145, 203, 255)
+                    else Color.rgb(0, 94, 202)
                 )
                 // Set Buttons
                 when (orientationButton) {
@@ -139,9 +136,8 @@ abstract class IOSComponentBase(
                         splitNeutralPositiveVertical.isVisible =
                             buttonActionNeutralAlertDialogVertical.isVisible && buttonActionPositiveAlertDialogVertical.isVisible
                         splitNegativeNeutralVertical.isVisible =
-                            buttonActionNeutralAlertDialogVertical.isVisible && buttonActionNegativeAlertDialogVertical.isVisible
-                        splitNegativeNeutralVertical.isVisible =
-                            buttonActionPositiveAlertDialogVertical.isVisible && buttonActionNegativeAlertDialogVertical.isVisible
+                            buttonActionNegativeAlertDialogVertical.isVisible &&
+                                (buttonActionNeutralAlertDialogVertical.isVisible || buttonActionPositiveAlertDialogVertical.isVisible)
                     }
                 }
                 // Set countDownTimer to button

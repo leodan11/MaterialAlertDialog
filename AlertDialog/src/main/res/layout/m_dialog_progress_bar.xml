@@ -1,133 +1,141 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:orientation="vertical"
     android:padding="@dimen/dialog_padding_horizontal">
 
-    <LinearLayout
-        android:id="@+id/container_progress_indicator"
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
-
-        <RelativeLayout
-            android:id="@+id/layout_content_header_progress_indicator"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/dialog_spacing_m">
-
-            <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/image_view_icon_progress_indicator"
-                android:layout_width="@dimen/app_icon_size_medium"
-                android:layout_height="@dimen/app_icon_size_medium"
-                android:layout_alignParentStart="true"
-                android:layout_centerInParent="true"
-                android:importantForAccessibility="no" />
-
-            <TextView
-                android:id="@+id/text_view_title_dialog_progress_indicator"
-                style="@style/Theme.MaterialDialog.Title.Header"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:layout_marginStart="@dimen/dialog_spacing_s"
-                android:layout_toEndOf="@id/image_view_icon_progress_indicator" />
-
-        </RelativeLayout>
-
-        <RelativeLayout
-            android:id="@+id/layout_content_body_circular_progress_indicator"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/dialog_spacing_l"
-            android:layout_marginBottom="@dimen/dialog_spacing_l"
-            android:visibility="gone"
-            tools:visibility="visible">
-
-            <com.google.android.material.progressindicator.CircularProgressIndicator
-                android:id="@+id/circularProgressIndicator"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentStart="true"
-                android:layout_centerInParent="true" />
-
-            <TextView
-                android:id="@+id/text_view_messages_dialog_circular_progress_indicator"
-                style="@style/Theme.MaterialDialog.Message"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerInParent="true"
-                android:layout_marginStart="@dimen/dialog_spacing_m"
-                android:layout_toEndOf="@id/circularProgressIndicator" />
-
-        </RelativeLayout>
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="vertical">
 
         <LinearLayout
-            android:id="@+id/layout_content_body_linear_progress_indicator"
+            android:id="@+id/container_progress_indicator"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/dialog_spacing_l"
-            android:layout_marginBottom="@dimen/dialog_spacing_l"
-            android:orientation="vertical"
-            android:visibility="gone">
+            android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/text_view_messages_dialog_linear_progress_indicator"
-                style="@style/Theme.MaterialDialog.Message"
+            <RelativeLayout
+                android:id="@+id/layout_content_header_progress_indicator"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/dialog_spacing_m" />
+                android:layout_marginBottom="@dimen/dialog_spacing_m">
 
-            <com.google.android.material.progressindicator.LinearProgressIndicator
-                android:id="@+id/linearProgressIndicator"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/dialog_spacing_s" />
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/dialog_spacing_xs">
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/image_view_icon_progress_indicator"
+                    android:layout_width="@dimen/app_icon_size_medium"
+                    android:layout_height="@dimen/app_icon_size_medium"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerInParent="true"
+                    android:importantForAccessibility="no" />
 
                 <TextView
-                    android:id="@+id/text_view_progress_dialog_linear_indicator"
-                    style="@style/Theme.MaterialDialog.Message"
-                    android:layout_width="@dimen/dimen_0"
+                    android:id="@+id/text_view_title_dialog_progress_indicator"
+                    style="@style/Theme.MaterialDialog.Title.Header"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/dialog_spacing_s"
-                    android:textAlignment="textStart"
-                    app:layout_constraintEnd_toStartOf="@id/text_view_number_dialog_linear_indicator"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <TextView
-                    android:id="@+id/text_view_number_dialog_linear_indicator"
-                    style="@style/Theme.MaterialDialog.Message"
-                    android:layout_width="@dimen/dimen_0"
-                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
                     android:layout_marginStart="@dimen/dialog_spacing_s"
-                    android:textAlignment="textEnd"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/text_view_progress_dialog_linear_indicator"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    android:layout_toEndOf="@id/image_view_icon_progress_indicator" />
 
-            </androidx.constraintlayout.widget.ConstraintLayout>
+            </RelativeLayout>
 
+            <RelativeLayout
+                android:id="@+id/layout_content_body_circular_progress_indicator"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dialog_spacing_l"
+                android:layout_marginBottom="@dimen/dialog_spacing_l"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/circularProgressIndicator"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerInParent="true" />
+
+                <TextView
+                    android:id="@+id/text_view_messages_dialog_circular_progress_indicator"
+                    style="@style/Theme.MaterialDialog.Message"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:layout_marginStart="@dimen/dialog_spacing_m"
+                    android:layout_toEndOf="@id/circularProgressIndicator" />
+
+            </RelativeLayout>
+
+            <LinearLayout
+                android:id="@+id/layout_content_body_linear_progress_indicator"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dialog_spacing_l"
+                android:layout_marginBottom="@dimen/dialog_spacing_l"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/text_view_messages_dialog_linear_progress_indicator"
+                    style="@style/Theme.MaterialDialog.Message"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/dialog_spacing_m" />
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/linearProgressIndicator"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/dialog_spacing_s" />
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/dialog_spacing_xs">
+
+                    <TextView
+                        android:id="@+id/text_view_progress_dialog_linear_indicator"
+                        style="@style/Theme.MaterialDialog.Message"
+                        android:layout_width="@dimen/dimen_0"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/dialog_spacing_s"
+                        android:textAlignment="textStart"
+                        app:layout_constraintEnd_toStartOf="@id/text_view_number_dialog_linear_indicator"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:id="@+id/text_view_number_dialog_linear_indicator"
+                        style="@style/Theme.MaterialDialog.Message"
+                        android:layout_width="@dimen/dimen_0"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/dialog_spacing_s"
+                        android:textAlignment="textEnd"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toEndOf="@id/text_view_progress_dialog_linear_indicator"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+            </LinearLayout>
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/buttonActionNegativeCircularProgressIndicator"
-            style="?attr/buttonBarNegativeButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:contentDescription="@string/button_negative_speakable_text_value"
-            android:fontFamily="@font/montserrat_semi_bold"
-            android:minHeight="@dimen/dialog_button_min_height"
-            android:text="@string/label_text_cancel" />
+    </androidx.core.widget.NestedScrollView>
 
-    </LinearLayout>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/buttonActionNegativeCircularProgressIndicator"
+        style="?attr/buttonBarNegativeButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:contentDescription="@string/button_negative_speakable_text_value"
+        android:fontFamily="@font/montserrat_semi_bold"
+        android:minHeight="@dimen/dialog_button_min_height"
+        android:text="@string/label_text_cancel" />
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+</LinearLayout>

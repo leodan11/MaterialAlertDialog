@@ -1,6 +1,7 @@
 package com.github.leodan11.alertdialog.core
 
 import android.app.Dialog
+import android.graphics.Rect
 import android.view.WindowManager
 import androidx.annotation.DimenRes
 import androidx.annotation.RestrictTo
@@ -23,7 +24,16 @@ internal fun Dialog.applyDialogResponsiveWidth(
 ) {
     val maxWidth = context.resources.getDimensionPixelSize(maxWidthRes)
     val margin = context.resources.getDimensionPixelSize(horizontalMarginRes)
-    val availableWidth = context.resources.displayMetrics.widthPixels - margin * 2
+    val screenWidth = context.resources.displayMetrics.widthPixels
+    // Material already insets the surface. Do not charge that margin twice on
+    // narrow windows, where it can force otherwise short actions onto two rows.
+    val insets = Rect()
+    window?.decorView?.background?.getPadding(insets)
+    val minSurfaceWidth = context.resources.getDimensionPixelSize(R.dimen.dialog_min_surface_width)
+    val availableWidth = maxOf(
+        screenWidth - margin * 2,
+        minOf(screenWidth, minSurfaceWidth + insets.left + insets.right)
+    )
     if (availableWidth <= 0) return
     window?.setLayout(
         minOf(availableWidth, maxWidth),
