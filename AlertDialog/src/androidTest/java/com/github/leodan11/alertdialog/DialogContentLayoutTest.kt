@@ -1,19 +1,18 @@
 package com.github.leodan11.alertdialog
 
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.NestedScrollView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isCompletelyDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import com.github.leodan11.alertdialog.core.BaseDialog
 import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
 import org.junit.Assert.assertFalse
@@ -32,15 +31,20 @@ class DialogContentLayoutTest {
             fun checkLayout(create: (AppCompatActivity) -> BaseDialog<*>) {
                 lateinit var dialog: BaseDialog<*>
                 scenario.onActivity { dialog = create(it).also { d -> d.show() } }
-                // Wait for window transitions before clicking the bottom edge of a full-height dialog.
-                InstrumentationRegistry.getInstrumentation().uiAutomation.waitForIdle(350, 5000)
+                val action = onView(withText(label)).inRoot(isDialog())
+                action.check(matches(isCompletelyDisplayed()))
                 onView(withText(message)).inRoot(isDialog()).check { text, _ ->
                     var parent = (text as TextView).parent
                     while (parent is View && parent !is NestedScrollView) parent = parent.parent
-                    assertTrue(dialog.javaClass.simpleName, parent is NestedScrollView && parent.canScrollVertically(1))
+                    val content = parent as NestedScrollView
+                    assertTrue(dialog.javaClass.simpleName, content.canScrollVertically(1))
+                    content.scrollTo(0, content.getChildAt(0).height)
+                    assertTrue(content.canScrollVertically(-1))
                 }
-                onView(withText(label)).inRoot(isDialog())
-                    .check(matches(isCompletelyDisplayed())).perform(click())
+                action.check(matches(isCompletelyDisplayed())).check { button, _ ->
+                    assertTrue(button.isEnabled && button.isClickable)
+                    assertTrue(button.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null))
+                }
                 scenario.onActivity { assertFalse(dialog.javaClass.simpleName, dialog.isShowing) }
             }
             checkLayout { MaterialAlertDialogCentered.Builder(it).setMessage(message).setNegativeButton(label, close).create() }
