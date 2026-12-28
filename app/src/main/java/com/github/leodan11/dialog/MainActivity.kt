@@ -53,8 +53,13 @@ class MainActivity : AppCompatActivity() {
                     .setApplicationIcon(R.mipmap.ic_launcher_round)
                     .setApplicationName(R.string.app_name)
                     .setCountDownTimer(DialogAlertInterface.UI.BUTTON_POSITIVE, 2000)
-                    .setApplicationVersion("Lorem Ipsum")
-                    .setApplicationLegalese("What is Lorem Ipsum?")
+                    .setApplicationVersion("2.1.0")
+                    .setApplicationLegalese("MaterialAlertDialog for Android")
+                    .setApplicationDetails("Explore the source code or preview the documentation URL.")
+                    .addLink("Source code", "https://github.com/leodan11/MaterialAlertDialog")
+                    .addLink("Preview wiki URL", "https://github.com/leodan11/MaterialAlertDialog/wiki") { url ->
+                        Toast.makeText(this@MainActivity, url, Toast.LENGTH_LONG).show()
+                    }
                     .setCancelable(false)
                     .setPositiveButton { dialog, _ -> dialog.dismiss() }
                     .create()

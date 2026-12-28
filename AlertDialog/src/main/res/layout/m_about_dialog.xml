@@ -96,6 +96,14 @@
 
             </androidx.core.widget.NestedScrollView>
 
+            <LinearLayout
+                android:id="@+id/about_links"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dialog_spacing_m"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
         </LinearLayout>
 
     </androidx.core.widget.NestedScrollView>

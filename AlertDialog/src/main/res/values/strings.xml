@@ -17,6 +17,7 @@
     <string name="label_text_sign_in_value">Sign in to %1$s</string>
 
     <string name="label_text_error">Error</string>
+    <string name="about_link_unavailable">No app is available to open this link.</string>
     <string name="server_error_title">HTTP error %1$d</string>
     <string name="server_error_access">You do not have access to this resource.</string>
     <string name="server_error_not_found">The requested resource was not found.</string>

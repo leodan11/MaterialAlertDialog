@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import com.github.leodan11.alertdialog.core.applyDialogResponsiveWidth
 import com.github.leodan11.alertdialog.dist.AboutComponentBase
+import com.github.leodan11.alertdialog.io.models.AboutLink
 import com.github.leodan11.alertdialog.io.models.ButtonAlertDialog
 import com.github.leodan11.alertdialog.io.models.ButtonCountDownTimer
 import com.github.leodan11.alertdialog.io.models.DetailsAlert
@@ -24,6 +25,7 @@ class AboutAlertDialog private constructor(
     message: MessageAlert<*>?,
     span: DetailsAlert<*>?,
     details: DetailsAlert<*>?,
+    internal override val links: List<AboutLink>,
     maxLength: Int,
     maxLengthDetails: Int,
     mCancelable: Boolean,
@@ -84,6 +86,7 @@ class AboutAlertDialog private constructor(
                 message = configuration.message,
                 span = span,
                 details = details,
+                links = links.toList(),
                 maxLength = maxLength,
                 maxLengthDetails = maxLengthDetails,
                 mCountDownTimer = countDownTimer,

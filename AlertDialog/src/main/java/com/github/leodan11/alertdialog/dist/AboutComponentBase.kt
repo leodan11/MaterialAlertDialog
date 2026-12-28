@@ -9,6 +9,7 @@ import android.text.Spanned
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
@@ -35,6 +36,7 @@ import com.github.leodan11.alertdialog.io.helpers.toDetailsView
 import com.github.leodan11.alertdialog.io.helpers.toImageView
 import com.github.leodan11.alertdialog.io.helpers.toMessageView
 import com.github.leodan11.alertdialog.io.helpers.toTitleView
+import com.github.leodan11.alertdialog.io.models.AboutLink
 import com.github.leodan11.alertdialog.io.models.ButtonAlertDialog
 import com.github.leodan11.alertdialog.io.models.ButtonCountDownTimer
 import com.github.leodan11.alertdialog.io.models.ButtonIconAlert
@@ -66,6 +68,7 @@ abstract class AboutComponentBase protected constructor(
 ) : ComponentBase<AboutComponentBase>(), DialogAlertInterface {
 
     override val isShowing: Boolean get() = mDialog?.isShowing ?: false
+    internal open val links: List<AboutLink> = emptyList()
     private lateinit var binding: MAboutDialogBinding
     private var mCountDownTimer: CountDownTimer? = null
     protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null
@@ -105,6 +108,20 @@ abstract class AboutComponentBase protected constructor(
                     nestedScrollViewContainerDetails,
                     textViewDetailsAlertDialog, maxLengthDetails
                 )
+                aboutLinks.isVisible = links.isNotEmpty()
+                links.forEach { link ->
+                    val button = layoutInflater.inflate(
+                        R.layout.m_about_link, aboutLinks, false
+                    ) as MaterialButton
+                    button.text = link.label
+                    button.setTextColor(mBackgroundTint)
+                    button.setOnClickListener {
+                        if (!link.open(mContext)) {
+                            Toast.makeText(mContext, R.string.about_link_unavailable, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    aboutLinks.addView(button)
+                }
                 // Set Positive Button
                 aboutActions.buttonActionPositiveAlertDialog.apply {
                     mPositiveButton.toButtonView(mContext, this, mBackgroundTint)
@@ -276,10 +293,23 @@ abstract class AboutComponentBase protected constructor(
         protected open var maxLength: Int = DEFAULT_CHART_SEQUENCE_LENGTH
         protected open var maxLengthDetails: Int = DEFAULT_CHART_SEQUENCE_LENGTH_DETAILS
         protected open var isIconStore: Boolean = true
+        internal val links = mutableListOf<AboutLink>()
 
         init {
             configuration.icon = IconAlert(context.applicationInfo.icon)
         }
+
+        /**
+         * Adds an HTTPS link below the details. A custom action replaces the browser launch.
+         * @throws IllegalArgumentException if the label is blank or the URL is not HTTPS.
+         */
+        @JvmOverloads
+        fun addLink(label: String, url: String, onClick: ((String) -> Unit)? = null): Builder<D> =
+            apply { links.add(AboutLink(label, url, onClick)) }
+
+        @JvmOverloads
+        fun addLink(@StringRes label: Int, url: String, onClick: ((String) -> Unit)? = null): Builder<D> =
+            addLink(context.getString(label), url, onClick)
 
         /**
          * Set the [DrawableRes] to be used in the title.

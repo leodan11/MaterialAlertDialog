@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="label_text_error">Error</string>
+    <string name="about_link_unavailable">No hay una aplicación disponible para abrir este enlace.</string>
     <string name="server_error_title">Error HTTP %1$d</string>
     <string name="server_error_access">No tienes acceso a este recurso.</string>
     <string name="server_error_not_found">No se encontró el recurso solicitado.</string>
