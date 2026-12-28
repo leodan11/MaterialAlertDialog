@@ -13,6 +13,19 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class DialogSmokeTest {
     @Test
+    fun destroyingHostDismissesVisibleDialogBeforeTimeout() {
+        lateinit var dialog: ProgressVectorAlertDialog
+        ActivityScenario.launch(AppCompatActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                dialog = ProgressVectorAlertDialog.Builder(activity).setTimeout(5000).create()
+                dialog.show()
+                assertTrue(dialog.isShowing)
+            }
+        }
+        assertFalse(dialog.isShowing)
+    }
+
+    @Test
     fun builtInDialogsShowAndDismiss() {
         ActivityScenario.launch(AppCompatActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->

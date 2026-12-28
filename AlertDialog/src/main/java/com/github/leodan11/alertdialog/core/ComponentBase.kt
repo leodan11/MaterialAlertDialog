@@ -6,6 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.annotation.FontRes
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 
 /**
  * Core ComponentBase that inherits from BaseDialog.
@@ -40,6 +42,23 @@ abstract class ComponentBase<T : ComponentBase<T>> : BaseDialog<T>() {
         dialogContext = context
         contentView = view
         applyActiveFontOverride()
+
+        // Observe only visible windows: a dismissed dialog may be shown again.
+        val owner = context as? LifecycleOwner ?: return
+        view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener,
+            DefaultLifecycleObserver {
+            override fun onViewAttachedToWindow(v: View) {
+                owner.lifecycle.addObserver(this)
+            }
+
+            override fun onViewDetachedFromWindow(v: View) {
+                owner.lifecycle.removeObserver(this)
+            }
+
+            override fun onDestroy(owner: LifecycleOwner) {
+                if (isShowing) dismiss()
+            }
+        })
     }
 
     /**
