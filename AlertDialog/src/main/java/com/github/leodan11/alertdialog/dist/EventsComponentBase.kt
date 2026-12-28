@@ -34,6 +34,7 @@ import androidx.core.widget.NestedScrollView
 import com.github.leodan11.alertdialog.MaterialAlertDialogEvents
 import com.github.leodan11.alertdialog.R
 import com.github.leodan11.alertdialog.core.ComponentBase
+import com.github.leodan11.alertdialog.core.applyDialogResponsiveWidth
 import com.github.leodan11.alertdialog.core.dialogPrimaryColor
 import com.github.leodan11.alertdialog.databinding.MAlertDialogBinding
 import com.github.leodan11.alertdialog.dist.base.DialogBuilder
@@ -74,6 +75,7 @@ import com.github.leodan11.k_extensions.color.colorError
 import com.github.leodan11.k_extensions.color.colorSecondary
 import com.github.leodan11.k_extensions.context.createBitmap
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 abstract class EventsComponentBase(
     protected open var mContext: Context,
@@ -99,6 +101,17 @@ abstract class EventsComponentBase(
     protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null
     protected open var mOnCancelListener: DialogAlertInterface.OnCancelListener? = null
     protected open var mOnShowListener: DialogAlertInterface.OnShowListener? = null
+
+    internal fun createEventWindow(gravity: Int?) {
+        mDialog = MaterialAlertDialogBuilder(mContext)
+            .setView(createView(LayoutInflater.from(mContext)))
+            .setCancelable(mCancelable)
+            .create()
+            .apply {
+                applyDialogResponsiveWidth()
+                gravity?.let { window?.setGravity(it) }
+            }
+    }
 
     @RestrictTo(RestrictTo.Scope.LIBRARY)
     protected open fun createView(

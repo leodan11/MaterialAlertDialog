@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="label_text_error">Error</string>
+    <string name="server_error_title">Error HTTP %1$d</string>
+    <string name="server_error_access">No tienes acceso a este recurso.</string>
+    <string name="server_error_not_found">No se encontró el recurso solicitado.</string>
+    <string name="server_error_timeout">Se agotó el tiempo de espera. Inténtalo de nuevo.</string>
+    <string name="server_error_rate_limit">Demasiadas solicitudes. Espera antes de intentarlo de nuevo.</string>
+    <string name="server_error_unavailable">El servicio no está disponible. Inténtalo más tarde.</string>
+    <string name="server_error_request">No se pudo completar la solicitud.</string>
     <string name="label_text_unknown_error">Ocurrió un error desconocido</string>
     <string name="label_text_details_are_specified_below">Consulta los detalles a continuación</string>
     <string name="label_text_additional_details">Más detalles</string>

@@ -15,6 +15,7 @@ import com.github.leodan11.alertdialog.MaterialAlertDialogSignIn
 import com.github.leodan11.alertdialog.MaterialAlertDialogVerificationCode
 import com.github.leodan11.alertdialog.MaterialAlertDialogVector
 import com.github.leodan11.alertdialog.ProgressAlertDialog
+import com.github.leodan11.alertdialog.ServerErrorAlertDialog
 import com.github.leodan11.alertdialog.SettingsAlertDialog
 import com.github.leodan11.alertdialog.api.chroma.MaterialChromaDialog
 
@@ -160,6 +161,11 @@ inline fun Context.materialAlertDialogEvents(init: MaterialAlertDialogEvents.Bui
     dialog.init()
     return dialog.create()
 }
+
+/** Creates a server error dialog from the response supplied with `setPayload`. */
+inline fun Context.serverErrorAlertDialog(
+    init: ServerErrorAlertDialog.Builder.() -> Unit
+): ServerErrorAlertDialog = ServerErrorAlertDialog.Builder(this).apply(init).create()
 
 
 /**
@@ -446,6 +452,10 @@ inline fun Fragment.materialAlertDialogCentered(init: MaterialAlertDialogCentere
 inline fun Fragment.materialAlertDialogEvents(init: MaterialAlertDialogEvents.Builder.() -> Unit): MaterialAlertDialogEvents {
     return this.requireActivity().materialAlertDialogEvents(init)
 }
+
+inline fun Fragment.serverErrorAlertDialog(
+    init: ServerErrorAlertDialog.Builder.() -> Unit
+): ServerErrorAlertDialog = requireContext().serverErrorAlertDialog(init)
 
 
 /**

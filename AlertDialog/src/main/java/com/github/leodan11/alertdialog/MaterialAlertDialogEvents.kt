@@ -1,9 +1,6 @@
 package com.github.leodan11.alertdialog
 
 import android.content.Context
-import android.view.LayoutInflater
-import android.view.View
-import com.github.leodan11.alertdialog.core.applyDialogResponsiveWidth
 import com.github.leodan11.alertdialog.dist.EventsComponentBase
 import com.github.leodan11.alertdialog.io.content.Alert
 import com.github.leodan11.alertdialog.io.models.ButtonAlertDialog
@@ -13,7 +10,6 @@ import com.github.leodan11.alertdialog.io.models.IconAlert
 import com.github.leodan11.alertdialog.io.models.MessageAlert
 import com.github.leodan11.alertdialog.io.models.SpanLength
 import com.github.leodan11.alertdialog.io.models.TitleAlert
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class MaterialAlertDialogEvents private constructor(
     mContext: Context,
@@ -50,20 +46,8 @@ class MaterialAlertDialogEvents private constructor(
     mNegativeButton = mNegativeButton
 ) {
 
-    // Init Dialog
     init {
-        val builder = MaterialAlertDialogBuilder(mContext)
-        val inflater: LayoutInflater = LayoutInflater.from(mContext)
-        val dialogView: View = createView(inflater)
-        builder.setView(dialogView)
-        // Set Cancelable property
-        builder.setCancelable(mCancelable)
-        // Create and show dialog
-        mDialog = builder.create()
-        mDialog?.applyDialogResponsiveWidth()
-        mDialog?.window?.apply {
-            mGravity?.let { setGravity(it) }
-        }
+        createEventWindow(mGravity)
     }
 
     /**

@@ -57,6 +57,14 @@
                 tools:ignore="HardcodedText" />
 
             <Button
+                android:id="@+id/buttonActionServerError"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/radius_min"
+                android:text="Server error (HTML)"
+                tools:ignore="HardcodedText" />
+
+            <Button
                 android:id="@+id/buttonActionLogin"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

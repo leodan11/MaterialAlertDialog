@@ -17,6 +17,13 @@
     <string name="label_text_sign_in_value">Sign in to %1$s</string>
 
     <string name="label_text_error">Error</string>
+    <string name="server_error_title">HTTP error %1$d</string>
+    <string name="server_error_access">You do not have access to this resource.</string>
+    <string name="server_error_not_found">The requested resource was not found.</string>
+    <string name="server_error_timeout">The request timed out. Please try again.</string>
+    <string name="server_error_rate_limit">Too many requests. Please wait before trying again.</string>
+    <string name="server_error_unavailable">The service is unavailable. Please try again later.</string>
+    <string name="server_error_request">The request could not be completed.</string>
     <string name="label_text_unknown_error">An unknown error occurred</string>
     <string name="label_text_details_are_specified_below">See details below</string>
     <string name="label_text_additional_details">More details</string>

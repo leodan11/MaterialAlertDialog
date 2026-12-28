@@ -24,7 +24,9 @@ import com.github.leodan11.alertdialog.api.chroma.MaterialChromaDialog
 import com.github.leodan11.alertdialog.io.content.Alert
 import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
 import com.github.leodan11.alertdialog.io.content.materialAlertDialogSignIn
+import com.github.leodan11.alertdialog.io.content.serverErrorAlertDialog
 import com.github.leodan11.alertdialog.io.models.ButtonIconAlert
+import com.github.leodan11.alertdialog.io.models.ServerErrorPayload
 import com.github.leodan11.dialog.databinding.ActivityMainBinding
 import com.github.leodan11.alertdialog.R as AlertDialogR
 
@@ -103,6 +105,27 @@ class MainActivity : AppCompatActivity() {
                     .setNegativeButton(ButtonIconAlert(R.drawable.ic_baseline_close)) { dialog, _ -> dialog.dismiss() }
                     .create()
                     .show()
+            }
+
+            buttonActionServerError.setOnClickListener {
+                val payload = ServerErrorPayload.from(
+                    statusCode = 503,
+                    contentType = "text/html; charset=utf-8",
+                    body = """
+                        <html><head><style>p { color: red; }</style></head>
+                        <body><h2>Scheduled maintenance</h2>
+                        <p>We are updating the service. Your changes are still on this device.
+                        Wait a few minutes before sending your request again. If the problem
+                        continues, contact support and mention reference DEMO-503.</p></body></html>
+                    """.trimIndent()
+                )
+                serverErrorAlertDialog {
+                    setPayload(payload)
+                    setPositiveButton("Retry") { dialog, _ ->
+                        dialog.dismiss()
+                        Toast.makeText(this@MainActivity, "Demo retry", Toast.LENGTH_SHORT).show()
+                    }
+                }.show()
             }
 
             buttonActionCode.setOnClickListener {
