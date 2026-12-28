@@ -17,8 +17,10 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.IntRange
 import androidx.annotation.RestrictTo
 import androidx.annotation.StringRes
+import androidx.core.view.children
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
-import androidx.core.view.doOnLayout
+import androidx.recyclerview.widget.RecyclerView
 import com.github.leodan11.alertdialog.MaterialAlertDialogVerificationCode
 import com.github.leodan11.alertdialog.R
 import com.github.leodan11.alertdialog.core.ComponentBase
@@ -76,6 +78,28 @@ abstract class VerificationCodeComponentBase(
 ) : ComponentBase<VerificationCodeComponentBase>(), DialogAlertInterface {
 
     override val isShowing: Boolean get() = mDialog?.isShowing ?: false
+
+    // PinView recycles off-screen fields. Size newly attached cells as well as visible ones.
+    private fun RecyclerView.fitCodeFields(viewport: Int) {
+        val first = getChildAt(0) ?: return
+        val count = adapter?.itemCount ?: return
+        if (count <= 1) return
+        val gap = layoutManager?.getRightDecorationWidth(first) ?: return
+        val available = (viewport - gap * (count - 1)) / count
+        val width = available.coerceAtLeast((17 * resources.displayMetrics.density).toInt())
+        if (width >= first.width) return
+        addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
+            override fun onChildViewAttachedToWindow(view: View) {
+                view.layoutParams.width = width
+            }
+
+            override fun onChildViewDetachedFromWindow(view: View) = Unit
+        })
+        children.forEach { field ->
+            field.layoutParams = field.layoutParams.apply { this.width = width }
+        }
+    }
+
     private lateinit var binding: MAlertDialogInputCodeBinding
     private var mCountDownTimer: CountDownTimer? = null
     protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null
@@ -111,9 +135,11 @@ abstract class VerificationCodeComponentBase(
                     setPinMask(mInputCodeMask)
                     setTextVisible(mShowInputCode)
                 }
-                otpScrollView.doOnLayout { scrollView ->
+                otpScrollView.doOnPreDraw { scrollView ->
+                    val row = otpTextView.getChildAt(0) as? RecyclerView
+                    row?.fitCodeFields(scrollView.width)
                     val layoutParams = otpTextView.layoutParams as? FrameLayout.LayoutParams
-                        ?: return@doOnLayout
+                        ?: return@doOnPreDraw
                     val gravity = if (otpTextView.width > scrollView.width) {
                         Gravity.START
                     } else {
