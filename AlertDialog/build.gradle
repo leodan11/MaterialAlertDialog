@@ -76,7 +76,7 @@ afterEvaluate {
                 from components.release
                 groupId = 'com.github.leodan11'
                 artifactId = 'MaterialAlertDialog'
-                version = '2.0.0'
+                version = '2.1.0'
 
                 pom {
                     name = "MaterialAlertDialog"

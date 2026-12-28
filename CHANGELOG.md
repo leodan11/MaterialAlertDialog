@@ -2,6 +2,19 @@
 
 All notable changes to MaterialAlertDialog are documented in this file.
 
+## 2.1.0 — Unreleased
+
+### Added
+
+- `ServerErrorAlertDialog` and `serverErrorAlertDialog` extensions for `Context`
+  and `Fragment`. The app supplies the failed response and handles retries.
+- `ServerErrorPayload.from` identifies HTML, JSON, plain text and empty bodies.
+  It processes up to 16,384 characters, converts HTML to plain text without a
+  WebView and never fetches linked resources. Only pass user-safe details;
+  this preview does not redact sensitive server data.
+- `AboutAlertDialog.Builder.addLink` accepts HTTPS links with string or resource
+  labels. Links open externally or invoke an optional custom action.
+
 ## 2.0.0 — Breaking release
 
 ### Breaking changes
