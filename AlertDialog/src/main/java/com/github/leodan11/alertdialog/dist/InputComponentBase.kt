@@ -554,8 +554,6 @@ abstract class InputComponentBase(
             return this
         }
 
-
-
         /**
          *  Set the corner radius of the [TextInputLayout]
          *

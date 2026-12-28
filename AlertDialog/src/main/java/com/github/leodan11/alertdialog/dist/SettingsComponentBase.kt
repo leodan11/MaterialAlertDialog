@@ -191,11 +191,6 @@ abstract class SettingsComponentBase(
             return this
         }
 
-
-
-
-
-
         /**
          * Sets whether the intent will open in a new task or not.
          *

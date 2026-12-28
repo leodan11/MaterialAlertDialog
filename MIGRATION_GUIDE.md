@@ -75,11 +75,10 @@ New style attributes are available:
 | `materialDialogBackgroundColor` | Background color used by `BaseDialog`/`ComponentBase` helpers |
 | `materialDialogFontStyle` | Default font style (`SYSTEM`, `MONTSERRATT`, `HELVETICA`, `ROBOTO`, `SECULAR_ONE`, `CUSTOM_RESOURCE`) |
 
-The existing v1.x.x components keep their current resource-based typography and
-layouts. The accent attribute is honored by all built-in dialogs for buttons,
-input outlines and progress indicators, while background and font attributes
-are consumed by the optional `BaseDialog`/`ComponentBase` helpers. New dialogs
-can share the same theme configuration.
+In 2.0.0, `BaseDialog` and `ComponentBase` share theme and typography
+helpers. The primary color is used for buttons, input outlines and progress
+indicators. Use `setFontStyle` or `setCustomFont` to override the theme font
+for a single dialog, and `clearFontStyleOverride()` to restore it.
 
 ### 3.1 SettingsAlertDialog refresh
 

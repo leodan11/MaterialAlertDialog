@@ -601,8 +601,6 @@ abstract class AboutComponentBase protected constructor(
             return this
         }
 
-
-
         /**
          * Creates an [AboutAlertDialog] with the arguments supplied to this builder.
          * Calling this method does not display the dialog.

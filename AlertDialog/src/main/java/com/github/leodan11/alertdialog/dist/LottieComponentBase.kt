@@ -224,8 +224,6 @@ abstract class LottieComponentBase protected constructor(
             return this
         }
 
-
-
         /**
          * Sets the layout params for the dialog.
          *

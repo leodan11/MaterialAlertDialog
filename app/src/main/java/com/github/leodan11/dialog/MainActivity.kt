@@ -108,11 +108,11 @@ class MainActivity : AppCompatActivity() {
             buttonActionCode.setOnClickListener {
                 MaterialAlertDialogVerificationCode.Builder(this@MainActivity)
                     .setIcon(R.drawable.ic_baseline_light_mode)
-                    .setTitle("Lorem Ipsum")
-                    .setInputCodeLength(2)
-                    .setMessage("What is Lorem Ipsum?")
+                    .setTitle("Verification code")
+                    .setInputCodeLength(8)
+                    .setMessage("Enter the 8-digit code sent to your phone.")
                     .setCancelable(false)
-                    .setMessageOTP("Enter code below")
+                    .setMessageOTP("Verification code")
                     .setCountDownTimer(DialogAlertInterface.UI.BUTTON_POSITIVE, 2000)
                     .setPositiveButton { dialog, code, reason, firstInput, secondInput ->
                         Toast.makeText(

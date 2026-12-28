@@ -466,8 +466,6 @@ abstract class ProgressComponentBase(
             return this
         }
 
-
-
         /**
          * Sets Indeterminable property of Material Dialog.
          *

@@ -220,10 +220,6 @@ abstract class VectorComponentBase(
             return this
         }
 
-
-
-
-
         /**
          * Sets the timeout for the dialog.
          *

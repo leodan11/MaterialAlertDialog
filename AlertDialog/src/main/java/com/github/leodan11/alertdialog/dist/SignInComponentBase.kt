@@ -472,8 +472,6 @@ abstract class SignInComponentBase(
             return this
         }
 
-
-
         /**
          * Sets whether the dialog icon should be displayed.
          *

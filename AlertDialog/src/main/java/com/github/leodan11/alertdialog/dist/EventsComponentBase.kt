@@ -666,9 +666,6 @@ abstract class EventsComponentBase(
             return this
         }
 
-
-
-
         /**
          * Creates an [MaterialAlertDialogEvents] with the arguments supplied to this builder.
          * Calling this method does not display the dialog.
