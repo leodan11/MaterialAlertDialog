@@ -6,20 +6,20 @@ import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.os.CountDownTimer
 import android.text.Spanned
-import android.view.Gravity
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
+import android.widget.EditText
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.IntRange
 import androidx.annotation.RestrictTo
 import androidx.annotation.StringRes
-import androidx.core.view.children
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
 import com.github.leodan11.alertdialog.MaterialAlertDialogVerificationCode
 import com.github.leodan11.alertdialog.R
@@ -79,24 +79,38 @@ abstract class VerificationCodeComponentBase(
 
     override val isShowing: Boolean get() = mDialog?.isShowing ?: false
 
-    // PinView recycles off-screen fields. Size newly attached cells as well as visible ones.
-    private fun RecyclerView.fitCodeFields(viewport: Int) {
-        val first = getChildAt(0) ?: return
-        val count = adapter?.itemCount ?: return
-        if (count <= 1) return
-        val gap = layoutManager?.getRightDecorationWidth(first) ?: return
-        val available = (viewport - gap * (count - 1)) / count
-        val width = available.coerceAtLeast((17 * resources.displayMetrics.density).toInt())
-        if (width >= first.width) return
+    private fun RecyclerView.configureCodeFields() {
+        val minWidth = resources.getDimensionPixelSize(R.dimen.dialog_otp_cell_width)
+        val minHeight = resources.getDimensionPixelSize(R.dimen.dialog_otp_cell_height)
         addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
             override fun onChildViewAttachedToWindow(view: View) {
-                view.layoutParams.width = width
+                view.minimumWidth = minWidth
+                view.minimumHeight = minHeight
+                // Only the row should scroll, not the one-character text inside each field.
+                val field = view as? EditText ?: return
+                field.setHorizontallyScrolling(false)
+                field.setOnKeyListener { _, key, event ->
+                    if (key != KeyEvent.KEYCODE_DEL || event.action != KeyEvent.ACTION_DOWN ||
+                        field.text.isNotEmpty()
+                    ) return@setOnKeyListener false
+                    val previous = getChildAt(indexOfChild(field) - 1) as? EditText
+                        ?: return@setOnKeyListener false
+                    previous.requestFocus()
+                    previous.text.clear()
+                    true
+                }
             }
 
             override fun onChildViewDetachedFromWindow(view: View) = Unit
         })
-        children.forEach { field ->
-            field.layoutParams = field.layoutParams.apply { this.width = width }
+        // PinView moves focus between attached fields. Measure the whole row so that
+        // HorizontalScrollView alone handles scrolling, including reverse navigation.
+        doOnPreDraw {
+            val first = getChildAt(0) ?: return@doOnPreDraw
+            val count = adapter?.itemCount ?: return@doOnPreDraw
+            val gap = layoutManager?.getRightDecorationWidth(first) ?: return@doOnPreDraw
+            val rowWidth = first.width * count + gap * (count - 1)
+            if (rowWidth > width) updateLayoutParams { width = rowWidth }
         }
     }
 
@@ -135,21 +149,7 @@ abstract class VerificationCodeComponentBase(
                     setPinMask(mInputCodeMask)
                     setTextVisible(mShowInputCode)
                 }
-                otpScrollView.doOnPreDraw { scrollView ->
-                    val row = otpTextView.getChildAt(0) as? RecyclerView
-                    row?.fitCodeFields(scrollView.width)
-                    val layoutParams = otpTextView.layoutParams as? FrameLayout.LayoutParams
-                        ?: return@doOnPreDraw
-                    val gravity = if (otpTextView.width > scrollView.width) {
-                        Gravity.START
-                    } else {
-                        Gravity.CENTER_HORIZONTAL
-                    }
-                    if (layoutParams.gravity != gravity) {
-                        layoutParams.gravity = gravity
-                        otpTextView.layoutParams = layoutParams
-                    }
-                }
+                (otpTextView.getChildAt(0) as? RecyclerView)?.configureCodeFields()
                 // Set Background Tint
                 val mBackgroundTint: ColorStateList =
                     ColorStateList.valueOf(mContext.dialogPrimaryColor())

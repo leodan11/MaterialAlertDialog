@@ -62,26 +62,28 @@
                 android:textSize="@dimen/text_message_code_size"
                 tools:text="@string/label_text_enter_the_code" />
 
-            <HorizontalScrollView
+            <com.github.leodan11.alertdialog.dist.CodeScrollView
                 android:id="@+id/otp_scroll_view"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/dialog_spacing_l"
                 android:layout_marginBottom="@dimen/dialog_spacing_l"
                 android:fillViewport="true"
-                android:scrollbars="none">
+                android:layoutDirection="ltr"
+                android:scrollbars="horizontal"
+                android:scrollbarStyle="outsideInset">
 
                 <com.github.leodan11.customview.widget.PinView
                     android:id="@+id/otpTextView"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
+                    android:layout_gravity="start"
                     android:contentDescription="@string/label_text_enter_the_code"
                     android:gravity="center"
                     android:textStyle="bold"
                     app:pinPadding="@dimen/dialog_otp_pin_padding" />
 
-            </HorizontalScrollView>
+            </com.github.leodan11.alertdialog.dist.CodeScrollView>
 
             <LinearLayout
                 android:id="@+id/container_inputs"
