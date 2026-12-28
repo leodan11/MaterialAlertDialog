@@ -169,6 +169,9 @@ internal fun ButtonAlertDialog?.toButtonView(
     view.isVisible = this != null
     this?.let {
         view.text = it.title
+        // Let accessibility services announce the actual action, including custom labels.
+        if (view.text.isNotBlank()) view.contentDescription = null
+        view.isSingleLine = false
         view.setTextColor(mTintColor)
         if (it.iconAlert.icon != MATERIAL_ALERT_DIALOG_UI_NOT_ICON) {
             view.icon = ContextCompat.getDrawable(context, it.iconAlert.icon)
@@ -189,6 +192,7 @@ internal fun ButtonAlertDialog?.toButtonView(
     this?.let {
         view.text = it.title
         view.setTextColor(mTintColor)
+        view.isFocusable = true
         view.setOnClickListener { onClickListener?.onClick(dialog, which) }
     }
 }

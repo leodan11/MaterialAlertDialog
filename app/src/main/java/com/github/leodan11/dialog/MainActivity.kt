@@ -138,10 +138,10 @@ class MainActivity : AppCompatActivity() {
                     .setIcon(R.drawable.ic_baseline_light_mode)
                     .setTitle("Verification code")
                     .setInputCodeLength(8)
-                    .setMessage("Enter the 8-digit code sent to your phone.")
+                    .setMessage("Enter the 8-character code sent to your phone.")
                     .setCancelable(false)
-                    .setMessageOTP("Verification code")
-                    .setCountDownTimer(DialogAlertInterface.UI.BUTTON_POSITIVE, 2000)
+                    .setMessageOTPVisible(false)
+                    .setNeedReason(false)
                     .setPositiveButton { dialog, code, reason, firstInput, secondInput ->
                         Toast.makeText(
                             this@MainActivity,
@@ -150,7 +150,7 @@ class MainActivity : AppCompatActivity() {
                         ).show()
                         dialog.dismiss()
                     }
-                    .setNegativeButton(ButtonIconAlert(R.drawable.ic_baseline_close)) { dialog, _ -> dialog.dismiss() }
+                    .setNegativeButton { dialog, _ -> dialog.dismiss() }
                     .create()
                     .show()
             }
@@ -219,7 +219,8 @@ class MainActivity : AppCompatActivity() {
                     .setMessage("What is Lorem Ipsum?")
                     .setCountDownTimer(DialogAlertInterface.UI.BUTTON_POSITIVE, 6000)
                     .setCancelable(false)
-                    .setPositiveButton(ButtonIconAlert(R.drawable.ic_baseline_close)) { dialog, contentValue ->
+                    .setNegativeButton { dialog, _ -> dialog.dismiss() }
+                    .setPositiveButton { dialog, contentValue ->
                         Toast.makeText(this@MainActivity, contentValue, Toast.LENGTH_LONG).show()
                         dialog.dismiss()
                     }

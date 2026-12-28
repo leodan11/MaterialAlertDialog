@@ -13,35 +13,42 @@
         app:cardCornerRadius="@dimen/dialog_field_corner_radius"
         app:contentPadding="@dimen/dialog_padding_horizontal">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/layout_content_body_dialog_progress"
+        <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:scrollbars="vertical">
 
-            <ImageView
-                android:id="@+id/imageViewIconLogoDialogProgress"
-                android:layout_width="@dimen/dialog_image_view_notification_icon_width_min"
-                android:layout_height="@dimen/dialog_image_view_notification_icon_height_min"
-                android:importantForAccessibility="no"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                tools:ignore="ImageContrastCheck" />
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/layout_content_body_dialog_progress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
-            <TextView
-                android:id="@+id/text_view_messages_dialog_progress"
-                style="@style/Theme.MaterialDialog.Message.IOS"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/dialog_spacing_m"
-                android:layout_marginBottom="@dimen/dialog_spacing_s"
-                android:gravity="center"
-                android:textAlignment="center"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/imageViewIconLogoDialogProgress" />
+                <ImageView
+                    android:id="@+id/imageViewIconLogoDialogProgress"
+                    android:layout_width="@dimen/dialog_image_view_notification_icon_width_min"
+                    android:layout_height="@dimen/dialog_image_view_notification_icon_height_min"
+                    android:importantForAccessibility="no"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    tools:ignore="ImageContrastCheck" />
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                <TextView
+                    android:id="@+id/text_view_messages_dialog_progress"
+                    style="@style/Theme.MaterialDialog.Message.IOS"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/dialog_spacing_m"
+                    android:layout_marginBottom="@dimen/dialog_spacing_s"
+                    android:gravity="center"
+                    android:textAlignment="center"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/imageViewIconLogoDialogProgress" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </androidx.core.widget.NestedScrollView>
 
     </androidx.cardview.widget.CardView>
 

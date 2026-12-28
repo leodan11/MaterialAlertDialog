@@ -1,96 +1,94 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
 
-    <RelativeLayout
-        android:id="@+id/headerHolderAlertDialog"
-        android:layout_width="@dimen/dimen_0"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="vertical">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_centerInParent="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            tools:ignore="UselessParent">
+            android:orientation="vertical">
 
-            <com.airbnb.lottie.LottieAnimationView
-                android:id="@+id/animationViewAlertDialog"
+            <RelativeLayout
+                android:id="@+id/headerHolderAlertDialog"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/dialog_image_view_notification_icon_height_large"
-                android:adjustViewBounds="true"
-                android:visibility="gone"
-                app:lottie_autoPlay="true"
-                app:lottie_loop="true" />
+                android:layout_height="wrap_content"
+                android:layout_gravity="center">
 
-            <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/imageViewBitmapAlertDialog"
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    tools:ignore="UselessParent">
+
+                    <com.airbnb.lottie.LottieAnimationView
+                        android:id="@+id/animationViewAlertDialog"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/dialog_image_view_notification_icon_height_large"
+                        android:adjustViewBounds="true"
+                        android:visibility="gone"
+                        app:lottie_autoPlay="true"
+                        app:lottie_loop="true" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/imageViewBitmapAlertDialog"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/dialog_image_view_notification_icon_height_large"
+                        android:layout_gravity="center"
+                        android:adjustViewBounds="true"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/imageViewIconAlertDialog"
+                        android:layout_width="@dimen/notification_icon_width"
+                        android:layout_height="@dimen/notification_icon_height"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="@dimen/dialog_spacing_l"
+                        android:importantForAccessibility="no" />
+
+                </LinearLayout>
+
+            </RelativeLayout>
+
+            <TextView
+                android:id="@+id/textViewTitleAlertDialog"
+                style="@style/Theme.MaterialDialog.Title"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/dialog_image_view_notification_icon_height_large"
-                android:layout_gravity="center"
-                android:adjustViewBounds="true"
-                android:scaleType="centerCrop"
-                android:visibility="gone" />
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/dialog_padding_horizontal"
+                android:layout_marginTop="@dimen/dialog_padding_top"
+                android:layout_marginEnd="@dimen/dialog_padding_horizontal" />
 
-            <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/imageViewIconAlertDialog"
-                android:layout_width="@dimen/notification_icon_width"
-                android:layout_height="@dimen/notification_icon_height"
-                android:layout_gravity="center"
+            <TextView
+                android:id="@+id/textViewMessageAlertDialog"
+                style="@style/Theme.MaterialDialog.Message"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/dialog_spacing_l"
                 android:layout_marginTop="@dimen/dialog_spacing_l"
-                android:importantForAccessibility="no" />
+                android:layout_marginEnd="@dimen/dialog_spacing_l" />
 
         </LinearLayout>
 
-    </RelativeLayout>
+    </androidx.core.widget.NestedScrollView>
 
-    <TextView
-        android:id="@+id/textViewTitleAlertDialog"
-        style="@style/Theme.MaterialDialog.Title"
-        android:layout_width="@dimen/dimen_0"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/dialog_padding_horizontal"
-        android:layout_marginTop="@dimen/dialog_padding_top"
-        android:layout_marginEnd="@dimen/dialog_padding_horizontal"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/headerHolderAlertDialog" />
-
-    <TextView
-        android:id="@+id/textViewMessageAlertDialog"
-        style="@style/Theme.MaterialDialog.Message"
-        android:layout_width="@dimen/dimen_0"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/dialog_spacing_l"
-        android:layout_marginTop="@dimen/dialog_spacing_l"
-        android:layout_marginEnd="@dimen/dialog_spacing_l"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/textViewTitleAlertDialog" />
-
-    <androidx.coordinatorlayout.widget.CoordinatorLayout
-        android:layout_width="@dimen/dimen_0"
-        android:layout_height="wrap_content"
+    <include
+        android:id="@+id/centered_actions"
+        layout="@layout/m_alert_dialog_actions"
         android:layout_marginTop="@dimen/dialog_spacing_s"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/textViewMessageAlertDialog">
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 
-        <include
-            android:id="@+id/centered_actions"
-            layout="@layout/m_alert_dialog_actions"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
 
-    </androidx.coordinatorlayout.widget.CoordinatorLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

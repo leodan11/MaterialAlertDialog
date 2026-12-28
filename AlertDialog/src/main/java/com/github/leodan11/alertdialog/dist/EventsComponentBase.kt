@@ -29,6 +29,7 @@ import androidx.annotation.IntRange
 import androidx.annotation.RestrictTo
 import androidx.annotation.StringRes
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import androidx.core.widget.NestedScrollView
 import com.github.leodan11.alertdialog.MaterialAlertDialogEvents
@@ -36,6 +37,7 @@ import com.github.leodan11.alertdialog.R
 import com.github.leodan11.alertdialog.core.ComponentBase
 import com.github.leodan11.alertdialog.core.applyDialogResponsiveWidth
 import com.github.leodan11.alertdialog.core.dialogPrimaryColor
+import com.github.leodan11.alertdialog.core.resolveDialogThemeColor
 import com.github.leodan11.alertdialog.databinding.MAlertDialogBinding
 import com.github.leodan11.alertdialog.dist.base.DialogBuilder
 import com.github.leodan11.alertdialog.dist.base.IconBuilder
@@ -73,6 +75,7 @@ import com.github.leodan11.alertdialog.io.models.TitleAlert
 import com.github.leodan11.customview.core.ReadMoreOption
 import com.github.leodan11.k_extensions.color.colorError
 import com.github.leodan11.k_extensions.color.colorSecondary
+import com.github.leodan11.k_extensions.color.colorSurface
 import com.github.leodan11.k_extensions.context.createBitmap
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -156,7 +159,7 @@ abstract class EventsComponentBase(
                 shapeDrawable.paint.color = getColor()
                 binding.llTop.background = shapeDrawable
                 // Set Background Tint
-                val mBackgroundTint: ColorStateList = ColorStateList.valueOf(getColor())
+                val mBackgroundTint = ColorStateList.valueOf(actionColor())
                 // Set Title
                 title.toTitleView(textViewTitleAlertDialog)
                 // Set Message and Details
@@ -338,6 +341,17 @@ abstract class EventsComponentBase(
         mOnDismissListener?.onDismiss(this)
     }
 
+    // A custom header color is not necessarily readable as text on the dialog surface.
+    private fun actionColor(): Int {
+        val surface = mContext.resolveDialogThemeColor(
+            com.google.android.material.R.attr.colorSurfaceContainerHigh, mContext.colorSurface()
+        )
+        val accent = getColor()
+        return if (ColorUtils.calculateContrast(accent, ColorUtils.setAlphaComponent(surface, 255)) >= 4.5) {
+            accent
+        } else mContext.dialogPrimaryColor()
+    }
+
     private fun getColor(): Int {
         return when (type) {
             Alert.State.DELETE -> getColorCallback(R.color.delete)
@@ -371,8 +385,8 @@ abstract class EventsComponentBase(
         val readMoreOption: ReadMoreOption = ReadMoreOption.Builder(mContext.applicationContext)
             .textLength(detailsSpanLengthMax.maxLength)
             .textLengthType(detailsSpanLengthMax.type)
-            .moreLabelColor(getColor())
-            .lessLabelColor(getColor())
+            .moreLabelColor(actionColor())
+            .lessLabelColor(actionColor())
             .labelUnderLine(true)
             .expandAnimation(true)
             .onClickMoreListener {
