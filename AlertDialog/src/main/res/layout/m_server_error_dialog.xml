@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
@@ -39,11 +40,13 @@
         android:layout_weight="1"
         android:background="?attr/colorSurface">
 
+        <!-- ServerErrorPage adds the WebView as a sibling only while the dialog is attached. -->
         <ScrollView
             android:id="@+id/errorFallback"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:visibility="gone">
+            android:visibility="gone"
+            tools:ignore="UselessParent">
 
             <TextView
                 android:id="@+id/errorText"
