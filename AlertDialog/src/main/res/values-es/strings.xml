@@ -9,6 +9,8 @@
     <string name="server_error_rate_limit">Demasiadas solicitudes. Espera antes de intentarlo de nuevo.</string>
     <string name="server_error_unavailable">El servicio no está disponible. Inténtalo más tarde.</string>
     <string name="server_error_request">No se pudo completar la solicitud.</string>
+    <string name="error_connection">No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="error_retry">Reintentar</string>
     <string name="label_text_unknown_error">Ocurrió un error desconocido</string>
     <string name="label_text_details_are_specified_below">Consulta los detalles a continuación</string>
     <string name="label_text_additional_details">Más detalles</string>

@@ -23,7 +23,7 @@ class ServerErrorPayload private constructor(
     }
 
     companion object {
-        private const val MAX_LENGTH = 16_384
+        internal const val MAX_LENGTH = 16_384
         private const val MAX_HTML_LENGTH = 512 * 1024
         private val htmlStart = Regex("""^<(?:!doctype\s+html|!--|[a-z][\w:-]*\b)""", RegexOption.IGNORE_CASE)
         private val hiddenBlocks = Regex(
