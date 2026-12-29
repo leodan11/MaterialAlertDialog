@@ -243,6 +243,12 @@ dialog.setCustomFont(R.font.my_font)
 dialog.clearFontStyleOverride()
 ```
 
+## Upgrading from 2.0.0 to 2.1.0
+
+No migration is required. Version 2.1.0 only adds `ServerErrorAlertDialog`,
+`ServerErrorPayload` and `AboutAlertDialog.Builder.addLink`. Dependencies are
+unchanged.
+
 ## Documentation and examples
 
 The repository README intentionally remains concise. Refer to the

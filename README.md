@@ -79,6 +79,34 @@ See the [documentation](https://github.com/leodan11/MaterialAlertDialog/wiki) fo
 The wiki is the canonical reference for dialog-specific examples; this README
 only covers installation and release-level guidance.
 
+### New in 2.1.0
+
+Show a failed server response. The library makes no network requests, and your
+app handles retries. Only pass details that are safe to show to the user.
+
+```kotlin
+serverErrorAlertDialog {
+    setPayload(
+        ServerErrorPayload.from(
+            statusCode = 503,
+            contentType = "application/json",
+            body = """{"error": "maintenance"}"""
+        )
+    )
+    setPositiveButton("Retry") { dialog, _ -> dialog.dismiss() }
+}.show()
+```
+
+Add HTTPS links to the About dialog:
+
+```kotlin
+AboutAlertDialog.Builder(context)
+    .addLink("Source code", "https://github.com/leodan11/MaterialAlertDialog")
+    .setPositiveButton { dialog, _ -> dialog.dismiss() }
+    .create()
+    .show()
+```
+
 ### Runtime font changes
 
 Every built-in dialog can update its typography after creation, including while

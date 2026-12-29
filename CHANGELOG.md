@@ -2,7 +2,7 @@
 
 All notable changes to MaterialAlertDialog are documented in this file.
 
-## 2.1.0 — Unreleased
+## 2.1.0
 
 ### Added
 
