@@ -81,7 +81,39 @@ only covers installation and release-level guidance.
 
 ### New in 2.1.0
 
-Show an HTTP error from a `Context` or `Fragment`. Your app supplies the
+#### Choose the dialog automatically
+
+Call `showError` on the main thread from an active UI `Context` (such as an
+Activity) or an attached `Fragment`. Each call shows one dialog immediately
+and returns a `DialogAlertInterface` that you can dismiss. No HTTP client or
+global exception handler is required.
+
+```kotlin
+import com.github.leodan11.alertdialog.io.content.showError
+
+// Independent examples. Choose the call that matches the data you have.
+showError(statusCode = 503, body = html) // Localized HTTP message only
+showError(statusCode = 503, body = html, showDetails = true) // Trusted page
+showError(body = json, userMessage = "Could not save your order.")
+showError(exception) { retryRequest() }
+```
+
+- With an HTTP status, `showError` uses `ServerErrorAlertDialog`. By default it
+  ignores the body, `contentType` and `baseUrl`, so it creates no WebView and
+  fetches no assets. Set `showDetails = true` only for user-safe responses.
+- Without a status, text and JSON use `MaterialAlertDialogEvents`. A nonblank
+  `userMessage` overrides the default message. No JSON field is automatically
+  displayed. Opting into details shows up to 16,384 characters as plain text.
+- Exceptions get localized timeout, connection or general error messages.
+  The dialog never displays the exception message or stack trace.
+  `CancellationException` is rethrown without showing a dialog.
+- Close is always available. Retry appears only with `onRetry` and calls it
+  once, after dismissal. The app owns the retry operation.
+
+#### Customize an HTTP error dialog
+
+Use `serverErrorAlertDialog` directly when you need custom buttons or layout
+options. Unlike `showError`, it displays the supplied payload. Your app supplies the
 response and decides when to retry. HTML pages retain their styles in a large
 dialog with zoom, scrolling and fixed actions. JSON, plain text and empty
 responses use the compact native dialog.
@@ -122,7 +154,7 @@ diagnostic page with synthetic data.
 > sensitive information. Never expose `YII_DEBUG` pages, server paths, source
 > code or stack traces in production.
 
-Add HTTPS links to the About dialog:
+#### Add HTTPS links to the About dialog
 
 ```kotlin
 AboutAlertDialog.Builder(context)

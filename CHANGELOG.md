@@ -6,6 +6,10 @@ All notable changes to MaterialAlertDialog are documented in this file.
 
 ### Added
 
+- `Context.showError` and `Fragment.showError` select a dialog for HTTP errors,
+  text, JSON or exceptions. Response details are hidden unless explicitly
+  enabled. Exceptions use localized messages without exposing traces;
+  cancellation is rethrown. An optional retry runs once after dismissal.
 - `ServerErrorAlertDialog` and `serverErrorAlertDialog` extensions for `Context`
   and `Fragment`. The app supplies the failed response and handles retries.
 - `ServerErrorPayload.from` identifies HTML, JSON, plain text and empty bodies.
