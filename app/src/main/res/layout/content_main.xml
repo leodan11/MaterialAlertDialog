@@ -65,6 +65,14 @@
                 tools:ignore="HardcodedText" />
 
             <Button
+                android:id="@+id/buttonActionServerErrorDebug"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/radius_min"
+                android:text="Server error (Yii debug)"
+                tools:ignore="HardcodedText" />
+
+            <Button
                 android:id="@+id/buttonActionServerErrorJson"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

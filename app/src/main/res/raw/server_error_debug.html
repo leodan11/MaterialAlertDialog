@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <title>Invalid configuration – Demo</title>
+    <style>
+        body { margin: 0; color: #252b36; background: white; font: 16px/1.5 system-ui, sans-serif; }
+        header { padding: 20px; background: #f3f5f7; border-bottom: 1px solid #ccd2da; overflow-wrap: anywhere; }
+        small { color: #576273; font-weight: bold; letter-spacing: .08em; }
+        h1 { font-size: 1.4em; margin: 10px 0 0; }
+        p { color: #ac231a; margin: 6px 0; }
+        h2 { font-size: 1em; margin: 20px; }
+        section { overflow-x: auto; }
+        pre, ol { min-width: 860px; width: max-content; }
+        pre { background: #1d2635; color: #dbe3ee; font: 15px/1.8 monospace; padding: 16px 0; }
+        mark { display: inline-block; width: 100%; background: #673339; color: white; }
+        ol { padding-left: 44px; }
+        li { padding: 12px 4px; border-bottom: 1px solid #dde1e7; }
+        code { color: #205b92; }
+    </style>
+</head>
+<body>
+<header>
+    <small>DEMO · DEBUG VIEW</small>
+    <h1>Invalid configuration</h1>
+    <p>The report template is missing.</p>
+    <code>yii\base\InvalidConfigException</code>
+</header>
+<section>
+    <h2>1. ReportController.php at line 42</h2>
+    <pre>  39   public function actionPreview()
+  40   {
+  41       if (!$this-&gt;template) {
+<mark>  42           throw new InvalidConfigException('The report template is missing.');</mark>
+  43       }
+  44       return $this-&gt;render('preview', ['template' =&gt; $this-&gt;template]);
+  45   }</pre>
+    <h2>Call stack</h2>
+    <ol>
+        <li>ReportController.php:42 — <code>ReportController::actionPreview()</code></li>
+        <li>InlineAction.php:57 — <code>InlineAction::runWithParams([])</code></li>
+        <li>Controller.php:181 — <code>Controller::runAction('preview', [])</code></li>
+        <li>Application.php:103 — <code>Application::handleRequest($request)</code></li>
+        <li>index.php:12 — <code>Application::run()</code></li>
+    </ol>
+</section>
+</body>
+</html>

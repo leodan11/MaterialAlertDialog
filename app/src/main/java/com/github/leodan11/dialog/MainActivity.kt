@@ -116,13 +116,7 @@ class MainActivity : AppCompatActivity() {
                 val payload = ServerErrorPayload.from(
                     statusCode = 503,
                     contentType = "text/html; charset=utf-8",
-                    body = """
-                        <html><head><style>p { color: red; }</style></head>
-                        <body><h2>Scheduled maintenance</h2>
-                        <p>We are updating the service. Your changes are still on this device.
-                        Wait a few minutes before sending your request again. If the problem
-                        continues, contact support and mention reference DEMO-503.</p></body></html>
-                    """.trimIndent()
+                    body = resources.openRawResource(R.raw.server_error).bufferedReader().use { it.readText() }
                 )
                 serverErrorAlertDialog {
                     setPayload(payload)
@@ -130,6 +124,15 @@ class MainActivity : AppCompatActivity() {
                         dialog.dismiss()
                         Toast.makeText(this@MainActivity, "Demo retry", Toast.LENGTH_SHORT).show()
                     }
+                }.show()
+            }
+
+            buttonActionServerErrorDebug.setOnClickListener {
+                // Synthetic diagnostic page only. Never expose real debug traces in production.
+                val html = resources.openRawResource(R.raw.server_error_debug).bufferedReader().use { it.readText() }
+                serverErrorAlertDialog {
+                    setPayload(ServerErrorPayload.from(500, "text/html", html))
+                    setMessage("Sample trace. Pinch to zoom or scroll sideways.")
                 }.show()
             }
 
