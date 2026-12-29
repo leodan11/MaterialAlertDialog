@@ -31,6 +31,30 @@ All notable changes to MaterialAlertDialog are documented in this file.
 - Added builder-level `setFontStyle` and `setCustomFont` support before `create()`.
 - Retained runtime font changes through `ComponentBase` after dialog creation.
 - Refined responsive Material and iOS dialog layouts across the built-in families.
+- `SettingsAlertDialog` uses its own layout, with a tinted icon badge and an entrance animation.
+
+### Added
+
+- Theme attributes `materialDialogPrimaryColor`, `materialDialogBackgroundColor`
+  and `materialDialogFontStyle`.
+- `AlertDialogFragment.createBuilder` and `setConfiguration` hooks to customize the
+  dialog builder globally or per dialog.
+
+### Fixed
+
+- Verification code fields measure at least 48 x 56 dp. Long codes scroll
+  horizontally and follow the focused field while typing and deleting.
+- Action buttons stay visible with long content, large fonts, compact screens
+  or the keyboard open.
+- Improved `MaterialAlertDialogEvents` contrast in dark mode.
+- `MaterialChromaDialog` no longer exceeds the available screen width.
+- Visible dialogs are dismissed when their host activity is destroyed.
+
+### Dependencies
+
+- `androidx.appcompat:appcompat` 1.7.1 -> 1.8.0.
+- `androidx.constraintlayout:constraintlayout` 2.2.1 -> 2.2.2 (demo app only).
+- Removed `com.github.leodan11.KExtensions:number`.
 
 ### Migration
 
