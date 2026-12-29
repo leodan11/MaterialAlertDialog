@@ -49,7 +49,7 @@ dependencies {
 }
 ```
 
-#### Moven
+#### Maven
 
 - Step 1. Add the JitPack repository
 

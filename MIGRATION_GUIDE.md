@@ -176,6 +176,34 @@ ValidatorUtils.isValidUrl("https://example.com")  // true
    centralized internally in `DialogBuilder`; existing supported dialog builders
    continue to use `create()`.
 
+### Removed theme attributes
+
+| Removed in 2.0.0 | Closest replacement |
+|------------------|---------------------|
+| `material_dialog_background` | `materialDialogBackgroundColor` |
+| `material_dialog_positive_button_color` | `materialDialogPrimaryColor` |
+| `material_dialog_progress_circular` | `materialDialogPrimaryColor` |
+| `material_dialog_color_primary_dark` | None, remove it |
+| `material_dialog_title_text_color` | None, remove it |
+| `material_dialog_message_text_color` | None, remove it |
+| `material_dialog_details_text_color` | None, remove it |
+| `material_dialog_positive_button_text_color` | None, remove it |
+| `material_dialog_negative_button_text_color` | None, remove it |
+
+### Custom builders
+
+`AlertBuilder` was removed. If your app extended it, extend `DialogBuilder` and
+implement the capability interfaces your dialog supports: `IconBuilder`,
+`TitleBuilder`, `MessageBuilder`, `PositiveButtonBuilder`, `NegativeButtonBuilder`
+and `NeutralButtonBuilder`.
+
+### Behavior changes to check
+
+- Verification code fields measure at least 48 x 56 dp. When the code does not fit,
+  the row scrolls horizontally and follows the focused field.
+- Long content scrolls inside the dialog while the action buttons stay visible.
+- A visible dialog is dismissed when its host activity is destroyed.
+
 ## Fluent builder API
 
 Version 2 centralizes the common builder API. Each built-in dialog exposes only
