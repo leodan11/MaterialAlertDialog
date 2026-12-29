@@ -38,6 +38,7 @@ import com.github.leodan11.alertdialog.core.ComponentBase
 import com.github.leodan11.alertdialog.core.applyDialogResponsiveWidth
 import com.github.leodan11.alertdialog.core.dialogPrimaryColor
 import com.github.leodan11.alertdialog.core.resolveDialogThemeColor
+import com.github.leodan11.alertdialog.databinding.MAlertDialogActionsBinding
 import com.github.leodan11.alertdialog.databinding.MAlertDialogBinding
 import com.github.leodan11.alertdialog.dist.base.DialogBuilder
 import com.github.leodan11.alertdialog.dist.base.IconBuilder
@@ -99,7 +100,7 @@ abstract class EventsComponentBase(
 ) : ComponentBase<EventsComponentBase>(), DialogAlertInterface {
 
     override val isShowing: Boolean get() = mDialog?.isShowing ?: false
-    private lateinit var binding: MAlertDialogBinding
+    private lateinit var actions: MAlertDialogActionsBinding
     private var mCountDownTimer: CountDownTimer? = null
     protected open var mOnDismissListener: DialogAlertInterface.OnDismissListener? = null
     protected open var mOnCancelListener: DialogAlertInterface.OnCancelListener? = null
@@ -123,7 +124,7 @@ abstract class EventsComponentBase(
     ): View {
         // Inflate and set the layout for the dialog
         // Pass null as the parent view because it's going in the dialog layout
-        binding = MAlertDialogBinding.inflate(layoutInflater, container, false)
+        val binding = MAlertDialogBinding.inflate(layoutInflater, container, false)
         // Initialize Views
         try {
             with(binding) {
@@ -158,8 +159,6 @@ abstract class EventsComponentBase(
                 shapeDrawable.paint.style = Paint.Style.FILL
                 shapeDrawable.paint.color = getColor()
                 binding.llTop.background = shapeDrawable
-                // Set Background Tint
-                val mBackgroundTint = ColorStateList.valueOf(actionColor())
                 // Set Title
                 title.toTitleView(textViewTitleAlertDialog)
                 // Set Message and Details
@@ -185,39 +184,7 @@ abstract class EventsComponentBase(
                             nestedScrollViewContainerDetails
                         )
                     })
-                // Set Positive Button
-                eventsActions.buttonActionPositiveAlertDialog.apply {
-                    setTypeface(ResourcesCompat.getFont(mContext, R.font.montserrat_semi_bold))
-                    mPositiveButton.toButtonView(mContext, this, mBackgroundTint)
-                    setOnClickListener {
-                        mPositiveButton?.onClickListener?.onClick(
-                            this@EventsComponentBase,
-                            DialogAlertInterface.UI.BUTTON_POSITIVE
-                        )
-                    }
-                }
-                // Set Neutral Button
-                eventsActions.buttonActionNeutralAlertDialog.apply {
-                    setTypeface(ResourcesCompat.getFont(mContext, R.font.montserrat_semi_bold))
-                    mNeutralButton.toButtonView(mContext, this, mBackgroundTint)
-                    setOnClickListener {
-                        mNeutralButton?.onClickListener?.onClick(
-                            this@EventsComponentBase,
-                            DialogAlertInterface.UI.BUTTON_NEUTRAL
-                        )
-                    }
-                }
-                // Set Negative Button
-                eventsActions.buttonActionNegativeAlertDialog.apply {
-                    setTypeface(ResourcesCompat.getFont(mContext, R.font.montserrat_semi_bold))
-                    mNegativeButton.toButtonView(mContext, this, mBackgroundTint)
-                    setOnClickListener {
-                        mNegativeButton?.onClickListener?.onClick(
-                            this@EventsComponentBase,
-                            DialogAlertInterface.UI.BUTTON_NEGATIVE
-                        )
-                    }
-                }
+                bindActions(eventsActions)
                 // Set CountDownTimer to button
                 countDownTimer?.let {
                     val button = getButton(it.button)
@@ -228,6 +195,21 @@ abstract class EventsComponentBase(
             e.printStackTrace()
         }
         return binding.root.also { registerDialogContent(mContext, it) }
+    }
+
+    internal fun bindActions(binding: MAlertDialogActionsBinding) {
+        actions = binding
+        val tint = ColorStateList.valueOf(actionColor())
+        val font = ResourcesCompat.getFont(mContext, R.font.montserrat_semi_bold)
+        fun bind(which: DialogAlertInterface.UI, action: ButtonAlertDialog?) {
+            val button = getButton(which)
+            button.typeface = font
+            action.toButtonView(mContext, button, tint)
+            button.setOnClickListener { action?.onClickListener?.onClick(this, which) }
+        }
+        bind(DialogAlertInterface.UI.BUTTON_POSITIVE, mPositiveButton)
+        bind(DialogAlertInterface.UI.BUTTON_NEUTRAL, mNeutralButton)
+        bind(DialogAlertInterface.UI.BUTTON_NEGATIVE, mNegativeButton)
     }
 
     /**
@@ -284,9 +266,9 @@ abstract class EventsComponentBase(
     @Throws(IllegalArgumentException::class)
     open fun getButton(which: DialogAlertInterface.UI): MaterialButton {
         return when (which) {
-            DialogAlertInterface.UI.BUTTON_POSITIVE -> binding.eventsActions.buttonActionPositiveAlertDialog
-            DialogAlertInterface.UI.BUTTON_NEGATIVE -> binding.eventsActions.buttonActionNegativeAlertDialog
-            DialogAlertInterface.UI.BUTTON_NEUTRAL -> binding.eventsActions.buttonActionNeutralAlertDialog
+            DialogAlertInterface.UI.BUTTON_POSITIVE -> actions.buttonActionPositiveAlertDialog
+            DialogAlertInterface.UI.BUTTON_NEGATIVE -> actions.buttonActionNegativeAlertDialog
+            DialogAlertInterface.UI.BUTTON_NEUTRAL -> actions.buttonActionNeutralAlertDialog
         }
     }
 

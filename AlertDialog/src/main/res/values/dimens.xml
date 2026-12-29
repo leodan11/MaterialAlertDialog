@@ -56,4 +56,6 @@
     <dimen name="dialog_lottie_max_height">280dp</dimen>
     <dimen name="dialog_min_surface_width">280dp</dimen>
     <dimen name="dialog_max_width">560dp</dimen>
+    <dimen name="server_error_max_width">840dp</dimen>
+    <dimen name="server_error_max_height">900dp</dimen>
 </resources>
