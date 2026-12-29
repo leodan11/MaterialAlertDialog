@@ -25,9 +25,13 @@ import com.github.leodan11.alertdialog.io.content.Alert
 import com.github.leodan11.alertdialog.io.content.DialogAlertInterface
 import com.github.leodan11.alertdialog.io.content.materialAlertDialogSignIn
 import com.github.leodan11.alertdialog.io.content.serverErrorAlertDialog
+import com.github.leodan11.alertdialog.io.content.showError
 import com.github.leodan11.alertdialog.io.models.ButtonIconAlert
 import com.github.leodan11.alertdialog.io.models.ServerErrorPayload
 import com.github.leodan11.dialog.databinding.ActivityMainBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import com.github.leodan11.alertdialog.R as AlertDialogR
 
 class MainActivity : AppCompatActivity() {
@@ -112,20 +116,9 @@ class MainActivity : AppCompatActivity() {
                     .show()
             }
 
-            buttonActionServerError.setOnClickListener {
-                val payload = ServerErrorPayload.from(
-                    statusCode = 503,
-                    contentType = "text/html; charset=utf-8",
-                    body = resources.openRawResource(R.raw.server_error).bufferedReader().use { it.readText() }
-                )
-                serverErrorAlertDialog {
-                    setPayload(payload)
-                    setPositiveButton("Retry") { dialog, _ ->
-                        dialog.dismiss()
-                        Toast.makeText(this@MainActivity, "Demo retry", Toast.LENGTH_SHORT).show()
-                    }
-                }.show()
-            }
+            buttonActionAutoError.setOnClickListener { chooseSampleError() }
+
+            buttonActionServerError.setOnClickListener { showMaintenance(showDetails = true) }
 
             buttonActionServerErrorDebug.setOnClickListener {
                 // Synthetic diagnostic page only. Never expose real debug traces in production.
@@ -279,5 +272,37 @@ class MainActivity : AppCompatActivity() {
 
         }
 
+    }
+
+    private fun showMaintenance(showDetails: Boolean) {
+        val html = resources.openRawResource(R.raw.server_error).bufferedReader().use { it.readText() }
+        showError(statusCode = 503, body = html, contentType = "text/html", showDetails = showDetails) {
+            Toast.makeText(this, "Demo retry", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun chooseSampleError() {
+        val samples = listOf<Pair<String, () -> Unit>>(
+            "HTTP 503 · Message only" to { showMaintenance(showDetails = false) },
+            "HTTP 503 · Styled page" to { showMaintenance(showDetails = true) },
+            "JSON · Custom message" to {
+                showError(body = """{"message":"Internal order ID: 123"}""", userMessage = "Could not save your order.")
+            },
+            "Text · Show details" to {
+                showError(body = "Choose a different name.", userMessage = "Name already taken.", showDetails = true)
+            },
+            "Connection failed" to { showError(UnknownHostException("demo.example")) },
+            "Timeout · Retry" to {
+                showError(SocketTimeoutException()) {
+                    Toast.makeText(this, "Demo retry", Toast.LENGTH_SHORT).show()
+                }
+            },
+            "Unexpected exception" to { showError(IllegalStateException("Internal state")) },
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Choose a sample error")
+            .setItems(samples.map { it.first }.toTypedArray()) { _, index -> samples[index].second() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 }
