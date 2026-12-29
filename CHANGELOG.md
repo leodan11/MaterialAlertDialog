@@ -9,9 +9,13 @@ All notable changes to MaterialAlertDialog are documented in this file.
 - `ServerErrorAlertDialog` and `serverErrorAlertDialog` extensions for `Context`
   and `Fragment`. The app supplies the failed response and handles retries.
 - `ServerErrorPayload.from` identifies HTML, JSON, plain text and empty bodies.
-  It processes up to 16,384 characters, converts HTML to plain text without a
-  WebView and never fetches linked resources. Only pass user-safe details;
-  this preview does not redact sensitive server data.
+  HTML up to 524,288 characters opens in a large, zoomable WebView with a
+  compact header and fixed actions. Larger pages or unavailable WebView
+  providers fall back to text. Text previews are limited to 16,384 characters.
+- HTML renders offline by default. An optional HTTPS `baseUrl` allows same-origin
+  CSS and images when the host app has `INTERNET` permission. JavaScript,
+  navigation, form submission and local file access are disabled.
+  Never show sensitive server data or `YII_DEBUG` traces to end users.
 - `AboutAlertDialog.Builder.addLink` accepts HTTPS links with string or resource
   labels. Links open externally or invoke an optional custom action.
 

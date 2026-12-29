@@ -81,21 +81,46 @@ only covers installation and release-level guidance.
 
 ### New in 2.1.0
 
-Show a failed server response. The library makes no network requests, and your
-app handles retries. Only pass details that are safe to show to the user.
+Show an HTTP error from a `Context` or `Fragment`. Your app supplies the
+response and decides when to retry. HTML pages retain their styles in a large
+dialog with zoom, scrolling and fixed actions. JSON, plain text and empty
+responses use the compact native dialog.
 
 ```kotlin
+import com.github.leodan11.alertdialog.io.content.serverErrorAlertDialog
+import com.github.leodan11.alertdialog.io.models.ServerErrorPayload
+
 serverErrorAlertDialog {
     setPayload(
         ServerErrorPayload.from(
             statusCode = 503,
-            contentType = "application/json",
-            body = """{"error": "maintenance"}"""
+            contentType = "text/html; charset=utf-8",
+            body = """<style>h1 { color: #b3261e }</style><h1>Scheduled maintenance</h1>"""
         )
     )
-    setPositiveButton("Retry") { dialog, _ -> dialog.dismiss() }
+    setPositiveButton("Retry") { dialog, _ ->
+        dialog.dismiss()
+        // Retry the request in your app.
+    }
 }.show()
 ```
+
+Rendering is offline by default. To resolve relative stylesheets and images,
+pass a trusted `baseUrl = "https://example.org/errors/"` to `from`. Only HTTPS
+resources on the same host and port are allowed. The host app must declare
+`android.permission.INTERNET`; without it, only embedded resources are shown.
+The library adds no permissions. JavaScript, navigation, form submissions
+and local file access are disabled.
+
+`payload.html` holds the original HTML up to 524,288 characters. Larger pages
+and devices without a working WebView use `payload.body`, a plain-text preview
+of up to 16,384 characters. The demo includes a maintenance page and a wide
+diagnostic page with synthetic data.
+
+> [!WARNING]
+> Only display responses intended for end users. The dialog does not redact
+> sensitive information. Never expose `YII_DEBUG` pages, server paths, source
+> code or stack traces in production.
 
 Add HTTPS links to the About dialog:
 
